@@ -1,0 +1,177 @@
+{
+ "file": "foe-velociraptor.glb",
+ "tris": 49422,
+ "kb": 2661,
+ "native_extent": [
+  0.4,
+  0.523,
+  1.001
+ ],
+ "texture_px": [
+  2048,
+  2048
+ ],
+ "unpainted": {
+  "all_surface": 0.0,
+  "seen": 0.0
+ },
+ "mean_rgb": [
+  128,
+  76,
+  35
+ ],
+ "mean_saturation": 0.744,
+ "sized_by": "its highest point",
+ "overall_ft": 5.0,
+ "pieces": {
+  "connected_parts": 49,
+  "main_part_area_share": 0.9745,
+  "floating": [
+   {
+    "area_share": 0.00764,
+    "gap_ft": 0.04,
+    "size_ft": 0.61
+   },
+   {
+    "area_share": 0.00437,
+    "gap_ft": 0.07,
+    "size_ft": 0.56
+   },
+   {
+    "area_share": 0.00435,
+    "gap_ft": 0.07,
+    "size_ft": 0.59
+   },
+   {
+    "area_share": 1e-05,
+    "gap_ft": 0.11,
+    "size_ft": 0.03
+   },
+   {
+    "area_share": 1e-05,
+    "gap_ft": 0.43,
+    "size_ft": 0.02
+   },
+   {
+    "area_share": 0.0,
+    "gap_ft": 0.09,
+    "size_ft": 0.06
+   },
+   {
+    "area_share": 0.0,
+    "gap_ft": 0.09,
+    "size_ft": 0.06
+   },
+   {
+    "area_share": 0.0,
+    "gap_ft": 0.35,
+    "size_ft": 0.03
+   }
+  ],
+  "floating_count": 11,
+  "floating_area_share": 0.01638,
+  "watertight": false
+ },
+ "yaw_deg": 0,
+ "scale": 9.5694,
+ "y0": -2.5255,
+ "stated_ft": {
+  "body": 5.0,
+  "figure_top": 5.0,
+  "overall": 5.0
+ },
+ "base_ft": 5,
+ "route": "fal-ai/trellis-2 1024, 50k faces, 2048 px",
+ "native_bounds": [
+  [
+   -0.2067,
+   -0.264,
+   -0.5006
+  ],
+  [
+   0.1932,
+   0.2587,
+   0.5008
+  ]
+ ],
+ "tiers": {
+  "full": {
+   "tris": 49422,
+   "tex": 2048,
+   "kb": 2661
+  },
+  "20k1024": {
+   "tris": 20000,
+   "tex": 1024,
+   "kb": 1023
+  },
+  "8k512": {
+   "tris": 7999,
+   "tex": 512,
+   "kb": 434
+  }
+ },
+ "ground": {
+  "contacts": [
+   {
+    "x": 0.93,
+    "z": 1.3,
+    "size_ft": [
+     1.52,
+     1.62
+    ],
+    "off_ground_ft": 0.0,
+    "sole_level_share": 0.3,
+    "sole_p90_ft": 0.17
+   },
+   {
+    "x": -1.23,
+    "z": -0.51,
+    "size_ft": [
+     1.25,
+     1.35
+    ],
+    "off_ground_ft": 0.007,
+    "sole_level_share": 0.34,
+    "sole_p90_ft": 0.152
+   }
+  ],
+  "contact_count": 2,
+  "max_off_ground_ft": 0.007,
+  "lowest_slab_area_sqft": 1.27,
+  "plan_hull_area_sqft": 20.34,
+  "lowest_slab_share_of_plan": 0.062
+ },
+ "plan": {
+  "size_ft": {
+   "w": 3.82,
+   "d": 9.58,
+   "h": 5.0
+  },
+  "centre": [
+   -0.084,
+   0.253
+  ],
+  "contacts_radius_ft": 2.18,
+  "reach_radius_ft": 4.76,
+  "share_outside_2p5ft": 0.284
+ },
+ "silhouette": {
+  "iou": 0.85,
+  "plate_lost_share": 0.04,
+  "added_share": 0.13,
+  "mesh_resized_by": 1.0,
+  "iou_box_fit": 0.717,
+  "view_yaw_deg": 60,
+  "view_elev_deg": 8
+ },
+ "id": "foe-velociraptor",
+ "sha1": "4dac4688c69277542ee2d29e0b72f489f79e64a6",
+ "verdict": "accept",
+ "fail": [],
+ "notes": [
+  "3 separate part(s) lying within 0.07 ft of the body (not joined to it)",
+  "REACH: 2.3 ft outside its 5-ft square"
+ ],
+ "qa_seconds": 18.3
+}

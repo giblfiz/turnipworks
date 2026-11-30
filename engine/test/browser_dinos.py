@@ -6,8 +6,8 @@ A farm field, the nine dinosaurs placed as a GM places them (token.create with t
   STAND   every one loads, stands on its own disc (feet on the disc), its disc 80% of its footprint: medium 4 ft, large 8,
           huge 12, gargantuan 16; drawn at its made size (the figure's height in the list, at the table's own scale, the
           same scale the set's tyrannosaur is drawn at). The tyrannosaur and triceratops are HUGE (15-ft base, 12-ft disc;
-          Harry 2026-11-07, dinohuge lane); the pterodactyl STANDS in its flying pose (Harry: the standing mesh thrown
-          away), on its disc, wings spread
+          Harry 2026-11-07, dinohuge lane); the pterodactyl stands on its OWN ground pose (2026-11-25 anatomy fix:
+          hind feet and folded wing-hands; from 11-07 to 11-25 it stood in its flying pose), on its disc
   FLY     the pterodactyl and quetzalcoatlus raised to 20 ft wear their FLYING pose (the pack's own fly manifest, built
           by build_figures.py), the base stays on the ground with a shadow; lowered, they stand again
 --shots DIR: also a still of each raised pterosaur, leaning in, for the blind read (experiments/2026-11-07-dinos)."""
@@ -65,10 +65,10 @@ async def main():
             check(m.get('loaded') and abs(m.get('feet_above_disc_ft') or 0) < 0.05, f'{f["name"]} stands on its disc', m)
             check(f['size'] == SIZE[i] and abs((m.get('base_width_ft') or 0) - SIZE[i] * 5 * 0.8) < 0.05, f'{f["name"]}: {SIZE[i] * 5}-ft footprint, disc {SIZE[i] * 4} ft across', [f['size'], m.get('base_width_ft')])
             check(abs((m.get('scale') or 0) - (rex.get('scale') or -1)) < 1e-6 and abs((m.get('overall_ft') or 0) - f['oh']) < 0.01, f'{f["name"]} is drawn at its made size, at the scale the tyrannosaur is drawn at', [m.get('scale'), rex.get('scale'), m.get('overall_ft'), f['oh']])
-        # the pterodactyl on the ground: its FLYING mesh (the standing one is gone), lowest point on its disc, as tall as raised
+        # the pterodactyl on the ground: its OWN ground pose (2026-11-25), not the flier, on its disc
         pt = FIGS.get('foe-pterodactyl') or {}; pm = await gm.evaluate(B.FIG(toks['foe-pterodactyl'])) or {}
-        check(pt.get('url', '').rsplit('-', 1)[-1] == (pt.get('fly') or {}).get('url', '').rsplit('-', 1)[-1] and pm.get('loaded') and abs(pm.get('feet_above_disc_ft') or 0) < 0.05
-              and abs((pm.get('overall_ft') or 0) - (pt.get('fly') or {}).get('oh', -1)) < 0.01, 'the pterodactyl stands in its flying pose, on its disc, as tall as when it flies', [pt.get('url'), (pt.get('fly') or {}).get('url'), pm])
+        check(pt.get('url', '').rsplit('-', 1)[-1] != (pt.get('fly') or {}).get('url', '').rsplit('-', 1)[-1] and pm.get('loaded') and abs(pm.get('feet_above_disc_ft') or 0) < 0.05,
+              'the pterodactyl stands on its own ground pose (not its flying mesh), on its disc', [pt.get('url'), (pt.get('fly') or {}).get('url'), pm])
         # ---- FLY
         print('FLY')
         for i in ('foe-pterodactyl', 'foe-quetzalcoatlus'):

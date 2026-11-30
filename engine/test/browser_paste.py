@@ -16,6 +16,7 @@ selection too). In a real browser, with the real keys (Ctrl+C, Ctrl+V) and the c
   6. a room copied on lv -1 lands on the level you are on (lv -1, the ground), its things with it
 
   local:  TW_GPU=1 python3 engine/test/browser_paste.py --local [--shots DIR]
+  dev:    TW_GPU=1 python3 engine/test/browser_paste.py [--page http://127.0.0.1:8180/]
 """
 import argparse, asyncio, os, shutil, socket, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from playwright.async_api import async_playwright
@@ -23,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ENGINE = os.path.dirname(HERE
 sys.path.insert(0, os.path.join(REPO, 'tests')); import tw_sandbox  # test writes go to a sandbox, never the live game
 tw_sandbox.remove_campaigns()
 GL = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu'] if os.environ.get('TW_GPU') else ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
-ap = argparse.ArgumentParser(); ap.add_argument('--local', action='store_true'); ap.add_argument('--headed', action='store_true'); ap.add_argument('--shots')
+ap = argparse.ArgumentParser(); ap.add_argument('--local', action='store_true'); ap.add_argument('--page', default='http://127.0.0.1:8180/'); ap.add_argument('--headed', action='store_true'); ap.add_argument('--shots')
 A = ap.parse_args()
 results = []
 def check(ok, name, detail=''):
@@ -73,8 +74,10 @@ async def paste_key(pg):
     return toast, pings > n0
 
 async def main():
-    start_local()
-    page = f'http://127.0.0.1:{SP}/engine/client/index.html?relay=' + urllib.parse.quote(f'http://127.0.0.1:{RP}') + '&api=&nopost&faces=1500&nointro'
+    if A.local:
+        start_local()
+        page = f'http://127.0.0.1:{SP}/engine/client/index.html?relay=' + urllib.parse.quote(f'http://127.0.0.1:{RP}') + '&api=&nopost&faces=1500&nointro'
+    else: page = A.page + ('&' if '?' in A.page else '?') + 'nopost&faces=1500&nointro'  # (dev, by default: a throwaway campaign of its own)
     if A.shots: os.makedirs(A.shots, exist_ok=True)
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=not A.headed, args=['--no-sandbox', *GL, '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'])

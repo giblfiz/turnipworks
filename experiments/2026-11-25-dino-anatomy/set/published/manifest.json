@@ -1,0 +1,312 @@
+{
+ "updated": "2026-11-25T21:20:50-08:00",
+ "expected_total": 4,
+ "batch": 1,
+ "figures": [
+  {
+   "id": "foe-pterodactyl",
+   "name": "Pterodactyl",
+   "group": "large",
+   "race": null,
+   "gender": null,
+   "cls": "pterodactyl",
+   "family": "figures",
+   "tags": [
+    "pterodactyl",
+    "pteranodon",
+    "pterosaur",
+    "flying reptile",
+    "flier",
+    "dinosaur",
+    "dino",
+    "monster"
+   ],
+   "srd": [
+    "pteranodon"
+   ],
+   "height_ft": 6.0,
+   "overall_ft": 6.0,
+   "base_ft": 10,
+   "facing_deg": 0,
+   "scale": 7.2075,
+   "y0": -2.9946,
+   "centre": [
+    -0.01,
+    -0.151
+   ],
+   "native_bounds": [
+    [
+     -0.3489,
+     -0.4156,
+     -0.4998
+    ],
+    [
+     0.3489,
+     0.417,
+     0.5002
+    ]
+   ],
+   "files": {
+    "full": "models/foe-pterodactyl.glb",
+    "hero": "tiers/foe-pterodactyl--20k1024.glb",
+    "horde": "tiers/foe-pterodactyl--8k512.glb"
+   },
+   "tris": {
+    "full": 47250,
+    "hero": 19999,
+    "horde": 8000
+   },
+   "kb": {
+    "full": 2697,
+    "hero": 1010,
+    "horde": 443
+   },
+   "recommended": "hero",
+   "sha1": "e52e66823506674731ad06879eafce659389749c",
+   "thumb": "thumbs/foe-pterodactyl.webp",
+   "batch": 1,
+   "published_at": "2026-11-25T21:20:07-08:00",
+   "qa": {
+    "verdict": "accept",
+    "unpainted_seen": 0.0001,
+    "floating": 1,
+    "contacts": 4,
+    "reach_ft": 3.85,
+    "feet_base_ft": 5.9,
+    "notes": []
+   },
+   "gemini": null
+  },
+  {
+   "id": "foe-quetzalcoatlus",
+   "name": "Quetzalcoatlus",
+   "group": "large",
+   "race": null,
+   "gender": null,
+   "cls": "quetzalcoatlus",
+   "family": "figures",
+   "tags": [
+    "quetzalcoatlus",
+    "azhdarchid",
+    "pterosaur",
+    "giant pterosaur",
+    "flying reptile",
+    "flier",
+    "dinosaur",
+    "dino",
+    "monster"
+   ],
+   "srd": [
+    "quetzalcoatlus"
+   ],
+   "height_ft": 16.0,
+   "overall_ft": 16.0,
+   "base_ft": 15,
+   "facing_deg": 0,
+   "scale": 17.3735,
+   "y0": -8.0,
+   "centre": [
+    0.0,
+    -4.029
+   ],
+   "native_bounds": [
+    [
+     -0.2443,
+     -0.4606,
+     -0.5006
+    ],
+    [
+     0.2442,
+     0.4605,
+     0.501
+    ]
+   ],
+   "files": {
+    "full": "models/foe-quetzalcoatlus.glb",
+    "hero": "tiers/foe-quetzalcoatlus--20k1024.glb",
+    "horde": "tiers/foe-quetzalcoatlus--8k512.glb"
+   },
+   "tris": {
+    "full": 47141,
+    "hero": 19999,
+    "horde": 8000
+   },
+   "kb": {
+    "full": 3071,
+    "hero": 1137,
+    "horde": 481
+   },
+   "recommended": "hero",
+   "sha1": "8693a2207ad522848a883668078a5a4ffd96b627",
+   "thumb": "thumbs/foe-quetzalcoatlus.webp",
+   "batch": 1,
+   "published_at": "2026-11-25T21:20:07-08:00",
+   "qa": {
+    "verdict": "accept",
+    "unpainted_seen": 0.0,
+    "floating": 79,
+    "contacts": 4,
+    "reach_ft": 11.92,
+    "feet_base_ft": 10.14,
+    "notes": [
+     "6 separate part(s) lying within 0.08 ft of the body (not joined to it)",
+     "REACH: 4.4 ft outside its 15-ft square"
+    ]
+   },
+   "gemini": null
+  },
+  {
+   "id": "foe-spinosaurus",
+   "name": "Spinosaurus",
+   "group": "large",
+   "race": null,
+   "gender": null,
+   "cls": "spinosaurus",
+   "family": "figures",
+   "tags": [
+    "spinosaurus",
+    "spinosaur",
+    "sail-back dinosaur",
+    "dinosaur",
+    "dino",
+    "monster"
+   ],
+   "srd": [
+    "spinosaurus"
+   ],
+   "height_ft": 15.0,
+   "overall_ft": 15.0,
+   "base_ft": 15,
+   "facing_deg": 0,
+   "scale": 19.1963,
+   "y0": -7.496,
+   "centre": [
+    -0.334,
+    -2.414
+   ],
+   "native_bounds": [
+    [
+     -0.3059,
+     -0.391,
+     -0.5004
+    ],
+    [
+     0.307,
+     0.3909,
+     0.5
+    ]
+   ],
+   "files": {
+    "full": "models/foe-spinosaurus.glb",
+    "hero": "tiers/foe-spinosaurus--20k1024.glb",
+    "horde": "tiers/foe-spinosaurus--8k512.glb"
+   },
+   "tris": {
+    "full": 49818,
+    "hero": 20000,
+    "horde": 8000
+   },
+   "kb": {
+    "full": 2637,
+    "hero": 1043,
+    "horde": 451
+   },
+   "recommended": "hero",
+   "sha1": "6fd5551739165e4c2d201dabcab2a9c5bcfe70b5",
+   "thumb": "thumbs/foe-spinosaurus.webp",
+   "batch": 1,
+   "published_at": "2026-11-25T21:20:07-08:00",
+   "qa": {
+    "verdict": "accept",
+    "unpainted_seen": 0.0,
+    "floating": 15,
+    "contacts": 2,
+    "reach_ft": 12.57,
+    "feet_base_ft": 13.14,
+    "notes": [
+     "8 separate part(s) lying within 0.04 ft of the body (not joined to it)",
+     "REACH: 5.1 ft outside its 15-ft square"
+    ]
+   },
+   "gemini": null
+  },
+  {
+   "id": "foe-velociraptor",
+   "name": "Velociraptor",
+   "group": "foe",
+   "race": null,
+   "gender": null,
+   "cls": "velociraptor",
+   "family": "figures",
+   "tags": [
+    "velociraptor",
+    "raptor",
+    "deinonychus",
+    "utahraptor",
+    "pack hunter",
+    "dinosaur",
+    "dino",
+    "monster"
+   ],
+   "srd": [
+    "velociraptor",
+    "deinonychus"
+   ],
+   "height_ft": 5.0,
+   "overall_ft": 5.0,
+   "base_ft": 5,
+   "facing_deg": 0,
+   "scale": 9.5694,
+   "y0": -2.5255,
+   "centre": [
+    -0.084,
+    0.253
+   ],
+   "native_bounds": [
+    [
+     -0.2067,
+     -0.264,
+     -0.5006
+    ],
+    [
+     0.1932,
+     0.2587,
+     0.5008
+    ]
+   ],
+   "files": {
+    "full": "models/foe-velociraptor.glb",
+    "hero": "tiers/foe-velociraptor--20k1024.glb",
+    "horde": "tiers/foe-velociraptor--8k512.glb"
+   },
+   "tris": {
+    "full": 49422,
+    "hero": 20000,
+    "horde": 7999
+   },
+   "kb": {
+    "full": 2661,
+    "hero": 1023,
+    "horde": 434
+   },
+   "recommended": "horde",
+   "sha1": "4dac4688c69277542ee2d29e0b72f489f79e64a6",
+   "thumb": "thumbs/foe-velociraptor.webp",
+   "batch": 1,
+   "published_at": "2026-11-25T21:20:07-08:00",
+   "qa": {
+    "verdict": "accept",
+    "unpainted_seen": 0.0,
+    "floating": 11,
+    "contacts": 2,
+    "reach_ft": 4.76,
+    "feet_base_ft": 4.36,
+    "notes": [
+     "3 separate part(s) lying within 0.07 ft of the body (not joined to it)",
+     "REACH: 2.3 ft outside its 5-ft square"
+    ]
+   },
+   "gemini": null
+  }
+ ]
+}

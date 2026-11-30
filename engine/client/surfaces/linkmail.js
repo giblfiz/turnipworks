@@ -102,6 +102,7 @@ export function installLinkMail(app, { lab = false } = {}) {
   // ---- when: once per visit, LOUD, at a quiet moment ----
   const busy = () => {
     if (!app.ready?.() || !app.loaded?.()) return 'loading';
+    if (app.starter) return 'starter'; // (the phone arrival's own table asks once, after the first real action: client/phone.js "the ask")
     if (app.intro?.state === 'running') return 'intro';
     if (app.condButtons?.has?.('placeholder-hint')) return 'arrival';
     if (document.querySelector('[aria-modal="true"]:not([hidden])')) return 'dialog';

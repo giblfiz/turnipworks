@@ -6,6 +6,9 @@
 // HTTP
 //   GET  /health
 //   POST /campaigns {name, gm}            → { campaign, seat, token }      a new campaign with you as GM
+//   POST /campaigns {starter: 'phone', pg, landing, arm?, armForce?}  → the same, plus { starter: { arm, how, nudge, camera } }:
+//                                          a phone arrival's own table, made from the starter template (relay/starter.js)
+//                                          and its arm (relay/bandit.js); never the start form (docs/UI.md "The phone arrival")
 //   GET  /help                            → how to get a rules card
 //   GET  /c/:cid/card?seat=TOKEN          → your rules card (text)
 //   GET  /c/:cid/state?seat=TOKEN         → roster + areas you can see
@@ -16,7 +19,11 @@
 //   /c/:cid/linkmail, /linkmail/optout    "email yourself your link" (relay/linkmail.js; the mail: relay/mailer.js)
 //   /linkmail/handoff[/shown|/opened|/link|/step|/ics]   the phone front door's handoffs and lines (relay/linkmail.js, client/phone.js)
 //   GET  /admin/funnel?days=&tests=1      the funnel's daily counts (relay/funnel.js), box-only like /admin/notice
-//   GET  /admin/linkmail                  the address book's counts (no addresses), box-only
+//   GET  /admin/linkmail                  the address book's counts (no addresses) and the mail's `health`, box-only
+//   GET  /admin/bandit                     the phone arrival's arms: counts, shares, the override; box-only
+//   POST /admin/bandit {set, why}          set: 'auto' | an arm id | 'A=0.7,B=0.3' (relay/bandit.js), box-only
+//   POST /admin/linkmail/check {token}    Fauna's daily mail check: one mail to the relay's own address through the real
+//                                          transport, nothing recorded but the mail health (relay/linkmail.js), box-only
 //   GET  /c/:cid/a/:area/state|look|changes|do …   (see relay/llm.js; /t/ is the pre-rename alias)
 //   /c/:cid/shares…, /s/:id…, /admin/shares/:id/takedown   share links (relay/shares.js): unlisted shared builds
 //   /c/:cid/uploads…                    uploaded models (relay/uploads.js; the converter relay/upload-worker/)
@@ -52,6 +59,9 @@ import { useShares } from './llm.js';
 import { makeFunnel } from './funnel.js';
 import { makeLinkMail } from './linkmail.js';
 import { makeMailer } from './mailer.js';
+import { makeStarter } from './starter.js';
+import { parseOverride } from './bandit.js';
+import { armOf } from '../core/phonearms.js';
 import { fireTypeOf } from './things.js';
 import { lightTable } from '../core/darkness.js';
 
@@ -92,6 +102,8 @@ export async function startRelay({
   log = (m) => console.log(new Date().toISOString(), m),
   maxCampaigns = 500,
   funnelOpts = {},   // (tests) { engagedMs, sweepMs }: relay/funnel.js
+  mailerOpts = {},   // (tests) { config, fetchImpl, sendImpl, now }: relay/mailer.js makeMailer
+  starterOpts = {},  // (tests) { ttlMs, sweepMs, now, dir }: relay/starter.js makeStarter
   // GHOSTS (2026-10-28, docs/NETCODE.md "Ghost connections"): a connection that has said nothing for this long (no
   // message, no websocket pong) is closed and its seat goes offline. Browsers ping every 2 s and answer pings by
   // themselves; a background tab's timers can slow to once a minute, hence 90 s.
@@ -117,7 +129,7 @@ export async function startRelay({
   const adminFile = path.join(dataDir, 'admin-key');
   if (!fs.existsSync(adminFile)) fs.writeFileSync(adminFile, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
   const adminKey = fs.readFileSync(adminFile, 'utf8').trim();
-  const linkmail = makeLinkMail({ dataDir, secret: fs.readFileSync(secretFile, 'utf8').trim(), tokens, channel, log, funnel, mailer: makeMailer({ dataDir, log }) });
+  const linkmail = makeLinkMail({ dataDir, secret: fs.readFileSync(secretFile, 'utf8').trim(), tokens, channel, log, funnel, mailer: makeMailer({ dataDir, log, ...mailerOpts }) });
   log(`link mail: ${JSON.stringify(linkmail.summary().transport)}`);
   let notice = null; // { id, text, at, until }: the banner every seat is shown until `until` (also to a seat that joins meanwhile)
 
@@ -172,6 +184,8 @@ export async function startRelay({
     return { ok: true, campaign: id, name, purged: !!purge, ...(kept && { kept: path.relative(dataDir, kept) }) };
   }
 
+  // the phone arrival's starter tables (relay/starter.js): made on POST /campaigns {starter}, tidied when never touched
+  const starter = makeStarter({ dataDir, tokens, roomgen, log, funnel, campaigns, deleteCampaign, hooksFor, ...starterOpts });
   const creations = new Map(); // ip -> [ms]
   const ipOf = (req) => (req.headers['x-real-ip'] || req.socket.remoteAddress || '?').toString();
   // PUBLIC_BASE may contain {host}: rules cards then point at whichever domain the agent used
@@ -199,7 +213,7 @@ export async function startRelay({
       const p = url.pathname.replace(/^\/api\/tw-relay/, '');
       const parts = p.split('/').filter(Boolean);
       if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, authorization, x-tw-test, x-tw-key', 'access-control-max-age': '600' }); return res.end(); }
-      if (p === '/health' || p === '/') return send(200, { ok: true, campaigns: campaigns.size, engine: roomgen?.version || null, conns: [...campaigns.values()].reduce((n, rt) => n + rt.conns.size, 0), channel, release: release?.id || null });
+      if (p === '/health' || p === '/') return send(200, { ok: true, campaigns: campaigns.size, engine: roomgen?.version || null, conns: [...campaigns.values()].reduce((n, rt) => n + rt.conns.size, 0), channel, release: release?.id || null, mail: (() => { const h = linkmail.health(); return h ? { ok: h.ok, transport: h.transport } : null; })() });
       const isAdmin = () => { const key = Buffer.from(String(req.headers['x-tw-admin'] || '')), want = Buffer.from(adminKey); return key.length === want.length && crypto.timingSafeEqual(key, want); };
       if (p === '/admin/funnel' && req.method === 'GET') {
         if (!isAdmin()) return send(403, { ok: false, why: 'not from the box' });
@@ -209,6 +223,19 @@ export async function startRelay({
       if (p === '/admin/linkmail' && req.method === 'GET') {
         if (!isAdmin()) return send(403, { ok: false, why: 'not from the box' });
         return send(200, { ok: true, channel, ...linkmail.summary() });
+      }
+      if (p === '/admin/linkmail/check' && req.method === 'POST') {
+        if (!isAdmin()) return send(403, { ok: false, why: 'not from the box' });
+        let b = {}; try { b = await readJson(req); } catch { return send(400, { ok: false, why: 'send JSON {token}' }); }
+        return send(...await linkmail.check({ token: b?.token, tag: b?.tag }));
+      }
+      if (p === '/admin/bandit' && (req.method === 'GET' || req.method === 'POST')) {
+        if (!isAdmin()) return send(404, { ok: false, why: 'not found' });
+        if (req.method === 'GET') return send(200, { ok: true, channel, ...funnel.bandit.status() });
+        const b = await readJson(req); const o = parseOverride(b?.set);
+        if (!o) return send(400, { ok: false, why: "set: 'auto', an arm id, or weights like 'A=0.7,B=0.3'" });
+        funnel.banditSet(o, b?.why || 'admin');
+        return send(200, { ok: true, ...funnel.bandit.status() });
       }
       if (p === '/admin/notice' && req.method === 'POST') {
         if (!isAdmin()) return send(403, { ok: false, why: 'not from the box' });
@@ -227,9 +254,17 @@ export async function startRelay({
       if (p === '/campaigns' && req.method === 'POST') {
         const ip = ipOf(req), now = Date.now();
         const recent = (creations.get(ip) || []).filter(t => now - t < 3600e3);
-        if (recent.length >= 30 || campaigns.size >= maxCampaigns) return send(429, { ok: false, why: 'too many campaigns' });
+        if (recent.length >= 30) return send(429, { ok: false, why: 'too many campaigns' });
+        if (campaigns.size >= maxCampaigns && !starter.evictOne()) return send(429, { ok: false, why: 'too many campaigns' }); // (full: an untouched starter table makes room first)
         creations.set(ip, [...recent, now]);
         const body = await readJson(req);
+        if (body.starter === 'phone') { // THE PHONE ARRIVAL (relay/starter.js): its own table, furnished, and its arm
+          const A = funnel.bandit.assign({ prev: typeof body.arm === 'string' ? body.arm : null, force: typeof body.armForce === 'string' ? body.armForce : null });
+          const name = campaignName(), S = starter.create({ name, gm: 'GM' });
+          try { funnel.created(S.rt, { req, name, gmSeat: S.gmSeat, landing: body.landing, starter: { kind: 'phone', pg: String(body.pg || ''), arm: A.arm, forced: A.how === 'forced' } }); } catch (e) { log(`funnel: ${e.message}`); }
+          log(`created ${S.rt.id} "${name}" (phone starter, arm ${A.arm} ${A.how}${S.furnished ? '' : ', bare'})`);
+          return send(200, { ok: true, campaign: S.rt.id, seat: S.gmSeat, token: S.token, area: S.area, starter: { arm: A.arm, how: A.how, look: { sheet: armOf(A.arm)?.sheet !== false }, nudge: S.nudge, camera: S.camera } });
+        }
         const id = newId('cmp');
         const name = (String(body.name || '').trim() || campaignName()).slice(0, 80), gm = String(body.gm || 'GM').slice(0, 40);
         const { rt, gmSeat, token } = CampaignRuntime.create({ id, dir: path.join(dataDir, id), name, gmName: gm, tokens, roomgen, log });
@@ -489,7 +524,7 @@ export async function startRelay({
   log(`relay listening on ${host}:${actualPort}, data ${dataDir}, ${campaigns.size} campaigns`);
 
   async function close() {
-    clearInterval(ghostTimer); clearInterval(reaper); funnel.close(); uploads.close(); dmca.close();
+    clearInterval(ghostTimer); clearInterval(reaper); funnel.close(); uploads.close(); dmca.close(); starter.close();
     for (const c of wss.clients) c.terminate();
     for (const s of sse.values()) s.res.end();
     // one campaign that cannot be saved (its directory was deleted under the relay, a full disk) must not cost the
@@ -499,7 +534,7 @@ export async function startRelay({
     if (failed) log(`shutdown: ${failed} of ${campaigns.size} campaigns could not be saved`);
     await new Promise(r => server.close(r));
   }
-  return { port: actualPort, campaigns, close, roomgen, tokens, deleteCampaign, adminKey, tickets, funnel, linkmail, shares, uploads, dmca };
+  return { port: actualPort, campaigns, close, roomgen, tokens, deleteCampaign, adminKey, tickets, funnel, linkmail, shares, uploads, dmca, starter };
 }
 
 function readBody(req, max) {

@@ -115,7 +115,7 @@ const TOPICS = [
   ['dice', 'DICE AND TALK: rolls, say, what the others are pointing at, following along', (m) => m('chat')],
   ['turns', 'THE TURN ORDER: initiative, whose turn, next turn', (m) => m('turn')],
   ['height', 'HEIGHT AND STOREYS: upstairs, cellars, stairs and ladders', (m) => true],
-  ['areas', 'AREAS: open or hidden areas, travel, sending things between areas, area rules', (m) => true],
+  ['areas', 'AREAS: open or hidden areas, travel, area exits, sending things across, area rules', (m) => true],
   ['sharing', 'SHARED BUILDS: import one, or export the area', (m) => m('room')],
   ['commands', 'EVERY COMMAND you may send, with its arguments', (m) => true],
 ];
@@ -232,7 +232,16 @@ export function helpPage(rt, seat, base, token, topic) {
   if (topic === 'areas') {
     L.push('A campaign has areas (a town, a dungeon, a tower). Each is OPEN (every player sees it) or HIDDEN (the GM side only). You only ever receive the areas you may see.');
     for (const t of K.areas) L.push(`  - ${t.name}  id=${t.id}  ${visibilityOf(t) === 'open' ? 'open' : 'HIDDEN'}  scene: ${K.c}/a/${t.id}/scene?${K.tok}`);
-    if (may('travel')) L.push(`TRAVEL (a pawn goes to another area; the relay picks where it arrives): ${doC('travel', `id=PAWN_ID&from=${K.A}&to=AREA_ID`)}${gm ? ' Sending a PLAYER\'s pawn into a hidden area opens that area to the players (the answer has "opened": true); undo sends it back and hides it again.' : ' Your own pawns, to areas you can see; refused while the GM has travel locked.'}`);
+    if (may('travel')) L.push(`TRAVEL (a pawn goes to another area; it arrives at that area's ENTRANCE (the nearest free square to it, facing its way), unless you add x=&z= (and y=, the floor's height in feet) to put it down at that spot, as a drag out of the Pawns menu does): ${doC('travel', `id=PAWN_ID&from=${K.A}&to=AREA_ID`)}${gm ? ' Sending a PLAYER\'s pawn into a hidden area opens that area to the players (the answer has "opened": true); undo sends it back and hides it again.' : ' Your own pawns, to areas you can see; refused while the GM has travel locked.'}`);
+    if (may('travel')) {
+      L.push(`AREA EXITS ("exits" in state and scene): a big arrow on the floor, a marker of the table (not scenery), that takes a pawn dropped on it to another area (or another spot in this one). Each lists "leadsTo" ({ area, areaName }; null when it leads nowhere you know of), "who" may use it (everyone, the GM only, nobody: locked) and "go", the exact command.`);
+      L.push(`  GO: ${doC('travel', `id=PAWN_ID&from=${K.A}&to=AREA_IT_LEADS_TO&via=EXIT_ID`)} The pawn arrives beside the exit at the far end (its way back), on its floor; where it lands is the exit's, not yours (x, z are ignored). ${gm ? 'You may send any pawn by any exit that is not locked, wherever it stands; a player\'s pawn sent into a hidden area opens it, as travel does.' : 'Only your own pawns, standing ON the exit (move it there first with token.move), by an exit open to everyone, to an area you can see; travel\'s rules hold too (refused while the GM has travel locked, unless it leads to another spot in this same area).'} Undo brings it back.`);
+    }
+    if (may('object')) {
+      L.push(`  MAKE ONE (GM): ${doA('object.place', 'name=Exit&place=exit&layer=floor&flat=true&pinned=true&x=FEET&z=FEET&rot=0&dims=[10,0.1,10]&exit={"to":{"area":"AREA_ID"}}')} (the arrow points toward +z at rot 0: point it out of the map; y=FEET for an upper floor or a cave). Leads to that area's entrance until it is paired.`);
+      if (gm) L.push(`  THE ENTRANCE (GM only, "entrance" in state and scene): every area has exactly one, a circle where pawns sent there with no spot of their own arrive (travel without x, z; a one-way exit with no landing). Move or turn it: ${doA('object.move', 'id=ENTRANCE_ID&x=FEET&z=FEET&rot=RADIANS')} (y=FEET for another floor). It cannot be deleted. A ONE-WAY EXIT'S OWN LANDING ("landings"): in the area it leads to, ${doA('object.place', 'name=Arrival&place=landing&layer=floor&flat=true&x=FEET&z=FEET&rot=0&landing={"area":"AREA_OF_THE_EXIT","exit":"EXIT_ID"}')} there, then set the exit's exit={"to":{"area":"AREA_THERE","landing":"LANDING_ID"}}; delete the landing (or send exit={"to":{"area":"AREA_THERE"}}) and its pawns use the entrance again.`);
+      L.push(`  PAIR TWO (the usual: each is the other's way back): make the one there with exit={"to":{"area":"${K.A}","id":"EXIT_HERE"}}, then ${doA('object.set', 'id=EXIT_HERE&exit={"to":{"area":"AREA_THERE","id":"EXIT_THERE"}}')}. A bare spot: exit={"to":{"area":"AREA_ID","x":FEET,"z":FEET,"y":FEET}}. Settings in the same object: "ask":true (offer the way instead of going at once), "use":"gm" or "locked" ("all": everyone), "color":"#rrggbb". Only the fields you send change; "to":null unlinks it. Hide one: entity.flag&ids=ID&hidden=true.`);
+    }
     if (may('transfer')) L.push(`SEND A THING between areas: ${doC('transfer', `id=ID&from=${K.A}&to=AREA_ID`)}`);
     if (may('area.admin')) {
       L.push(`OPEN OR HIDE AN AREA: ${doC('area.visibility', 'area=AREA_ID&visibility=open')} (or hidden). The first area of a campaign is open; every area made after it starts hidden. NEW AREA: ${doC('area.create', 'name=NAME')}. RENAME: ${doC('area.set', 'area=AREA_ID&name=NAME')}.`);

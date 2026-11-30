@@ -58,6 +58,9 @@ export function cutSurface(R, app) {
     if (app.cut.y != null && app.cut.y < app.level) app.cut = { y: levelCut(app.level), pinned: false };
     apply(); app.emit('cut', app.cut);
   }
+  // has this area's remembered cut been put back yet? (it is, on the first frame the area shows: a travel's landing on
+  // the pawn's level waits for it, surfaces/areas.js, or the remembered one would land on top of it)
+  app.cutReady = (area = app.area()) => !!area && loadedFor === `${key()}|${area}`;
 
   // ---------- the rule, for everything outside world.js ----------
   // is this thing hidden by the cut? THE CUT HIDES WHAT COVERS THE LEVEL YOU ARE ON (2026-10-26, core/height.js cutRooms):
@@ -141,6 +144,10 @@ export function cutSurface(R, app) {
   // replaced, kept for comparing: Harry 2026-10-11). Per page, not saved; ?roofsurface=painted opens with it.
   app.roofSurface = (mode) => { const W = world()?.constructor; if (!W) return null; if (mode && mode !== W.ROOF_SURFACE) { for (const w of app.worlds.values()) w.setRoofSurface?.(mode); app.emit('roofs', app.roofs); app.refresh(); } return W.ROOF_SURFACE; };
   app.setRoofs = (on, by = 'api') => { on = !!on; if (on === app.roofs) return false; app.roofs = on; save(); world()?.setRoofs?.(on); app.emit('roofs', on); app.refresh(); return true; };
+  // A PAWN OR AN EXIT STANDING ON A ROOM'S TOP (a roof, a terrace) is not drawn while my roofs are off (world.offRoof:
+  // there is no roof under it in that view). Going to one ON PURPOSE (a travel landing on it, "go to the far end" of an
+  // exit up there: 2026-11-29) turns my roofs on, keeping the cut, so it is drawn standing on its roof.
+  app.roofsFor = (e, by = 'api') => !!e && !app.roofs && !!world()?.offRoof?.(e) && app.setRoofs(true, by);
 
   // ---------- levels ----------
   // the levels of the building in focus that have rooms (or of the whole area when there is no building), lowest
@@ -302,7 +309,7 @@ export function cutSurface(R, app) {
     readout.style.opacity = String(A.t < 120 ? A.t / 120 : A.t > VIEW_MS + HOLD_MS - 200 ? Math.max(0, (VIEW_MS + HOLD_MS - A.t) / 200) : 1);
     if (A.t >= VIEW_MS + HOLD_MS) { anim = null; el.classList.remove('lm-flash', 'lm-travel'); readout.hidden = true; hand.hidden = true; hand.className = ''; A.rec.endAt = performance.now(); dirty = true; }
   }
-  app.levelFocusY = () => anim ? anim.y1 : wantAnim ? wantAnim.to : (grab()?.focus.y ?? 0); // where the focus height is going: a change asked for this frame (not yet started) or in flight (main.js centreOn)
+  app.levelFocusY = () => wantAnim ? wantAnim.to : anim ? anim.y1 : (grab()?.focus.y ?? 0); // where the focus height is going: a change asked for this frame (not yet started: it retargets the one in flight, so it comes first; 2026-11-29, a Follow pressed while the last level change was still gliding was centred for the old level) or in flight (main.js centreOn)
   app.levelAnimating = () => el.classList.contains('lm-flash'); // (tests)
   app.viewAnim = () => anim ? { t: anim.t, y0: anim.y0, y1: anim.y1, focusY: grab()?.focus.y ?? null, hand: hand.hidden ? null : hand.className, handAt: hand.hidden ? null : (() => { const q = hand.getBoundingClientRect(); return [q.left, q.top, q.width]; })() } : null; // (tests)
 

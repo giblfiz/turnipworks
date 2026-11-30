@@ -92,8 +92,10 @@ ESSAY = ' '.join(f'the old road bends past mill {k} and the river runs brown und
 async def boot(browser, name, errors, url=None, **kw):
     ctx = await browser.new_context(reduced_motion='reduce', permissions=['clipboard-read', 'clipboard-write'], **kw)
     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
-    await pg.goto(url or (PAGE + ('&phone=0' if kw.get('is_mobile') else '')))  # (a phone at the bare front door gets the front door page: browser_phone.py)
-    if not url:
+    # a phone at the bare front door goes straight into a starter table of its own (2026-11-25, the phone arrival: browser_phoneflow.py),
+    # arm B (only the pill: nothing over the bar's own layout); a computer starts its table on the start form as before
+    await pg.goto(url or (PAGE + ('&arm=B' if kw.get('is_mobile') else '')))
+    if not url and not kw.get('is_mobile'):
         await pg.fill('#newCampaign input[name=name]', f"TEST bar chips {name} {time.strftime('%H:%M:%S')} (throwaway)"); await pg.fill('#newCampaign input[name=gm]', 'Fauna-test'); await pg.click('#newCampaign button')
     check(await wait(pg, 'window.tw && tw.ready && tw.ready()', 60000), f'{name}: live')
     await pg.evaluate("document.querySelector('.lmcard .lm-x')?.click()"); await pg.wait_for_timeout(400)

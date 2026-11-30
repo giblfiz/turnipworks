@@ -1,0 +1,150 @@
+{
+ "format": "turnip-works-share",
+ "v": 1,
+ "kind": "area",
+ "name": "Camp by the road",
+ "createdAt": "2026-11-25T21:00:00.000Z",
+ "engine": "v2-56a0800a",
+ "secrets": true,
+ "base": 0,
+ "area": {
+  "name": "The camp",
+  "ground": "floor-grass-meadow"
+ },
+ "buildings": [],
+ "rooms": [],
+ "objects": [
+  {
+   "ref": "o1",
+   "name": "firepit stone round",
+   "cat": "firepit-stone-round",
+   "sku": "firepit-stone-round--dressed",
+   "place": "floor",
+   "layer": "furnish",
+   "x": 20,
+   "z": 20,
+   "rot": 0,
+   "yaw": 0,
+   "s": [
+    3.9803,
+    3.9803,
+    3.9803
+   ],
+   "dims": [
+    3.996,
+    1.679,
+    4
+   ]
+  },
+  {
+   "ref": "o2",
+   "name": "log seat",
+   "cat": "log-seat",
+   "sku": "log-seat",
+   "place": "ground",
+   "layer": "furnish",
+   "x": 12,
+   "z": 21,
+   "rot": 0,
+   "yaw": -1.5707963267948966,
+   "s": [
+    5.9676,
+    5.9676,
+    5.9676
+   ],
+   "dims": [
+    6,
+    1.609,
+    1.602
+   ]
+  },
+  {
+   "ref": "o3",
+   "name": "log seat",
+   "cat": "log-seat",
+   "sku": "log-seat",
+   "place": "ground",
+   "layer": "furnish",
+   "x": 27,
+   "z": 14,
+   "rot": 0,
+   "yaw": -1.5707963267948966,
+   "s": [
+    5.9676,
+    5.9676,
+    5.9676
+   ],
+   "dims": [
+    6,
+    1.609,
+    1.602
+   ]
+  },
+  {
+   "ref": "o4",
+   "name": "bush",
+   "cat": "bush",
+   "sku": "bush--s1",
+   "place": "ground",
+   "layer": "furnish",
+   "x": 35,
+   "z": 27,
+   "rot": 0,
+   "yaw": 0,
+   "s": [
+    3.3171,
+    3.3171,
+    3.3171
+   ],
+   "dims": [
+    3.312,
+    2.102,
+    3.333
+   ]
+  },
+  {
+   "ref": "o5",
+   "name": "bush berry",
+   "cat": "bush-berry",
+   "sku": "bush-berry",
+   "place": "ground",
+   "layer": "furnish",
+   "x": 4,
+   "z": 24,
+   "rot": 0,
+   "yaw": 0,
+   "s": [
+    3.0034,
+    3.0034,
+    3.0034
+   ],
+   "dims": [
+    2.966,
+    1.985,
+    3
+   ]
+  }
+ ],
+ "edges": [],
+ "pawns": [
+  {
+   "ref": "p6",
+   "name": "Wren",
+   "x": 15,
+   "z": 26,
+   "rot": 0,
+   "color": "#d9a441",
+   "fig": "hero-ranger-elf-f"
+  },
+  {
+   "ref": "p7",
+   "name": "Bram",
+   "x": 26,
+   "z": 24,
+   "rot": 0,
+   "color": "#d9a441",
+   "fig": "hero-fighter-dwarf-m"
+  }
+ ],
+ "water": []
+}

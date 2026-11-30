@@ -90,7 +90,7 @@ export function createRegistry(app) {
 }
 
 export function kindOf(app, e) {
-  if (e.kind === 'object') return app.assets.openable(e.cat) ? 'openable' : 'prop';
+  if (e.kind === 'object') return e.place === 'arrival' ? 'entrance' : e.place === 'landing' ? 'landing' : e.exit ? 'exit' : app.assets.openable(e.cat) ? 'openable' : 'prop'; // (an area exit, the area's entrance, a landing: their own rings, surfaces/exits.js)
   if (e.kind === 'token') return 'pawn';
   return e.kind; // room, building, wall
 }

@@ -1,0 +1,25 @@
+Look at the image file /tmp/b3-q4oyefik/sheet.png. Do NOT create, crop or write any files.
+
+These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)
+
+=====
+The letters under the icons are **A**, **B**, and **C**.
+
+* **A**
+  * **Visible objects and marks:** Inside a thin circular border, a flat teal oval disc (viewed in perspective) is surrounded by four cream-colored chevrons at top, bottom, left, and right, all pointing inward toward the center of the disc.
+  * **Best interpretation:** Shrink / scale down the selected piece (**high** confidence).
+  * **Plausible alternative:** Center / focus camera on the selected piece (or contract/collapse a terrain feature).
+
+* **B**
+  * **Visible objects and marks:** Inside a thin circular border, a teal 3D pawn hovers slightly above a flat circular ground disc/shadow, with two short vertical cream-colored motion lines directly above the pawn's head.
+  * **Best interpretation:** Drop to ground / snap piece to surface, indicated by the downward motion trail above the pawn and the landing zone beneath it (**medium** confidence).
+  * **Plausible alternative:** Lift / raise / float the piece above the ground (or ping/bounce the piece to draw attention).
+
+* **C**
+  * **Visible objects and marks:** Inside a thin circular border, a teal 3D disc has four small pale inward-pointing chevrons on its top surface and a thick cream-colored curved arrow wrapping counterclockwise around its right side from bottom to top.
+  * **Best interpretation:** Rotate the selected piece (counterclockwise) (**medium** confidence).
+  * **Plausible alternative:** Reset size / reset scale to default (combining the inward scale chevrons from icon A with a circular undo/reset arrow).
+
+A: Shrink / scale down (high)
+B: Drop to ground / snap to surface (medium)
+C: Rotate piece (medium)

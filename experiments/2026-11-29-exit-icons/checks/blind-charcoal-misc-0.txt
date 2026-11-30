@@ -1,0 +1,43 @@
+Look at the image file /tmp/b3-k11g4sln/sheet.png. Do NOT create, crop or write any files.
+
+These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)
+
+=====
+**Letters under the icons:** A, B, C, D, E, F
+
+* **A**
+  * **Visible objects & marks:** A 3D slate-blue rightward floor arrow with a cream speech bubble containing three dots (`...`) floating above it.
+  * **Best interpretation:** Set or trigger a travel message/dialogue prompt on a transition or exit (high).
+  * **Alternative:** Annotate/label a movement path or broadcast movement to chat.
+
+* **B**
+  * **Visible objects & marks:** A 3D slate-blue rightward floor arrow pointing into a teal arched doorway/portal, with a cream plus sign (`+`) at upper left.
+  * **Best interpretation:** Add/create a portal or doorway transition link (high).
+  * **Alternative:** Connect the selected piece to an existing portal/entrance.
+
+* **C**
+  * **Visible objects & marks:** A 3D slate-blue floor arrow angled up-right toward a folded three-panel teal map marked with a red pin.
+  * **Best interpretation:** Link transition/exit to a destination on another map or scene (high).
+  * **Alternative:** Travel/Jump to the pinned map location.
+
+* **D**
+  * **Visible objects & marks:** Two teal arched doorways/portals on left and right with a cream rightward arrow above an orange leftward arrow between them.
+  * **Best interpretation:** Two-way portal link (connect two doorways/portals bidirectionally) (high).
+  * **Alternative:** Swap portal endpoints or toggle a portal link to bidirectional.
+
+* **E**
+  * **Visible objects & marks:** Three small teal pawns standing in a row atop a 3D slate-blue rightward floor arrow.
+  * **Best interpretation:** Group/party transition (move the whole party or multiple pawns together through the exit/path) (high).
+  * **Alternative:** Move selected group of pawns in formation.
+
+* **F**
+  * **Visible objects & marks:** A cream rightward arrow above a darker grey-blue leftward arrow crossed out with a red diagonal slash.
+  * **Best interpretation:** One-way transition/portal (allow forward passage, block return) (high).
+  * **Alternative:** Disable backtracking/return movement for the piece.
+
+A: Set or trigger a travel message/prompt on a transition (high)
+B: Add/create a portal or doorway transition link (high)
+C: Link transition/exit to a location on another map or scene (high)
+D: Two-way portal link between two doorways (high)
+E: Group/party transition (move multiple pawns together) (high)
+F: One-way transition/portal (no return path) (high)

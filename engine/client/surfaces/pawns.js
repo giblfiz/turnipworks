@@ -378,6 +378,22 @@ export function pawnsSurface(R, app) {
     });
   }
   P.seizable = seizable; // (tests)
+  // ... AND FROM ANOTHER AREA (Harry 2026-11-25: "if you're in a different area and you use the pawn menu to drag a
+  // character out, you should still be able to drag that character out and drop it, and it should take it across to the
+  // other area ... That should pretty much always work and trump any kind of border or boundary, including between
+  // areas"). A portrait or a Mine tile of a pawn that stands in another area drags the pawn's own figure into the hand
+  // (the placing ghost: on the floor that shows under the pointer, R turns it, Shift as for a dragged pawn); let go on
+  // the map and the pawn itself is moved here by ONE travel put down at that spot (client/pawns.js pawnTool `travel`):
+  // the same pawn, owner, sheet, damage and conditions, one undo (it goes back where it stood). It arrives selected. Who
+  // may: travel's own rules (pawnTool.canBringAcross): the GM side any pawn it is shown, from any area, hidden areas and
+  // hidden pawns too; a player her own pawns, while travel is not locked. Let go anywhere else, or Esc: nothing moved.
+  const acrossable = (rec) => !!rec && !!app.pawnTool?.canBringAcross(rec);
+  function acrossOut(ev, rec) {
+    if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+    if (!acrossable(rec)) return;
+    dragOutOf(ev, () => acrossable(rec) && app.pawnTool.start(null, { travel: rec }), () => { P.lastAcross = { id: rec.id, from: rec.area, at: Date.now() }; });
+  }
+  P.acrossable = (id) => acrossable(partyPawns().find(p => p.id === id)); // (tests)
   const canPlace = () => app.can('token.edit');
   function placeHtml() {
     if (!canPlace()) return '';
@@ -518,7 +534,7 @@ export function pawnsSurface(R, app) {
     }
     const rs = rows(), byseat = new Map(rs.map(r => [r.seat.id, r])), recs = new Map(rs.flatMap(r => [r.main, ...r.pets].filter(Boolean).map(p => [p.id, p])));
     const T = turns();
-    for (const el of tray.querySelectorAll('[data-go]')) { if (!el.dataset.go) continue; el.onclick = (ev) => { ev.stopPropagation(); if (justDragged) return; goTo(recs.get(el.dataset.go)); }; const k = el.querySelector('kbd')?.textContent; if (k) keymap.set(k.toLowerCase(), () => goTo(recs.get(el.dataset.go))); if (recs.get(el.dataset.go)?.area === app.area() && seizable(el.dataset.go)) { el.classList.add('seize'); el.addEventListener('pointerdown', (ev) => seizeOut(ev, el.dataset.go)); } }
+    for (const el of tray.querySelectorAll('[data-go]')) { if (!el.dataset.go) continue; el.onclick = (ev) => { ev.stopPropagation(); if (justDragged) return; goTo(recs.get(el.dataset.go)); }; const k = el.querySelector('kbd')?.textContent; if (k) keymap.set(k.toLowerCase(), () => goTo(recs.get(el.dataset.go))); const rec = recs.get(el.dataset.go); if (rec?.area === app.area() && seizable(el.dataset.go)) { el.classList.add('seize'); el.addEventListener('pointerdown', (ev) => seizeOut(ev, el.dataset.go)); } else if (acrossable(rec)) { el.classList.add('seize', 'across'); if (el.classList.contains('pface')) el.dataset.tip = `Go to ${rec.name}, or drag onto the map to bring ${rec.name} here`; el.addEventListener('pointerdown', (ev) => acrossOut(ev, rec)); } }
     for (const el of tray.querySelectorAll('.prow')) {
       const row = byseat.get(el.dataset.seat); if (!row) continue;
       for (const a of el.querySelectorAll('.pact')) {
@@ -550,7 +566,7 @@ export function pawnsSurface(R, app) {
     // mine
     const items = mineItems();
     const useMine = (it) => { if (!it) return; if (it.rec) goTo(it.rec); else if (it.kind === 'bench') bringOn(it.def); else app.toast(`${it.def.name} is on a table you are not at`); };
-    for (const el of tray.querySelectorAll('[data-mine]')) { const it = items[+el.dataset.mine]; el.onclick = (ev) => { ev.stopPropagation(); useMine(it); }; if (it?.rec && it.rec.area === app.area() && seizable(it.rec.id)) { el.classList.add('drags', 'seize'); el.onpointerdown = (ev) => { if (!ev.target.closest('.tmenu')) seizeOut(ev, it.rec.id); }; } else if (it?.kind === 'bench') { el.classList.add('drags'); el.onpointerdown = (ev) => dragOutOf(ev, () => app.pawnTool.start(null, { def: it.def }), () => { P.lastBringOn = it.def.id; }); } const k = el.querySelector('kbd')?.textContent; if (k) keymap.set(k.toLowerCase(), () => useMine(it)); }
+    for (const el of tray.querySelectorAll('[data-mine]')) { const it = items[+el.dataset.mine]; el.onclick = (ev) => { ev.stopPropagation(); useMine(it); }; if (it?.rec && it.rec.area === app.area() && seizable(it.rec.id)) { el.classList.add('drags', 'seize'); el.onpointerdown = (ev) => { if (!ev.target.closest('.tmenu')) seizeOut(ev, it.rec.id); }; } else if (it?.kind === 'on' && acrossable(it.rec)) { el.classList.add('drags', 'seize', 'across'); el.onpointerdown = (ev) => { if (!ev.target.closest('.tmenu')) acrossOut(ev, it.rec); }; } else if (it?.kind === 'bench') { el.classList.add('drags'); el.onpointerdown = (ev) => dragOutOf(ev, () => app.pawnTool.start(null, { def: it.def }), () => { P.lastBringOn = it.def.id; }); } const k = el.querySelector('kbd')?.textContent; if (k) keymap.set(k.toLowerCase(), () => useMine(it)); }
     for (const el of tray.querySelectorAll('[data-menu]')) { el.onmousedown = (ev) => ev.preventDefault(); el.onclick = (ev) => { ev.stopPropagation(); mineMenu(items[+el.dataset.menu], el); }; }
     const np = tray.querySelector('[data-newpawn]'); if (np) { const go = () => app.settings.editPawn('new'); np.onclick = (ev) => { ev.stopPropagation(); go(); }; keymap.set('n', go); }
     // the cast

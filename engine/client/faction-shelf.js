@@ -21,8 +21,8 @@ export function createFactionShelf(app) {
     const byKey = new Map(items.map(c => [`${c.faction}|${c.id}`, c]));
     app.previews.detachAll(panel);
     panel.innerHTML = `<header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>Factions</b><button data-close aria-label="Close factions library">×</button></header><div style="font-size:12px;margin-bottom:10px">Click a piece, then place it in the world · or drag it out</div>`;
-    // the real-world faiths first, together under their own heading (faith-factions, 2026-11-07), then the fantasy factions
-    const ordered = [...factions].sort((a, b) => !!b.reverent - !!a.reverent);
+    // the fantasy factions, then the real-world faiths under their own heading at the bottom (the catalog's order: Harry 2026-11-29)
+    const ordered = factions;
     for (const f of ordered) {
       if (f === ordered[0] || !!f.reverent !== !!ordered[ordered.indexOf(f) - 1].reverent) { const h = document.createElement('div'); h.className = 'faction-shelf-group'; h.textContent = f.reverent ? 'Historical faiths' : 'Fantasy factions'; Object.assign(h.style, { fontSize: '12px', fontWeight: '600', margin: '4px 0 6px', opacity: '.75' }); panel.append(h); }
       const row = document.createElement('div'); row.className = 'faction-shelf-row'; row.dataset.faction = f.id;

@@ -214,7 +214,7 @@ kbd { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 5
 .ring-edit { transform: translate(-50%, -50%); width: 200px; padding: 8px 12px; border-radius: 18px; border: 2px solid var(--seat); background: var(--surface-solid); outline: 0; font-weight: 600; font-size: 15px; }
 
 /* chat */
-#chat { position: absolute; z-index: var(--z-chat); left: 12px; bottom: 34px; width: min(340px, calc(100% - 24px)); max-height: 128px; overflow: hidden; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--surface-solid) 70%, transparent); border: 1px solid var(--line); font-size: 12px; cursor: pointer; mask-image: linear-gradient(transparent, #000 30%); }
+#chat { position: absolute; z-index: var(--z-chat); left: 12px; bottom: calc(34px + var(--tw-sheet, 0px)); width: min(340px, calc(100% - 24px)); max-height: 128px; overflow: hidden; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--surface-solid) 70%, transparent); border: 1px solid var(--line); font-size: 12px; cursor: pointer; mask-image: linear-gradient(transparent, #000 30%); }
 #chat.expanded { max-height: 50vh; overflow-y: auto; mask-image: none; background: var(--surface-solid); }
 #chat .line { padding: 1px 0; color: var(--ink-2); overflow-wrap: anywhere; } #chat .who { font-weight: 650; } #chat .total { color: var(--ink); }
 #bubbles { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-bubbles); }
@@ -222,6 +222,18 @@ kbd { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 5
 
 /* modes, marquee, which-key, output, sheet, toast, hud */
 #marquee { position: absolute; z-index: var(--z-marquee); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; border-radius: 2px; }
+/* A FINGER'S PING IS ON ITS WAY (2026-11-25, input.js TOUCH_PING_MS): a ring round the finger fills in the seat colour
+   from PING_SHOW_MS to the ping, so a long hold is never a blind wait; it goes the moment the press stops being a hold.
+   It is progress, not decoration: it runs with reduced motion too. */
+#pingHold { position: fixed; z-index: var(--z-marquee); width: 84px; height: 84px; margin: -42px 0 0 -42px; pointer-events: none; }
+#pingHold svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+#pingHold circle { fill: none; stroke-width: 6; }
+#pingHold .ph-bg { stroke: rgba(0,0,0,.35); }
+#pingHold .ph-fill { stroke: var(--seat, var(--accent)); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+#pingHold.run .ph-fill { animation: ph-fill var(--ph-ms, 800ms) linear forwards; }
+#pingHold.done { animation: ph-done .2s ease-out forwards; }
+@keyframes ph-fill { to { stroke-dashoffset: 0; } }
+@keyframes ph-done { to { transform: scale(1.35); opacity: 0; } }
 #modeLabel.bad { background: var(--danger); color: #fff; }
 #modeLabel { position: fixed; z-index: var(--z-modal); padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 12px; pointer-events: none; }
 #whichkey { position: absolute; z-index: var(--z-whichkey); left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 10px; background: var(--surface-solid); border: 1px solid var(--line-strong); box-shadow: var(--shadow); }
@@ -236,7 +248,7 @@ kbd { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 5
 .sheet-cols { columns: 3 260px; column-gap: 24px; }
 .sheet-cols section { break-inside: avoid; margin: 10px 0; } .sheet-cols h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); margin: 0 0 4px; }
 .sheet-cols .row { display: flex; gap: 6px; align-items: center; padding: 2px 0; } .sheet-cols .row span { flex: 1; }
-#toast { position: absolute; z-index: var(--z-modal); left: 50%; bottom: 60px; transform: translateX(-50%); padding: 7px 14px; border-radius: 9px; background: var(--ink); color: var(--bg); font-weight: 550; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+#toast { position: absolute; z-index: var(--z-modal); left: 50%; bottom: calc(60px + var(--tw-sheet, 0px)); transform: translateX(-50%); padding: 7px 14px; border-radius: 9px; background: var(--ink); color: var(--bg); font-weight: 550; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
 #toast.show { opacity: 1; } #toast.bad { background: var(--danger); color: #fff; }
 /* Graphics: Auto changed the preset (graphics.js): one line, one Undo */
 #gfxNote { position: absolute; z-index: var(--z-gfxnote); left: 50%; bottom: 100px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: min(92vw, 640px); padding: 8px 10px 8px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 550; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
@@ -367,7 +379,7 @@ html.tool-room #buildMenu, html.tool-room #buildMenu *, html.tool-room #launcher
 .cbtn:hover { border-color: var(--accent); }
 .cbtn.fade { opacity: 0; pointer-events: none; }
 .cbtn.done { color: var(--ok); }
-.cbtn.docked { left: 50%; transform: translateX(-50%); } .cbtn.dock-top { top: calc(var(--under-bar, 52px) + 10px); } .cbtn.dock-bottom { top: auto; bottom: 96px; } .cbtn.dock-bottom2 { top: auto; bottom: 136px; }
+.cbtn.docked { left: 50%; transform: translateX(-50%); } .cbtn.dock-top { top: calc(var(--under-bar, 52px) + 10px); } .cbtn.dock-bottom { top: auto; bottom: calc(96px + var(--tw-sheet, 0px)); } .cbtn.dock-bottom2 { top: auto; bottom: calc(136px + var(--tw-sheet, 0px)); }
 @keyframes uchip-in { from { opacity: 0; } to { opacity: 1; } }
 /* big chunky icons everywhere (Harry 2026-10-03): bar results carry 46-px tiles; rooms show their painted icon */
 .res .ico.img { background: transparent; }
@@ -1036,14 +1048,14 @@ html.tw-hand, html.tw-hand body { touch-action: pan-x pan-y; } /* (a pinch that 
   .tw-hand #areaState .astate { display: none; }
   .tw-hand #areaState .aname { max-width: 96px; }
   .tw-hand #results { top: calc((58px + var(--bar-grow, 0px)) * var(--ts, 1)); left: 30px; width: calc(100% - 38px); transform: none; }
-  .tw-hand #crumbs { top: auto; bottom: 120px; left: 30px; transform: none; max-width: calc(100% - 38px); }
+  .tw-hand #crumbs { top: auto; bottom: calc(120px + var(--tw-sheet, 0px)); left: 30px; transform: none; max-width: calc(100% - 38px); }
   .tw-hand #buildMenu, .tw-hand #pawnsTray { max-height: 62vh !important; }   /* (the map stays below an open tray) */
-  .tw-hand #handTool { left: 0; right: 0; margin-inline: auto; width: fit-content; bottom: 84px; } /* (centred without translate: left 50% left it half the screen to wrap in, and its words were cut) */
+  .tw-hand #handTool { left: 0; right: 0; margin-inline: auto; width: fit-content; bottom: calc(84px + var(--tw-sheet, 0px)); } /* (centred without translate: left 50% left it half the screen to wrap in, and its words were cut) */
 }
 @media (orientation: landscape) {
-  .tw-hand #chat { left: auto; right: 12px; bottom: 26px; width: min(300px, 36vw); }
-  .tw-hand .lmcard { left: auto; right: 12px; bottom: 64px; width: min(380px, 48vw); }
-  .tw-hand #handTool { left: 30px; bottom: 14px; }
+  .tw-hand #chat { left: auto; right: 12px; bottom: calc(26px + var(--tw-sheet, 0px)); width: min(300px, 36vw); }
+  .tw-hand .lmcard { left: auto; right: 12px; bottom: calc(64px + var(--tw-sheet, 0px)); width: min(380px, 48vw); }
+  .tw-hand #handTool { left: 30px; bottom: calc(14px + var(--tw-sheet, 0px)); }
   .tw-hand #areaState { left: auto; right: 58px; top: 14px; transform: none; max-width: none; } .tw-hand #areaState .astate { display: none; } /* (between the bar and the avatars: off the middle, where a ring opens) */
   .tw-hand #areaState .aname { max-width: 96px; }
   .tw-hand .smodal { grid-template-columns: 172px minmax(0, 1fr); } .tw-hand .scats { padding: 8px 6px; } .tw-hand .scats .stitle, .tw-hand .scat kbd { display: none; } /* (a short screen keeps its height for the pane: the sections are a rail that scrolls down) */
@@ -1136,3 +1148,61 @@ html.reduce-motion #musicNote { transition: none; }
 .uplist li.upcounterli { display: block; }
 .upcounter { display: grid; gap: 8px; min-width: 0; }
 .upcounter textarea { box-sizing: border-box; width: 100%; min-height: 4.5em; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); font: inherit; font-size: 14px; }
+
+/* THE PHONE ARRIVAL'S NUDGE (2026-11-25; client/starterflow.js; docs/UI.md "The phone arrival"): the one thing pointed at on
+   a phone's own starter table, over the glowing patch of ground where the tavern will go. Below the arrival's sheet and
+   pill (index.html), above the table. --tw-sheet (client/phone.js): how much of the bottom the strip covers; what is
+   anchored to the bottom above moves up by it. */
+.starter-nudge { position: absolute; left: 0; top: 0; z-index: var(--z-hud, 20); display: flex; align-items: center; gap: 8px; padding: 11px 16px 11px 13px; border: 0; border-radius: 24px;
+  background: #e0b04a; color: #1d1a16; font: 700 15px/1.15 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(255, 215, 106, .35), 0 4px 16px rgba(0, 0, 0, .45); -webkit-tap-highlight-color: transparent; animation: starterNudge 1.6s ease-in-out infinite; }
+.starter-nudge[hidden] { display: none; }
+.starter-nudge svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.starter-nudge:active { filter: brightness(1.1); }
+@keyframes starterNudge { 0%, 100% { box-shadow: 0 0 0 3px rgba(255, 215, 106, .3), 0 4px 16px rgba(0, 0, 0, .45); } 50% { box-shadow: 0 0 0 9px rgba(255, 215, 106, .12), 0 4px 16px rgba(0, 0, 0, .45); } }
+@media (prefers-reduced-motion: reduce) { .starter-nudge { animation: none; } }
+.reduce-motion .starter-nudge { animation: none; }
+
+/* AREA EXITS (2026-11-27; surfaces/exits.js, client/exitfx.js): the "To <area>" chip over each exit's arrow is the table's
+   own UI (the room labels' family), tinted by the exit's tint (--xt); it never takes the pointer, so a pawn dropped on it
+   lands on the arrow. */
+#exitChips { position: absolute; inset: 0; z-index: var(--z-labels); pointer-events: none; overflow: hidden; }
+.exitchip { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 999px; background: color-mix(in srgb, var(--surface-solid) 80%, transparent); border: 1.5px solid color-mix(in srgb, var(--xt, #8ea7c8) 75%, var(--line)); color: var(--ink); font-size: 14px; font-weight: 650; white-space: nowrap; pointer-events: none; user-select: none; backdrop-filter: blur(4px); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.exitchip[hidden] { display: none; }
+.exitchip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
+.exitchip .xi { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--xt, #8ea7c8) 32%, transparent); color: var(--ink); }
+.exitchip .xs { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--mute); }
+.exitchip.hid { border: 1.5px dashed var(--hidden); background: color-mix(in srgb, var(--hidden) 18%, var(--surface-solid)); }
+.exitchip.hid .xs { color: var(--hidden); }
+.exitchip.nowhere { color: var(--ink-2); border-style: dashed; }
+/* the area's entrance and a one-way exit's landing (2026-11-29; surfaces/exits.js): a SMALL chip of the same family, the GM's only */
+.exitchip.mark { gap: 5px; padding: 3px 9px 3px 4px; font-size: 12px; }
+.exitchip.mark img { width: 20px; height: 20px; border-radius: 0; border: 0; object-fit: contain; }
+.exitchip.mark .xi { width: 20px; height: 20px; }
+.exitchip.mark .xs { font-size: 10px; }
+@media (pointer: coarse) { .exitchip.mark { font-size: 13px; padding: 4px 10px 4px 5px; } }
+@media (pointer: coarse) { .exitchip { font-size: 15px; padding: 6px 13px 6px 7px; } }
+
+/* the Build tray's header: Factions and Exit side by side, the same size (Harry 2026-11-29: Exit "no larger than Factions") */
+.thead .tbtns { display: inline-flex; gap: 4px; margin-left: auto; margin-right: 2px; align-items: center; flex: none; }
+.tw-hand .thead { flex-wrap: wrap; row-gap: 6px; } .tw-hand .thead .tbtns { order: 5; flex-basis: 100%; margin: 0; } /* (a phone's tray: its pin and close stay on the title's line; Factions and Area exit on their own line under it) */
+.thead button[data-exit] { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; padding-left: 4px; padding-right: 6px; }
+.thead button[data-exit] img, .thead button[data-exit] svg { width: 15px; height: 15px; margin: -2px 0; flex: none; }
+/* the area picker (surfaces/exits.js): a small menu beside the arrow or the button that asked, kept on screen */
+#exitPick { position: fixed; z-index: var(--z-launchers); min-width: 200px; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 8px; border-radius: 12px; background: var(--surface-solid); border: 1.5px solid var(--accent); box-shadow: var(--shadow); color: var(--ink); font-size: 13px; }
+#exitPick[hidden] { display: none; }
+#exitPick .xph { display: flex; align-items: center; gap: 6px; padding: 0 2px 6px; color: var(--ink-2); }
+#exitPick .xph button { margin-left: auto; font: inherit; cursor: pointer; border: 1px solid var(--line); background: none; color: var(--mute); border-radius: 8px; padding: 2px 8px; }
+#exitPick .xpl { display: flex; flex-direction: column; gap: 4px; }
+#exitPick .xpl button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; cursor: pointer; border-radius: 9px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface-solid) 85%, var(--ink) 4%); color: var(--ink); padding: 5px 8px; min-height: 34px; }
+#exitPick .xpl button:hover { border-color: var(--accent); }
+#exitPick .xpl button img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+#exitPick .xpl button .xi { display: inline-flex; width: 24px; justify-content: center; color: var(--ink-2); }
+#exitPick .xpl button.hid { border: 1.5px dashed var(--hidden); } #exitPick .xpl button em { margin-left: auto; font-size: 11px; color: var(--hidden); font-style: normal; }
+@media (pointer: coarse) { #exitPick .xpl button { min-height: 44px; } }
+
+/* the hint by the pointer while an area exit is placed (surfaces/exits.js): never under the bar */
+#exitHint { position: fixed; z-index: var(--z-launchers); pointer-events: none; max-width: min(340px, calc(100vw - 16px)); padding: 6px 11px; border-radius: 10px; background: color-mix(in srgb, var(--surface-solid) 90%, transparent); border: 1.5px solid var(--accent); box-shadow: var(--shadow); color: var(--ink); font-size: 13px; font-weight: 600; }
+#exitHint[hidden] { display: none; }
+#exitPick .xph img.xpi, #exitPick .xpl img.xpi { width: 24px; height: 24px; border-radius: 50%; }
+#exitHint.bad { border-color: #e0564a; }

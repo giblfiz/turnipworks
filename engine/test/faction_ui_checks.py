@@ -41,7 +41,12 @@ async def run(pg, check, snap):
         # (2026-11-13) a missed faction offer now goes down into the chat (condbutton.js rule 6); at this test's framing its
         # line lies under the ring's faction buttons, so the chat's action lines are cleared before each pick
         await pg.evaluate("tw.actionLines && tw.actionLines.clear()")
-        await pg.locator('#ring .rbtn[data-nest][data-faction="'+faction+'"]').click()
+        # (2026-11-29: the faiths moved to the end of the list, so a fantasy faction's tile can stand where they did, at the
+        # ring's top, under the command bar at this framing: the ring is brought lower until the tile is clear of the bar)
+        tile = '#ring .rbtn[data-nest][data-faction="'+faction+'"]'
+        for fy in (0.7, 0.78, 0.86):
+            if await pg.evaluate("(q)=>{const t=document.querySelector(q)?.getBoundingClientRect(), b=document.querySelector('#bar')?.getBoundingClientRect(); return !!t && !!b && t.top < b.bottom + 4;}", tile): await pg.evaluate(FRAME, fy); await pg.wait_for_timeout(300)
+        await pg.locator(tile).click()
         await idle()
 
     async def shelf():
@@ -63,7 +68,7 @@ async def run(pg, check, snap):
         await pg.wait_for_timeout(1500)  # let the room's spawn arrive behind the contextual row
         offer = pg.locator('.faction-offer')
         rows = await offer.locator('.faction-row').evaluate_all('(rows)=>rows.map(r=>({n:r.children.length,y:r.getBoundingClientRect().top}))')
-        check(len(rows)==2 and rows[0]['y']<rows[1]['y'] and sum(r['n'] for r in rows)==count, f'{count}-faction drag offer has exactly two physical rows', rows)
+        check(len(rows)==(3 if count > 13 else 2) and all(rows[i]['y']<rows[i+1]['y'] for i in range(len(rows)-1)) and sum(r['n'] for r in rows)==count, f'{count}-faction drag offer: a physical row each (the invented, the sinister, then the faiths, when there are any)', rows)
         check(await offer.locator('.faction-choice').evaluate_all('(bs)=>bs.every(b=>!b.textContent.trim()&&b.title&&b.getAttribute("aria-label"))') and not (await offer.inner_text()).strip(), f'{count}-faction drag offer has icons only')
         check(await offer.evaluate('(e)=>{const b=e.getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight}'), f'{count}-faction drag offer stays inside screen')
         check(await offer.evaluate('(e)=>e.getBoundingClientRect().top > document.querySelector("#crumbs").getBoundingClientRect().bottom'), f'{count}-faction offer clears area breadcrumb')

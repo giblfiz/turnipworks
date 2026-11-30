@@ -1,0 +1,326 @@
+{
+ "lane": "2026-11-25-dino-anatomy",
+ "replaces": "2026-11-07-dinos (same ids)",
+ "assets": [
+  {
+   "id": "foe-spinosaurus",
+   "object": "foe-spinosaurus",
+   "family": "figures",
+   "group": "large",
+   "source": "generate",
+   "lane": "2026-11-25-dino-anatomy",
+   "generation": "figure",
+   "kind": "odd",
+   "subject": "a spinosaurus (a sail-backed theropod)",
+   "height_ft": {
+    "body": 15.0,
+    "figure_top": 15.0,
+    "overall": 15.0
+   },
+   "shaft": null,
+   "base_ft": 15,
+   "body": null,
+   "canary": false,
+   "name": "Spinosaurus",
+   "cls": "spinosaurus",
+   "boss": true,
+   "tags": [
+    "spinosaurus",
+    "spinosaur",
+    "sail-back dinosaur",
+    "dinosaur",
+    "dino",
+    "monster"
+   ],
+   "srd": [
+    "spinosaurus"
+   ],
+   "prompt": "see ../BRIEF.md (Codex image_gen, 2026-11-25)",
+   "refs": [],
+   "gate_refs": [],
+   "gate": {
+    "desc": "one big two-legged predatory dinosaur with a long crocodile-like snout and ONE tall sail along the middle of its back",
+    "must": [
+     "the whole creature, nothing cut off",
+     "two hind legs and two short clawed arms",
+     "ONE single sail standing up along the midline of the back",
+     "fully painted in colour"
+    ],
+    "must_not": [
+     "any base, ground disc, plinth, pedestal, rock or patch of ground under the feet",
+     "a cast shadow or dark blob under the feet",
+     "the figure cropped by the frame anywhere",
+     "more than one creature, or several views of it",
+     "an unpainted grey, metal or stone statue look",
+     "feathers",
+     "wings, or anything spreading out from the shoulders or sides",
+     "two sails, or spines fanned out sideways"
+    ]
+   },
+   "cyl_ft": 12.5
+  },
+  {
+   "id": "foe-velociraptor",
+   "object": "foe-velociraptor",
+   "family": "figures",
+   "group": "foe",
+   "source": "generate",
+   "lane": "2026-11-25-dino-anatomy",
+   "generation": "figure",
+   "kind": "odd",
+   "subject": "a velociraptor",
+   "height_ft": {
+    "body": 5.0,
+    "figure_top": 5.0,
+    "overall": 5.0
+   },
+   "shaft": null,
+   "base_ft": 5,
+   "body": null,
+   "canary": false,
+   "name": "Velociraptor",
+   "cls": "velociraptor",
+   "boss": false,
+   "tags": [
+    "velociraptor",
+    "raptor",
+    "deinonychus",
+    "utahraptor",
+    "pack hunter",
+    "dinosaur",
+    "dino",
+    "monster"
+   ],
+   "srd": [
+    "velociraptor",
+    "deinonychus"
+   ],
+   "prompt": "see ../BRIEF.md (Codex image_gen, 2026-11-25)",
+   "refs": [],
+   "gate_refs": [],
+   "gate": {
+    "desc": "one lean two-legged raptor dinosaur with a long low narrow snout, a stiff tail held out behind and a sickle claw on each foot",
+    "must": [
+     "the whole creature, nothing cut off",
+     "a long, low, narrow snout (not a boxy tyrannosaur head)",
+     "two legs and two clawed arms",
+     "fully painted in colour"
+    ],
+    "must_not": [
+     "any base, ground disc, plinth, pedestal, rock or patch of ground under the feet",
+     "a cast shadow or dark blob under the feet",
+     "the figure cropped by the frame anywhere",
+     "more than one creature, or several views of it",
+     "an unpainted grey, metal or stone statue look",
+     "feathers",
+     "a big boxy tyrannosaur head",
+     "wings"
+    ]
+   },
+   "cyl_ft": 4
+  },
+  {
+   "id": "foe-quetzalcoatlus",
+   "object": "foe-quetzalcoatlus",
+   "family": "figures",
+   "group": "large",
+   "source": "generate",
+   "lane": "2026-11-25-dino-anatomy",
+   "generation": "figure",
+   "kind": "quad",
+   "subject": "a quetzalcoatlus (a giant azhdarchid pterosaur) standing on the ground",
+   "height_ft": {
+    "body": 16.0,
+    "figure_top": 16.0,
+    "overall": 16.0
+   },
+   "shaft": null,
+   "base_ft": 15,
+   "body": null,
+   "canary": false,
+   "name": "Quetzalcoatlus",
+   "cls": "quetzalcoatlus",
+   "boss": true,
+   "tags": [
+    "quetzalcoatlus",
+    "azhdarchid",
+    "pterosaur",
+    "giant pterosaur",
+    "flying reptile",
+    "flier",
+    "dinosaur",
+    "dino",
+    "monster"
+   ],
+   "srd": [
+    "quetzalcoatlus"
+   ],
+   "prompt": "see ../BRIEF.md (Codex image_gen, 2026-11-25)",
+   "refs": [],
+   "gate_refs": [],
+   "gate": {
+    "desc": "one giraffe-tall pterosaur standing on all fours on its folded wings and hind feet, a very long stiff neck and a huge long beak",
+    "must": [
+     "the whole creature, nothing cut off",
+     "a very long stiff neck held high and a huge long pointed beak",
+     "standing on all fours where the FRONT limbs ARE the folded wings (on the wing-hand knuckles)",
+     "exactly two hind legs and two folded wing-arms: NO separate front legs",
+     "no long tail",
+     "fully painted in colour"
+    ],
+    "must_not": [
+     "any base, ground disc, plinth, pedestal, rock or patch of ground under the feet",
+     "a cast shadow or dark blob under the feet",
+     "the figure cropped by the frame anywhere",
+     "more than one creature, or several views of it",
+     "an unpainted grey, metal or stone statue look",
+     "feathers",
+     "four legs as well as wings",
+     "feathers"
+    ]
+   },
+   "cyl_ft": 12.5
+  },
+  {
+   "id": "foe-pterodactyl",
+   "object": "foe-pterodactyl",
+   "family": "figures",
+   "group": "large",
+   "source": "generate",
+   "lane": "2026-11-25-dino-anatomy",
+   "generation": "figure",
+   "kind": "quad",
+   "subject": "a pterodactyl (a small pterosaur) standing on the ground",
+   "height_ft": {
+    "body": 6.0,
+    "figure_top": 6.0,
+    "overall": 6.0
+   },
+   "shaft": null,
+   "base_ft": 10,
+   "body": null,
+   "canary": false,
+   "name": "Pterodactyl",
+   "cls": "pterodactyl",
+   "boss": false,
+   "tags": [
+    "pterodactyl",
+    "pteranodon",
+    "pterosaur",
+    "flying reptile",
+    "flier",
+    "dinosaur",
+    "dino",
+    "monster"
+   ],
+   "srd": [
+    "pteranodon"
+   ],
+   "prompt": "see ../BRIEF.md (Codex image_gen, 2026-11-25)",
+   "refs": [],
+   "gate_refs": [],
+   "gate": {
+    "desc": "one small pterosaur standing on all fours on its folded wings and hind feet, a long narrow beak and a backswept crest",
+    "must": [
+     "the whole creature, nothing cut off",
+     "a long narrow beak",
+     "standing on all fours where the FRONT limbs ARE the folded wings (on the wing-hand knuckles)",
+     "exactly two hind legs and two folded wing-arms: NO separate front legs",
+     "no long tail",
+     "fully painted in colour"
+    ],
+    "must_not": [
+     "any base, ground disc, plinth, pedestal, rock or patch of ground under the feet",
+     "a cast shadow or dark blob under the feet",
+     "the figure cropped by the frame anywhere",
+     "more than one creature, or several views of it",
+     "an unpainted grey, metal or stone statue look",
+     "feathers",
+     "four legs as well as wings"
+    ]
+   },
+   "cyl_ft": 8.5
+  },
+  {
+   "id": "foe-quetzalcoatlus-fly",
+   "object": "foe-quetzalcoatlus",
+   "family": "figures",
+   "group": "fly",
+   "source": "generate",
+   "generation": "figure-fly",
+   "kind": "fly",
+   "subject": "a quetzalcoatlus, flying",
+   "height_ft": {
+    "body": 16.0,
+    "figure_top": 16.0,
+    "overall": 16.0
+   },
+   "base_ft": 15,
+   "name": "Quetzalcoatlus (flying)",
+   "standing": "foe-quetzalcoatlus",
+   "prompt": "see ../BRIEF.md (Codex image_gen, 2026-11-25)",
+   "refs": [],
+   "gate": {
+    "desc": "the same giant pterosaur in flight, body level, neck and huge beak stretched forward, both wings spread wide to the sides, seen from above",
+    "must": [
+     "the whole creature, nothing cut off",
+     "two wings spread out to the sides",
+     "two hind legs trailing",
+     "the long neck and huge beak forward",
+     "fully painted in colour"
+    ],
+    "must_not": [
+     "any base, ground disc, plinth, pedestal, rock or patch of ground under the feet",
+     "a cast shadow or dark blob under the feet",
+     "the figure cropped by the frame anywhere",
+     "more than one creature, or several views of it",
+     "an unpainted grey, metal or stone statue look",
+     "feathers",
+     "the body upright with wings raised over it",
+     "a base, stand or ground"
+    ]
+   },
+   "lane": "2026-11-25-dino-anatomy"
+  },
+  {
+   "id": "foe-pterodactyl-fly",
+   "object": "foe-pterodactyl",
+   "family": "figures",
+   "group": "fly",
+   "source": "generate",
+   "generation": "figure-fly",
+   "kind": "fly",
+   "subject": "a pterodactyl, flying",
+   "height_ft": {
+    "body": 6.0,
+    "figure_top": 6.0,
+    "overall": 6.0
+   },
+   "base_ft": 10,
+   "name": "Pterodactyl (flying)",
+   "standing": "foe-pterodactyl",
+   "prompt": "see ../BRIEF.md (Codex image_gen, 2026-11-25)",
+   "refs": [],
+   "gate": {
+    "desc": "the same small pterosaur in flight, body level, both wings spread wide to the sides, seen from above",
+    "must": [
+     "the whole creature, nothing cut off",
+     "two wings spread out to the sides",
+     "two hind legs trailing",
+     "fully painted in colour"
+    ],
+    "must_not": [
+     "any base, ground disc, plinth, pedestal, rock or patch of ground under the feet",
+     "a cast shadow or dark blob under the feet",
+     "the figure cropped by the frame anywhere",
+     "more than one creature, or several views of it",
+     "an unpainted grey, metal or stone statue look",
+     "feathers",
+     "the body upright with wings raised over it",
+     "a base, stand or ground"
+    ]
+   },
+   "lane": "2026-11-25-dino-anatomy"
+  }
+ ]
+}

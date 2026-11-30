@@ -5,8 +5,9 @@ import { T } from '../tuner.js';
 import { icon } from '../icons.js';
 
 export const factionTarget = (e) => !!e && (e.kind === 'room' || e.kind === 'building' || (e.kind === 'object' && e.cat?.startsWith('flavor-')));
-// (the real-world faiths lead the first row, together, and are never among the sinister factions: faith-factions, 2026-11-07)
-export const factionRows = (factions) => [factions.filter(f => f.group !== 'sinister').sort((a, b) => !!b.reverent - !!a.reverent), factions.filter(f => f.group === 'sinister')];
+// (rows: the other invented factions, the sinister ones, then the real-world faiths on their own row at the very bottom:
+// Harry 2026-11-29, "fictional factions first ... Buddhist, Christian, Hindu, Muslim to the very bottom")
+export const factionRows = (factions) => [factions.filter(f => f.group !== 'sinister' && !f.reverent), factions.filter(f => f.group === 'sinister' && !f.reverent), factions.filter(f => f.reverent)];
 const emblemUrl = (src) => !src ? '' : /^(?:https?:|data:|\/)/.test(src) ? src : T.base + src;
 
 export function factionGrid(app, entity, { choose, conditional = false } = {}) {
@@ -20,7 +21,8 @@ export function factionGrid(app, entity, { choose, conditional = false } = {}) {
   }
   for (const [i, factions] of factionRows(catalog.factions).entries()) {
     const row = document.createElement('div'); row.className = 'faction-row'; row.dataset.row = i; row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', i ? 'Sinister factions' : 'Other factions');
+    row.setAttribute('aria-label', ['Other factions', 'Sinister factions', 'Historical faiths'][i]);
+    if (!factions.length) continue;
     for (const f of factions) {
       const b = document.createElement('button'); b.className = 'faction-choice'; b.dataset.faction = f.id;
       b.title = `${f.label}${effective === f.id && !explicit ? ' (inherited)' : ''}`; b.setAttribute('aria-label', b.title);

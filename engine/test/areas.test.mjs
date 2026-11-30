@@ -53,27 +53,25 @@ process.on('exit', () => { for (const d of madeDirs) fs.rmSync(d, { recursive: t
     ok(seen.size === 6, 'arrival: six arrivals in a row stand on six different squares', [...seen].join(' ')); }
   eq(arrivalPoint({ ...three, obj_shed: { id: 'obj_shed', kind: 'object', place: 'floor', x: 40, z: 60, y: 0, dims: [6, 6, 6] } }, seats).z, 77.5, 'arrival: a thing standing outside the rooms is part of what is built: the pawn arrives beyond it');
   eq([arrivalPoint({}, seats).by, arrivalPoint({}, seats).x], ['side', 2.5], 'arrival: an area with nothing built still answers (0, 0)');
-  // party: beside the party pawn nearest the middle of the party, never on a pawn; the GM's own pawn is not "party"
+  // the party no longer draws arrivals (2026-11-29: Harry dropped the "beside the party" rule): with no entrance, the side
   const withParty = { ...three, ...E(tok('tok_p1', 7.5, 7.5, 'seat_p1'), tok('tok_p2', 12.5, 7.5, 'seat_p2'), tok('tok_p3', 12.5, 12.5, 'seat_p2'), tok('tok_npc', 60, 60, null), tok('tok_gm', 62.5, 2.5, 'seat_gm')) };
   const p = arrivalPoint(withParty, seats, { id: 'tok_new' });
-  ok(p.by === 'party' && Math.max(Math.abs(p.x - 12.5), Math.abs(p.z - 7.5)) === 5 && !Object.values(withParty).some(e => e.kind === 'token' && e.x === p.x && e.z === p.z), 'arrival: beside the party pawn nearest the middle of the party, on a free square', JSON.stringify(p));
-  eq(arrivalPoint({ ...three, ...E(tok('tok_npc', 60, 60, null), tok('tok_gm', 62.5, 2.5, 'seat_gm')) }, seats).by, 'side', "arrival: an NPC or the GM's own pawn is not the party");
-  eq(arrivalPoint({ ...three, ...E(tok('tok_me', 7.5, 7.5, 'seat_p1')) }, seats, { id: 'tok_me' }).by, 'side', 'arrival: the travelling pawn itself is not "a party pawn already there"');
-  // mark: the GM's arrival mark wins over both
-  const mark = { id: 'obj_mark', kind: 'object', place: ARRIVAL_PLACE, x: 67.5, z: 12.5, y: 0, dims: [5, 0.2, 5], hidden: true };
+  eq([p.by, p.x, p.z], ['side', 42.5, 42.5], 'arrival: a party standing in the area does not draw a newcomer to it any more (rule 2 is gone): the default spot');
+  // the ENTRANCE (the old arrival mark, promoted): every arrival with no spot of its own lands on it, facing its way
+  const mark = { id: 'obj_mark', kind: 'object', place: ARRIVAL_PLACE, x: 67.5, z: 12.5, y: 0, rot: 1.57, dims: [10, 0.1, 10], hidden: true };
   const m = arrivalPoint({ ...withParty, obj_mark: mark }, seats, { id: 'tok_new' });
-  eq([m.by, m.x, m.z], ['mark', 67.5, 12.5], 'arrival: the GM-placed mark wins, and the pawn stands on it');
-  // a free square: the mark's square is taken, then a ring of pawns and a table
+  eq([m.by, m.x, m.z, m.rot], ['entrance', 67.5, 12.5, 1.57], 'arrival: at the entrance, and the pawn faces its way');
+  // a free square: the entrance's square is taken, then a ring of pawns and a table
   const crowd = { ...withParty, obj_mark: mark, ...E(tok('tok_x1', 67.5, 12.5), tok('tok_x2', 62.5, 12.5), tok('tok_x3', 72.5, 12.5)), obj_tbl: { id: 'obj_tbl', kind: 'object', place: 'floor', layer: 'furnish', x: 67.5, z: 7.5, y: 0, dims: [4, 3, 4] } };
   const f = arrivalPoint(crowd, seats, { id: 'tok_new' });
-  ok(f.by === 'mark' && !(f.x === 67.5 && f.z === 12.5) && !Object.values(crowd).some(e => (e.kind === 'token' || e.id === 'obj_tbl') && e.x === f.x && e.z === f.z) && Math.hypot(f.x - 67.5, f.z - 12.5) <= 7.1, 'arrival: always a free square (not on a pawn, not on the table), the nearest one', JSON.stringify(f));
-  // an upstairs mark keeps its floor
+  ok(f.by === 'entrance' && !(f.x === 67.5 && f.z === 12.5) && !Object.values(crowd).some(e => (e.kind === 'token' || e.id === 'obj_tbl') && e.x === f.x && e.z === f.z) && Math.hypot(f.x - 67.5, f.z - 12.5) <= 7.1, 'arrival: always a free square (not on a pawn, not on the table), the nearest one', JSON.stringify(f));
+  // an upstairs entrance keeps its floor
   const up = arrivalPoint({ ...three, obj_mark: { ...mark, x: 37.5, z: 7.5, y: 10 } }, seats);
-  eq([up.x, up.z, up.y], [37.5, 7.5, 10], 'arrival: a mark upstairs puts the pawn on that floor');
+  eq([up.x, up.z, up.y], [37.5, 7.5, 10], 'arrival: an entrance upstairs puts the pawn on that floor');
   // inside a room: the free square is in a room on that floor, never out in the void beyond the wall
-  const packed = E(room('room_s', 0, 0, 1, 2), tok('tok_a', 2.5, 2.5, 'seat_p1'));
+  const packed = E(room('room_s', 0, 0, 1, 2), tok('tok_a', 2.5, 2.5, 'seat_p1'), { ...mark, x: 2.5, z: 2.5 });
   const q = arrivalPoint(packed, seats, { id: 'tok_new' });
-  eq([q.x, q.z], [2.5, 7.5], 'arrival: beside a pawn in a one-square-wide room means the other square of that room');
+  eq([q.x, q.z], [2.5, 7.5], 'arrival: an entrance in a one-square-wide room, its square taken: the other square of that room');
 
   // ---- the first-area rule and the travel rules, through the same check + fill + apply the relay runs ----
   let S = newCampaign('cmp_areas0001', 'Areas');
@@ -119,7 +117,11 @@ process.on('exit', () => { for (const d of madeDirs) fs.rmSync(d, { recursive: t
   ok(F(GM, 'tok_mira0001', 'area_crypt001').opens === true, "the GM sending a player's pawn into a hidden area opens it");
   ok(F(GM, 'tok_gobl0001', 'area_crypt001').opens === undefined, 'an NPC goes into a hidden area quietly: the area stays hidden');
   ok(F(GM, 'tok_mira0001', 'area_road0001').opens === undefined && F(P1, 'tok_mira0001', 'area_road0001').opens === undefined, 'nothing to open when the area is open already');
-  ok(Number.isFinite(F(P1, 'tok_mira0001', 'area_road0001').x) && parseArgs('travel', { id: 'tok_mira0001', from: 'area_inn00001', to: 'area_road0001', x: 99, z: 99, opens: true, hide: true }).args.x === undefined, 'where a pawn arrives, and whether the area opens, are never the sender\'s to say');
+  { const pa = parseArgs('travel', { id: 'tok_mira0001', from: 'area_inn00001', to: 'area_road0001', opens: true, hide: true, placed: true }).args;
+    ok(Number.isFinite(F(P1, 'tok_mira0001', 'area_road0001').x) && pa.opens === undefined && pa.hide === undefined && pa.placed === undefined && !REGISTRY.travel.fill(S, pa, P1).placed, 'whether the area opens is never the sender\'s to say; with no spot sent, nor where it arrives (the arrival point)'); }
+  // (2026-11-25) a pawn dragged out of the Pawns menu into another area is put down WHERE IT WAS LET GO: x, z (and y) are the sender's
+  { const f = REGISTRY.travel.fill(S, parseArgs('travel', { id: 'tok_mira0001', from: 'area_inn00001', to: 'area_road0001', x: 41.5, z: 18.25, y: 10 }).args, P1);
+    eq([f.x, f.z, f.y, f.placed], [41.5, 18.25, 10, true], 'a travel that names a spot is put down there (a drag out of the Pawns menu)'); }
   ok(parseArgs('transfer', { id: 'tok_mira0001', from: 'area_inn00001', to: 'area_road0001', hide: true, open: true }).args.hide === undefined, 'no seat can send a transfer that hides or opens an area');
   // the projection: one filter
   const pv = projectCampaign(S, P1), gv = projectCampaign(S, GM);
@@ -246,13 +248,13 @@ for (const [who, tok] of [['the player', miraTok], ["the player's AI seat", aiTo
   mira.subscribe(ROAD); await waitFor(() => mira.view(ROAD)?.entities.tok_brakka01);
   const b = mira.view(ROAD).entities.tok_brakka01;
   eq([b.x, b.z, b.y ?? 0], [r.result.x, r.result.z, r.result.y], 'the pawn is in the other area, where the relay put it');
-  ok(b.x % 5 === 2.5 && b.z % 5 === 2.5 && gm.view(ROAD).entities.room_road0001 && b.z > 20 && b.z <= 40 && b.x > 0 && b.x < 30 && !b.y, 'arrival with no mark and no party there: out on open ground to the south of the building (not in the room), on the centre of a square', JSON.stringify([b.x, b.z]));
+  ok(b.x % 5 === 2.5 && b.z % 5 === 2.5 && gm.view(ROAD).entities.room_road0001 && b.z > 20 && b.z <= 40 && b.x > 0 && b.x < 30 && !b.y, 'arrival at a new area\'s entrance, which follows its default spot: out on open ground to the south of the building (not in the room), on the centre of a square', JSON.stringify([b.x, b.z]));
   ok(!mira.view(INN).entities.tok_brakka01 && !gm.view(INN).entities.tok_brakka01, 'and gone from the first');
   const o = gm.ev.msgs.filter(m => m.t === 'log').flatMap(m => m.entries).find(e => e.type === 'transfer.out' && e.args.id === 'tok_brakka01');
   ok(o && o.by === 'seat_mira0001' && o.args.to === ROAD, "the GM is told who travelled and where to (the undo chip's material)");
   // Tod follows: he lands beside Brakka, on a free square
   const r2 = await doCmd(tod, 'travel', { id: 'tok_pip00001', from: INN, to: ROAD });
-  ok(Math.max(Math.abs(r2.result.x - b.x), Math.abs(r2.result.z - b.z)) === 5, 'the next traveller arrives beside the party pawn already there', JSON.stringify(r2.result));
+  ok(Math.max(Math.abs(r2.result.x - b.x), Math.abs(r2.result.z - b.z)) === 5, 'the next traveller arrives on the free square beside the first, at the entrance (no stacking)', JSON.stringify(r2.result));
   // not someone else's pawn, not an NPC
   const n1 = await doCmd(mira, 'travel', { id: 'tok_pip00001', from: ROAD, to: INN });
   ok(/belongs to someone else/.test(n1.nack?.why || ''), "a player cannot travel another player's pawn");
@@ -289,19 +291,22 @@ for (const [who, tok] of [['the player', miraTok], ["the player's AI seat", aiTo
 {
   const before = gm.view(INN).entities.tok_brakka01;
   // an arrival mark in the crypt (an ordinary thing, hidden from players)
-  await doCmd(gm, 'object.place', { id: 'obj_zxqmark01', name: 'Arrival point', place: ARRIVAL_PLACE, x: 62.5, z: 42.5, dims: [5, 0.2, 5], hidden: true }, CRYPT); // (on open ground beside the building: no furniture)
+  // the crypt's ENTRANCE (every area has one since 2026-11-29: core/travel.js), moved by the GM onto open ground beside the building
+  const ZXQ_ENT = Object.values(gm.view(CRYPT).entities).find(e => e.place === ARRIVAL_PLACE)?.id;
+  ok(!!ZXQ_ENT, 'the hidden crypt has its entrance (made with the area)');
+  await doCmd(gm, 'object.move', { id: ZXQ_ENT, x: 62.5, z: 42.5, y: 0 }, CRYPT);
   // an NPC first: it goes in quietly
   await doCmd(gm, 'token.create', { id: 'tok_rat00001', name: 'Rat', x: 2.5, z: 2.5 }, INN);
   const q = await doCmd(gm, 'travel', { id: 'tok_rat00001', from: INN, to: CRYPT });
   ok(q.result?.opened === false && gm.campaign.areas.find(a => a.id === CRYPT).visibility === 'hidden' && mira.campaign.areas.length === 2, 'an NPC sent into a hidden area: the area stays hidden');
-  eq([q.result.x, q.result.z], [62.5, 42.5], "it arrives on the GM's arrival mark");
+  eq([q.result.x, q.result.z], [62.5, 42.5], "it arrives on the crypt's entrance");
   // the proof, taken while the crypt has never been open: nothing a player-side seat ever received names it
   await sleep(150);
   // (left out of the search: the relay's one-word refusal of a subscription, {t:'hidden', area}, which repeats the id the
   // player's own probe sent, and is the same for an id that does not exist: shown above)
   const all = PLAYER_TRAFFIC.filter(l => !/^\{"t":"hidden","area":"[a-z0-9_]+"\}$/.test(l)).join('\n');
   ok(PLAYER_TRAFFIC.length > 60, `a player's traffic was kept (${PLAYER_TRAFFIC.length} messages and answers)`);
-  for (const needle of [CRYPT, CRYPT_NAME, 'Zxq', 'zxq', 'tok_zxqlich1', 'room_zxqcr001', 'obj_zxqmark01']) ok(!all.includes(needle), `nothing a player or a player's AI seat received contains "${needle}"`, all.split('\n').find(l => l.includes(needle))?.slice(0, 300));
+  for (const needle of [CRYPT, CRYPT_NAME, 'Zxq', 'zxq', 'tok_zxqlich1', 'room_zxqcr001', ZXQ_ENT]) ok(!all.includes(needle), `nothing a player or a player's AI seat received contains "${needle}"`, all.split('\n').find(l => l.includes(needle))?.slice(0, 300));
   ok(!PLAYER_TRAFFIC.some(l => /"elsewhere":true/.test(l)), 'and no seat was ever reported "elsewhere"');
 
   // now Brakka, a player's pawn
@@ -311,7 +316,7 @@ for (const [who, tok] of [['the player', miraTok], ["the player's AI seat", aiTo
   ok(mira.campaign.areas.some(a => a.id === CRYPT) && gm.campaign.areas.find(a => a.id === CRYPT).visibility === 'open', 'the area is open: the players have it in their list');
   mira.subscribe(CRYPT); await waitFor(() => mira.view(CRYPT)?.entities.tok_brakka01);
   const b = mira.view(CRYPT)?.entities.tok_brakka01;
-  ok(b && Math.max(Math.abs(b.x - 62.5), Math.abs(b.z - 42.5)) === 5 && !mira.view(CRYPT).entities.obj_zxqmark01, 'the player sees her pawn there, beside the mark (its square was taken by the rat); the mark itself is hidden from her', JSON.stringify(b));
+  ok(b && Math.max(Math.abs(b.x - 62.5), Math.abs(b.z - 42.5)) === 5 && !mira.view(CRYPT).entities[ZXQ_ENT], 'the player sees her pawn there, beside the entrance (its square was taken by the rat); the entrance itself is never sent to her', JSON.stringify(b));
   const o = mira.ev.msgs.filter(m => m.t === 'log').flatMap(m => m.entries).filter(e => e.type === 'transfer.out' && e.args.id === 'tok_brakka01').at(-1);
   ok(o?.args.to === CRYPT, 'now that it is open, the player is told where her pawn went (her "Follow" offer)');
   // ONE undo: the pawn comes back AND the area is hidden again
@@ -381,6 +386,7 @@ for (const [who, tok] of [['the player', miraTok], ["the player's AI seat", aiTo
     try { A = new Old({ id: d, dir: copy(d), tokens, log: quiet }); A.load(); A.journal.close(); } catch (e) { skipped++; continue; } // (a campaign made after this change may use `travel`: the old code cannot read it)
     for (const dd of madeDirs.splice(-2)) fs.rmSync(dd, { recursive: true, force: true });
     (await import('../core/migrate.js')).migrateStairs(A); // (2026-10-11: old stairs are converted on load, core/migrate.js; the conversion has its own test, stairs.test.mjs. Everything else must still be identical.)
+    { const { entranceFixes } = await import('../core/migrate.js'), { applyArea: AA } = await import('../core/commands.js'); for (const f of entranceFixes(A.state)) { const T = A.state.areas[f.area]; A.state = { ...A.state, areas: { ...A.state.areas, [f.area]: { ...AA(T, f.type, f.args), seq: T.seq + 1 } } }; } } // (2026-11-29: every area gets its entrance on load, core/migrate.js entranceFixes; its own test is entrance.test.mjs)
     const same = stableStringify(A.state) === stableStringify(B.state);
     if (!same) { ok(false, `${d} ("${B.state.name}"): the stored campaign is byte-identical before and after`); continue; }
     n++; if (B.state.areaOrder.length > 1) multi++;

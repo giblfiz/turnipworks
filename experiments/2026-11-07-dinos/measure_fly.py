@@ -97,7 +97,11 @@ def manifest():
     import os
     if not (HERE / "models").exists(): os.symlink(os.path.realpath(MODELS), HERE / "models")
     rows = []
+    # (2026-11-25) fliers re-made by the anatomy lane live in its own fly manifest: skip them here (takeover.py --rollback undoes it)
+    newer = LANE.parent / "2026-11-25-dino-anatomy/set/published/fly/manifest.json"
+    replaced = {f["id"] for f in json.loads(newer.read_text())["figures"]} if newer.exists() else set()
     for i in FLIERS:
+        if i in replaced: continue
         qf = HERE / "qa" / f"{i}.json"
         if not qf.exists(): continue
         q = json.loads(qf.read_text())

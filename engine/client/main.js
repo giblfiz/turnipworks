@@ -83,6 +83,8 @@ import { cutSurface } from './surfaces/cut.js';
 import { fpsSurface } from './surfaces/fps.js';
 import { createGraphics } from './graphics.js';
 import { areasSurface } from './surfaces/areas.js';
+import { exitsSurface } from './surfaces/exits.js';
+import { copiedExit } from '../core/exits.js';
 import { turnsSurface } from './surfaces/turns.js';
 import { beyond20Surface } from './surfaces/beyond20.js';
 import { targetSurface } from './surfaces/target.js';
@@ -157,7 +159,22 @@ if (ringLab && !token) {
 } else if (token) {
   if (recent) history.replaceState(null, '', gamesAddress(`s=${encodeURIComponent(token)}`));
   start(token);
-} else {
+} else if (window.TW_PHONE && window.twArrival) {
+  // THE PHONE ARRIVAL (2026-11-25; docs/UI.md "The phone arrival"; index.html asked for the table, relay/starter.js made it):
+  // never the start form, never "which table". The loading screen goes on ("Opening your table") while it answers; the
+  // table is this browser's (tw.starter.<campaign>: the page id, the arm, the nudge, the camera) and opens in its GM seat.
+  // If the relay cannot make one (twice), the start form after all.
+  window.twArrival.promise.then((r) => {
+    if (!r?.ok) { startForm(); return; }
+    const info = { pg: window.twArrival.pg, arm: r.starter?.arm || null, nudge: r.starter?.nudge || null, camera: r.starter?.camera || null, at: Date.now(), fresh: true };
+    try { localStorage.setItem(`tw.starter.${r.campaign}`, JSON.stringify({ ...info, fresh: undefined })); } catch { }
+    window.twStarterInfo = { ...info, campaign: r.campaign };
+    history.replaceState(null, '', gamesAddress(`s=${encodeURIComponent(r.token)}`));
+    LOAD.seat?.({ kind: 'human', role: 'gm' });
+    start(r.token);
+  });
+} else startForm();
+function startForm() {
   LOAD.off(); // the start form is its own picture
   $('#start').hidden = false;
   renderGames();
@@ -189,6 +206,13 @@ if (ringLab && !token) {
     start(r.token);
   });
 }
+// THE PHONE ARRIVAL'S OWN TABLE, by its token (this browser made it: tw.starter.<campaign>, written above) -> its info or null
+function starterInfoFor(tok) {
+  if (window.twStarterInfo && tok && window.twStarterInfo.campaign === campaignOfToken(tok)) return window.twStarterInfo;
+  const c = campaignOfToken(tok); if (!c) return null;
+  try { const v = JSON.parse(localStorage.getItem(`tw.starter.${c}`) || 'null'); return v?.pg ? { ...v, campaign: c, fresh: false } : null; } catch { return null; }
+}
+function campaignOfToken(tok) { try { return JSON.parse(atob(String(tok).split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).c || null; } catch { return null; } }
 
 async function boot(token) {
   let wasRemembered = rememberedGames().some(g => g.token === token);
@@ -225,6 +249,10 @@ async function boot(token) {
     relayBase, transport: () => baseTransport.kind, stats: { frames: 0 }, fps: 0, footprint: FP, HT, // (HT: the height rules, core/height.js, for tests and the console) facesUsed: facesWanted || T.look.LOOK_DIALS.faces,
   };
   app.bandKeyAt = bandKeyAt; // (tests: the wall or post a hit on the band between storeys belongs to; client/bands.js)
+  // THE PHONE ARRIVAL'S OWN TABLE (client/starterflow.js): this browser made it from the starter template. Its camera opens
+  // where the camp is framed, the first-visit intro does not play (the nudge is the one thing pointed at), and the
+  // sheet / pill / ask and the ladder come with it (client/phone.js)
+  app.starter = starterInfoFor(token);
   app.tunerBase = tunerBase; // (the ring's painted icons: assets/ui-icons/manifest.json)
   if (ringLab) { app.ringLabTunerBase = tunerBase; app.ringLabRatingsApi = ratingsApi; }
   // FRAME-TIME SWITCHES (2026-10-06): each fix of the big-map work can be switched off to measure against it or to get
@@ -445,7 +473,11 @@ async function boot(token) {
   app.setMain = (area) => {
     if (!area || area.startsWith('lib:')) return; // only a campaign area can be the main view
     const prev = app.main?.area;
-    if (!app.main) { app.main = new View({ area, rule: 'free', dom: canvas }); app.views.unshift(app.main); }
+    if (!app.main) {
+      app.main = new View({ area, rule: 'free', dom: canvas }); app.views.unshift(app.main);
+      const cam = app.starter?.camera; // (the phone arrival's opening view: client/starter/phone.json)
+      if (cam && Array.isArray(cam.focus)) { const g = app.main.grab; g.focus.set(+cam.focus[0] || 0, 0, +cam.focus[1] || 0); if (cam.dist) g.dist = +cam.dist; if (cam.yaw != null) g.yaw = +cam.yaw; if (cam.pitch != null) g.pitch = +cam.pitch; g.update?.(); }
+    }
     app.main.area = area;
     if (prev !== area) {
       if (prev && prev !== app.pip?.area) sync.unsubscribe(prev);
@@ -769,7 +801,11 @@ async function boot(token) {
   app.redo = () => sync.submitRaw({ type: 'redo', area: app.area(), args: {} });
   app.undoFor = (who) => sync.submitRaw({ type: 'undo', area: app.area(), args: { who } });
   app.deleteSelection = () => {
-    const all = app.selected(), sel = all.filter(e => e.kind !== 'wall' && e.kind !== 'roof');
+    // THE AREA'S ENTRANCE IS NEVER DELETED (core/travel.js, 2026-11-29): it stays, whatever else goes, and the GM is told
+    // what to do instead
+    const all0 = app.selected(), keptEntrance = all0.some(e => e.kind === 'object' && e.place === 'arrival'), all = all0.filter(e => !(e.kind === 'object' && e.place === 'arrival')), sel = all.filter(e => e.kind !== 'wall' && e.kind !== 'roof');
+    if (keptEntrance) app.toast(all.length ? 'The area entrance stays (every area has one); the rest is deleted' : 'The area entrance cannot be deleted (every area has one): drag it, or ☰ ▸ Reset to default spot', !all.length);
+    if (!all.length) return;
     const ops = [];
     const gone = new Set();
     // A ROOF: Delete takes it off, so its room is OPEN TO THE SKY (Harry 2026-10-27: "deletable so rooms can be open to the
@@ -832,8 +868,15 @@ async function boot(token) {
   // (walk: a first-person walk's id, client/surfaces/fpv.js: its moves join one undo step on the relay, relay/campaign.js)
   // riders: what rides each thing (app.ridersSnapshot, taken when the move started; a drag passes the one it took at the
   // grab). Each thing's riders go IN its object.move (core `carry`): one entry, one undo, on the thing's permission.
+  // THE LADDER'S HOP for ONE pawn let go at (x, y, z) (moveBy, below; a pawn dragged in from another area, client/pawns.js):
+  // let go on a ladder or spiral from the floor at its FOOT it climbs to its top landing; null = no hop (it stays where it
+  // was let go). hop: first person, which climbs one either way.
+  app.ladderHop = (x, z, y, { hop = false } = {}) => {
+    const fl = HT.floorUnder(app.entities(), x, z, y)?.y ?? Math.min(0, y), h = Math.abs(y - fl) < 1 ? app.stairHop(x, z, fl) : null;
+    return h && (hop || h.y > fl + 0.5) ? h : null;
+  };
   app.moveBy = (things, dx, dz, { rot = null, dy = 0, ys = null, walk = null, at = null, riders = null, hop = false } = {}) => {
-    const ops = [], seen = new Set();
+    const ops = [], seen = new Set(), before = app.entities();
     const cdx = Math.round(dx / CELL), cdz = Math.round(dz / CELL);
     const rooms = roomsIn(things);
     if (rooms.length && (cdx || cdz)) {
@@ -863,7 +906,7 @@ async function boot(token) {
         // shifted sideways onto the top landing with no climb at all (core/stairs.js stairHop, Harry's pit). Down it, or partway,
         // raise / lower: the rungs hold it at any height (core/height.js baseUnder `ladder`). A flight is walked (pawnStepTo).
         // FIRST PERSON climbs one either way by walking onto it (`hop`, surfaces/fpv.js: the eyes have no raise and lower).
-        if (things.length === 1) { const fl = HT.floorUnder(E, nx, nz, ny)?.y ?? Math.min(0, ny), h = Math.abs(ny - fl) < 1 ? app.stairHop(nx, nz, fl) : null; if (h && (hop || h.y > fl + 0.5)) { ops.push({ type: 'token.move', args: { id: e.id, x: r2(h.x), z: r2(h.z), y: r2(h.y), ...(rot != null && { rot }), ...(walk && { walk }) } }); app.lastHop = { token: e.id, ...h }; continue; } }
+        if (things.length === 1) { const h = app.ladderHop(nx, nz, ny, { hop }); if (h) { ops.push({ type: 'token.move', args: { id: e.id, x: r2(h.x), z: r2(h.z), y: r2(h.y), ...(rot != null && { rot }), ...(walk && { walk }) } }); app.lastHop = { token: e.id, ...h }; continue; } }
         const ly = app.pawnLandY(e, nx, ny, nz); // (a pawn under 5 ft up where it arrives settles there: a float left by an old lowering too)
         ops.push({ type: 'token.move', args: { id: e.id, x: r2(nx), z: r2(nz), ...((dy || r2(ly) !== r2(e.y || 0)) && { y: r2(ly) }), ...(rot != null && { rot }), ...(walk && { walk }) } });
         // OUT OVER OPEN AIR (2026-10-22): it stood where it was and stands on nothing now: it stays at its height, hovering
@@ -881,6 +924,9 @@ async function boot(token) {
     if (rocked.length) app.toast(rocked.length > 1 ? `Solid rock there: ${rocked.length} pawns stay on their level` : `Solid rock there: ${app.nameOf(rocked[0])} stays where it is`);
     if (cramped.length) { app.toast(`${app.tooBig(cramped.length > 1 ? `${cramped.length} pawns` : app.nameOf(cramped[0]), app.figures.sizeOf(cramped[0]))}: ${cramped.length > 1 ? 'they stay' : 'it stays'} where ${cramped.length > 1 ? 'they are' : 'it is'}`, true); app.lastRefusal = { what: 'pawn.fit', ids: cramped.map(e => e.id), at: Date.now() }; }
     if (cid && over.length) app.falls?.offer(over);
+    // ONTO AN AREA EXIT (core/exits.js, surfaces/exits.js): a pawn that came onto one goes where it leads (an exit set to
+    // ask offers the way instead). Not a first-person walk: its steps are many small moves (surfaces/fpv.js)
+    if (cid && !walk && app.exits) { const moves = ops.filter(o => o.type === 'token.move').map(o => { const e0 = before[o.args.id]; return { id: o.args.id, x: o.args.x, z: o.args.z, y: o.args.y ?? e0?.y ?? 0, was: e0 && { x: e0.x, z: e0.z, y: e0.y || 0 } }; }); if (moves.length) app.exits.stepped(moves); }
     return cid;
   };
   // turn a room by quarter turns (clockwise; -1 = anticlockwise) about its centre, its contents with it (core room.rotate).
@@ -1030,7 +1076,7 @@ async function boot(token) {
         const parent = it.e.parent && idMap.get(it.e.parent);
         const nx = r2(x + it.dx), nz = r2(z + it.dz), ny = pasteY(it, floorY);
         if (it.e.place === 'tile') for (const o of tilesAt(app, nx, nz)) ops.unshift({ type: 'object.delete', args: { id: o.id } }); // one tile per cell
-        ops.push({ type: 'object.place', args: { ...stripObj(it.e), id, x: nx, y: ny, z: nz, parent: parent || undefined, room: roomAt(nx, nz, ny)?.id, ...(it.e.hidden && gm && { hidden: true }) } });
+        ops.push({ type: 'object.place', args: { ...stripObj(it.e), id, x: nx, y: ny, z: nz, parent: parent || undefined, room: roomAt(nx, nz, ny)?.id, ...(it.e.hidden && gm && { hidden: true }), ...(it.e.exit && { exit: copiedExit(it.e.exit, idMap, app.area()) }) } }); // (an exit's copy keeps its settings; its link only when the exit it leads to is copied with it: core/exits.js)
       }
     }
     // rooms must not overlap: refuse locally rather than half-paste
@@ -1409,10 +1455,10 @@ async function boot(token) {
     if (!view || !p) return false;
     const g = view.grab, cam = view.camera; g.update();
     const W = canvas.clientWidth * view.rect[2], H = canvas.clientHeight * view.rect[3];
-    const n = new THREE.Vector3(p.x, p.y || 0, p.z).project(cam);
-    if (Math.hypot(n.x * W / 2, n.y * H / 2) < NEAR_CENTRE * Math.min(W, H)) return false;
+    const n = new THREE.Vector3(p.x, p.y || 0, p.z).project(cam), fy = view === app.main && app.levelFocusY ? app.levelFocusY() : g.focus.y;
+    if (Math.abs(fy - g.focus.y) < 0.01 && Math.hypot(n.x * W / 2, n.y * H / 2) < NEAR_CENTRE * Math.min(W, H)) return false; // (near the centre NOW is not near it once a level change in flight has moved the focus height: 2026-11-29, a pawn arriving in a cave sat 74 px off centre)
     // the focus lies on the ground plane; a point up on a floor is centred when the view line through it meets the focus
-    const dir = new THREE.Vector3().subVectors(g.focus, cam.position).normalize(), fy = view === app.main && app.levelFocusY ? app.levelFocusY() : g.focus.y, t = Math.abs(dir.y) > 1e-4 ? -((p.y || 0) - fy) / dir.y : 0; // (fy: a level change asked for or in flight glides the focus height to its END, surfaces/cut.js levelFocusY: centre for where it lands)
+    const dir = new THREE.Vector3().subVectors(g.focus, cam.position).normalize(), t = Math.abs(dir.y) > 1e-4 ? -((p.y || 0) - fy) / dir.y : 0; // (fy: a level change asked for or in flight glides the focus height to its END, surfaces/cut.js levelFocusY: centre for where it lands)
     const x = p.x + dir.x * t, z = p.z + dir.z * t;
     if (view === app.main) view.rule = 'free'; else if (view.rule === 'follow') view.rule = 'pinned';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion') || ms <= 0) { g.focus.x = x; g.focus.z = z; g.update(); view.glide = null; } // (or Settings ▸ Controls ▸ reduce motion)
@@ -1529,6 +1575,7 @@ async function boot(token) {
   // riders: a snapshot taken when the raise / lower began (the ring's drag); what stands on the thing rises and falls with
   // it IN its object.move (core `carry`): a lift car carries its passengers (2026-11-07)
   app.liftTo = (e, y, riders = null) => {
+    if (e.exit || e.place === 'arrival' || e.place === 'landing') return app.exitLiftTo(e, y); // (an area exit, the entrance, a landing: onto a floor, surfaces/exits.js)
     if (e.kind === 'token') return app.dispatch('token.move', { id: e.id, x: e.x, z: e.z, y: r2(app.pawnLowerY(e, y)) });
     const fy = HT.floorUnder(app.entities(), e.x, e.z, y)?.y ?? Math.min(0, y);
     const s = app.worldOf(app.area()).surfaceBelow(e.x, y, e.z, new Set([e.id, ...app.descendants(e).map(d => d.id)]), fy);
@@ -1602,7 +1649,7 @@ async function boot(token) {
   app.share = createShare(app, { thumbs: app.thumbs }); // shared builds: export, share links, import with a ghost (share.js, core/share.js)
   app.uploads = createUploads(app); // uploaded models: Settings ▸ Uploaded models, placing, drawing (uploads.js, relay/uploads.js; docs/UPLOADS.md)
   app.intro = createIntro(app);
-  for (const s of [fpvSurface /* first: its keys, while looking, come before every other surface's (the launchers' letters too) */, traySurface, buildSurface, pawnsSurface, settingsSurface, turnsSurface, targetSurface, attacksSurface, beyond20Surface, xraySurface, lightReachSurface, moveRingsSurface, rulersSurface /* all before the keys surface, which reads the key map once */, keysSurface, barSurface, ringSurface, rosterSurface, diceSurface, announceSurface, chatSurface, crumbsSurface, cursorSurface, labelsSurface, stairNotesSurface, undoChipsSurface, floorDropSurface, fallsSurface, cutSurface, fpsSurface, areasSurface]) app.registry.use(s);
+  for (const s of [fpvSurface /* first: its keys, while looking, come before every other surface's (the launchers' letters too) */, traySurface, buildSurface, pawnsSurface, settingsSurface, turnsSurface, targetSurface, attacksSurface, beyond20Surface, xraySurface, lightReachSurface, moveRingsSurface, rulersSurface, exitsSurface /* all before the keys surface, which reads the key map once (exits: Shift+PageUp / PageDown) */, keysSurface, barSurface, ringSurface, rosterSurface, diceSurface, announceSurface, chatSurface, crumbsSurface, cursorSurface, labelsSurface, stairNotesSurface, undoChipsSurface, floorDropSurface, fallsSurface, cutSurface, fpsSurface, areasSurface]) app.registry.use(s);
   installLinkMail(app, { lab: ringLab || labelLab }); // "email yourself your link": the card, its chat line, the bar's "email my link" (surfaces/linkmail.js)
   installArrival(app); // a player's first arrival: the camera on their own pawn, and one offer if it is a placeholder (client/arrival.js)
   if (ringLab) { app.registry.use(ringLabSurface); installRingLabTable(app, token); }
@@ -1715,7 +1762,7 @@ async function boot(token) {
     const now = performance.now(), w = app.worlds.get(app.main.area); // (not the frame's own time: that is when the frame BEGAN, and the first one is long)
     if (!hold) {
       hold = { at: now, total: 0, quiet: 0, warm: null }; LOAD.at('first');
-      const plan = !qs.has('nointro') && app.intro.plan();
+      const plan = !qs.has('nointro') && !app.starter && app.intro.plan();
       if (plan) try { hold.warm = warmRoom(plan); } catch (err) { console.warn('warm', err); }
       // how many FILES all that is (asked of the look's own list of what a piece needs, so it follows whatever the
       // loader fetches), and a count of the files that arrive from now on: the pace (pieces finish in lumps, files do not)
@@ -1800,7 +1847,9 @@ async function boot(token) {
     setTimeout(() => { const id = app.buildAt(node, num('w') || 12, num('d') || 8, { seed: num('seed'), storeys: num('storeys'), front: qs.get('front') || 'S', ...(Object.keys(dials).length && { dials }), ...(qs.get('outbuildings') === '0' && { outbuildings: false }) }); void id; }, 600);
   }; go(); }
   installDeepLink(app, { link: deepLink, loaded: () => app.loaded(), types: typesData.types });
-  if (!qs.has('nointro') && !deepLink) { const t0 = performance.now(); const go = () => app.ready() && app.main && !firstLoad ? setTimeout(() => app.intro.run(), 900) : performance.now() - t0 < 60000 && setTimeout(go, 300); go(); }
+  app.warmRoom = (plan) => warmRoom(plan); // (client/starterflow.js: the nudge's room, fetched in the background once the table is up)
+  if (app.starter) import(`./starterflow.js${V !== 'dev' ? `?v=${V}` : ''}`).then(m => m.installStarterFlow(app, app.starter)).catch(e => console.warn('starter flow', e)); // (loaded only for such a table; the version as the deploy stamps the others)
+  if (!qs.has('nointro') && !deepLink && !app.starter) { const t0 = performance.now(); const go = () => app.ready() && app.main && !firstLoad ? setTimeout(() => app.intro.run(), 900) : performance.now() - t0 < 60000 && setTimeout(go, 300); go(); }
 }
 const r2 = (v) => Math.round(v * 100) / 100;
 const RELAY_PATIENCE_MS = 8000; // a first connection that has not answered by then: the loading screen says so (and the page keeps trying)

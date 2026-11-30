@@ -24,6 +24,16 @@
 //   smtp:      host (TW_SMTP_HOST), port 587 (TW_SMTP_PORT), user (TW_SMTP_USER; optional, the relay service can authorise
 //              by IP), helo ("turnipworks.net"); the password never in the config file: env TW_SMTP_PASSWORD or a mode-600
 //              file at passwordFile / TW_SMTP_PASSWORD_FILE (default /etc/turnipworks/smtp-password)
+//
+// HEALTH (2026-11-25: the Gmail send token was revoked from about 11-10 to 11-25, 8 sends failed, nobody saw): every
+// send that should have left the box is counted, kept in <DATA_DIR>/linkmail/mail-health.json (so a restart keeps it):
+//   lastSuccess {at, transport, synthetic}, lastFailure {at, kind, why}, consecutiveFailures, failures24h,
+//   windowStart (the first failure of the current 24-hour window), degraded (the config asks for a transport whose
+//   credentials are missing, so EVERY mail silently goes to the outbox: counted as a failure, kind 'no-transport').
+//   kind: auth (revoked / expired token, 401, 403) | quota (429, rate or daily limit) | transport (anything else).
+// What is not counted: the test sandbox, the allow list's outbox (dev, on purpose), an outbox-only relay (on purpose).
+// The relay itself raises nothing: a Fauna-side job reads GET /admin/linkmail (`health`) and keeps the ops incident
+// (tools/mailcheck/), the way the house keeps an internet-facing service off the incident ledger.
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
@@ -164,17 +174,66 @@ export function smtpSend({ host, port = 587, user = null, password = null, helo 
   });
 }
 
-export function makeMailer({ dataDir, config = null, log = () => {}, now = Date.now, sendImpl = smtpSend, fetchImpl = globalThis.fetch } = {}) {
-  const cfg = config || loadMailConfig(dataDir, process.env, log);
+// failure kinds (HEALTH, top): from the transport's own words, which never carry a secret (makeGmailSender, smtpSend)
+export function failureKind(why) {
+  const w = String(why || '');
+  if (/invalid_grant|unauthori[sz]ed|\b40[13]\b|UNAUTHENTICATED|PERMISSION_DENIED|\bAUTH\b|\b535\b|token refresh/i.test(w)) return 'auth';
+  if (/\b429\b|quota|rate ?limit|RESOURCE_EXHAUSTED|daily (user )?sending limit|\b4\.7\.0\b|\b550 5\.4\.5\b/i.test(w)) return 'quota';
+  return 'transport';
+}
+const DAY = 86400e3;
+// the counter (HEALTH, top). file: null keeps it in memory (a mailer made without a data folder).
+export function makeMailHealth({ file = null, now = Date.now, log = () => {} } = {}) {
+  let h = { v: 1, since: now(), sends: 0, failures: 0, consecutiveFailures: 0, lastSuccess: null, lastFailure: null, recent: [] };
+  if (file) try { const x = JSON.parse(fs.readFileSync(file, 'utf8')); if (x && x.v === 1) h = { ...h, ...x, recent: Array.isArray(x.recent) ? x.recent.filter(Number.isFinite) : [] }; } catch { }
+  const save = () => { if (!file) return; try { fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 }); const tmp = file + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(h), { mode: 0o600 }); fs.renameSync(tmp, file); } catch (e) { log(`mailer: could not write ${file} (${e.message})`); } };
+  const prune = () => { const t = now(); h.recent = h.recent.filter(x => t - x < DAY).slice(-500); };
+  return {
+    ok({ transport, synthetic = false }) { h.sends++; h.consecutiveFailures = 0; h.lastSuccess = { at: now(), transport, synthetic: !!synthetic }; prune(); save(); },
+    fail({ transport, why, kind = failureKind(why), synthetic = false }) {
+      const t = now(); h.sends++; h.failures++; h.consecutiveFailures++; prune(); h.recent.push(t);
+      h.lastFailure = { at: t, transport, kind, why: String(why || '').replace(/[\r\n]+/g, ' ').slice(0, 200), synthetic: !!synthetic }; save();
+    },
+    // -> the state the admin endpoint shows and the Fauna-side watch reads
+    state(extra = {}) {
+      prune(); const t = now();
+      return { ok: h.consecutiveFailures === 0 && !extra.degraded, ...extra, since: h.since, sends: h.sends, failures: h.failures, consecutiveFailures: h.consecutiveFailures,
+        failures24h: h.recent.length, windowStart: h.recent.length ? h.recent[0] : null, lastSuccess: h.lastSuccess, lastFailure: h.lastFailure,
+        lastSuccessAgoS: h.lastSuccess ? Math.round((t - h.lastSuccess.at) / 1000) : null };
+    },
+  };
+}
+
+export function makeMailer({ dataDir, config = null, log = () => {}, now = Date.now, sendImpl = smtpSend, fetchImpl = globalThis.fetch, healthFile = dataDir ? path.join(dataDir, 'linkmail', 'mail-health.json') : null } = {}) {
+  const cfg = { ...(config || loadMailConfig(dataDir, process.env, log)) };
+  const health = makeMailHealth({ file: healthFile, now, log });
   let kind = 'outbox', deliver = null;
+  // A RE-MINTED TOKEN WITHOUT A RESTART (2026-11-25): the credentials file is read again when a send fails for auth, or
+  // (while it was missing) at most once a minute, whenever its mtime changed; a new token is used at once. Before, a
+  // re-mint reached prod only at its next relay restart, and a restart is Harry's to give (the promote).
+  let credMtime = null, credLooked = 0;
+  const mtimeOf = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return null; } };
+  const useGmail = (g) => { kind = 'gmail-api'; const snd = makeGmailSender(g, { user: cfg.gmailUser || 'me', fetchImpl, now, log }); deliver = (m) => snd(m); cfg.gmail = g; };
+  function reloadGmail(force = false) {
+    if (cfg.transport !== 'gmail-api' || config?.gmail && !config?.credentialsFile) return false; // (a config handed in whole: tests)
+    if (!force && now() - credLooked < 60e3) return false;
+    credLooked = now();
+    const m = mtimeOf(cfg.credentialsFile); if (m == null || m === credMtime) return false;
+    credMtime = m;
+    let g = null; try { g = JSON.parse(readSecret(cfg.credentialsFile, log) || 'null'); } catch { }
+    if (!(g?.client_id && g?.client_secret && g?.refresh_token) || g.refresh_token === cfg.gmail?.refresh_token) return false;
+    useGmail({ client_id: g.client_id, client_secret: g.client_secret, refresh_token: g.refresh_token });
+    log(`mailer: ${cfg.credentialsFile} changed: using its new token`); return true;
+  }
   if (cfg.transport === 'gmail-api') {
-    if (cfg.gmail) { kind = 'gmail-api'; const g = makeGmailSender(cfg.gmail, { user: cfg.gmailUser || 'me', fetchImpl, now, log }); deliver = (m) => g(m); }
+    credMtime = mtimeOf(cfg.credentialsFile);
+    if (cfg.gmail) useGmail(cfg.gmail);
     else log(`mailer: mail-config asks for gmail-api but ${cfg.credentialsFile} is missing, unreadable or incomplete: using the outbox`);
   } else if (cfg.transport === 'smtp') {
     if (cfg.host && (!cfg.user || cfg.password)) { kind = 'smtp'; deliver = (m) => sendImpl(cfg, m); }
     else log(`mailer: mail-config asks for smtp but ${!cfg.host ? 'names no host' : 'has no password (env TW_SMTP_PASSWORD or ' + cfg.passwordFile + ')'}: using the outbox`);
   }
-  const real = !!deliver;
+  const isReal = () => !!deliver, isDegraded = () => cfg.transport !== kind; // degraded: asked for a transport it cannot use (HEALTH, top)
   const allow = Array.isArray(cfg.allow) ? new Set(cfg.allow.map(a => String(a).toLowerCase())) : null;
   const from = cfg.from || `${DEFAULTS.fromName} <${DEFAULTS.from}>`, replyTo = cfg.replyTo || DEFAULTS.replyTo;
 
@@ -185,15 +244,24 @@ export function makeMailer({ dataDir, config = null, log = () => {}, now = Date.
     try { const all = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort(); for (const f of all.slice(0, Math.max(0, all.length - OUTBOX_KEEP))) fs.unlinkSync(path.join(dir, f)); } catch { }
     return { ok: true, transport: 'outbox', id, why };
   }
-  // mail: { to, subject, text, html }   opts: { outboxDir, test }  -> { ok, transport, id?, why? }
-  async function send(mail, { outboxDir = path.join(dataDir, 'linkmail', 'outbox'), test = false } = {}) {
+  // mail: { to, subject, text, html }   opts: { outboxDir, test, synthetic }  -> { ok, transport, id?, why? }
+  //   synthetic: the relay's own mail check (relay/linkmail.js check(): only ever to its own address), so the allow list
+  //   does not hold it back: it must take the real transport, or it checks nothing
+  async function send(mail, { outboxDir = path.join(dataDir, 'linkmail', 'outbox'), test = false, synthetic = false } = {}) {
     const to = String(mail.to || '').toLowerCase();
     if (test) return toOutbox(outboxDir, mail, 'test sandbox');
-    if (!real) return toOutbox(outboxDir, mail, 'no mail transport configured (or its credentials are missing)');
-    if (allow && !allow.has(to)) return toOutbox(outboxDir, mail, 'not on this relay\'s allow list');
-    const r = await deliver({ from, to, data: buildMime({ from, replyTo, to, subject: mail.subject, text: mail.text, html: mail.html, now }) });
-    if (!r.ok) { log(`mailer: ${kind} failed: ${r.why}`); return { ok: false, transport: kind, why: 'the mail could not be sent just now' }; }
+    if (!isReal() && isDegraded()) reloadGmail();
+    if (!isReal()) {
+      if (isDegraded()) health.fail({ transport: 'outbox', kind: 'no-transport', why: `the config asks for ${cfg.transport}, its credentials are missing: the outbox`, synthetic });
+      return toOutbox(outboxDir, mail, 'no mail transport configured (or its credentials are missing)');
+    }
+    if (allow && !allow.has(to) && !synthetic) return toOutbox(outboxDir, mail, 'not on this relay\'s allow list');
+    const data = buildMime({ from, replyTo, to, subject: mail.subject, text: mail.text, html: mail.html, now });
+    let r = await deliver({ from, to, data });
+    if (!r.ok && kind === 'gmail-api' && failureKind(r.why) === 'auth' && reloadGmail(true)) r = await deliver({ from, to, data });
+    if (!r.ok) { log(`mailer: ${kind} failed: ${r.why}`); health.fail({ transport: kind, why: r.why, synthetic }); return { ok: false, transport: kind, why: 'the mail could not be sent just now' }; }
+    health.ok({ transport: kind, synthetic });
     return { ok: true, transport: kind, id: r.id || null };
   }
-  return { send, transport: kind, from, replyTo, describe: () => ({ transport: kind, wanted: cfg.transport, ...(kind === 'smtp' && { host: `${cfg.host}:${cfg.port}`, auth: !!cfg.user }), ...(cfg.transport === 'gmail-api' && { credentials: cfg.credentialsFile, user: cfg.gmailUser || 'me' }), from, replyTo, allowList: allow ? allow.size : null, config: cfg.file ? path.basename(cfg.file) : null }) };
+  return { send, get transport() { return kind; }, from, replyTo, health: () => health.state({ transport: kind, wanted: cfg.transport, degraded: isDegraded() }), describe: () => ({ transport: kind, wanted: cfg.transport, ...(kind === 'smtp' && { host: `${cfg.host}:${cfg.port}`, auth: !!cfg.user }), ...(cfg.transport === 'gmail-api' && { credentials: cfg.credentialsFile, user: cfg.gmailUser || 'me' }), from, replyTo, allowList: allow ? allow.size : null, config: cfg.file ? path.basename(cfg.file) : null }) };
 }

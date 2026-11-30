@@ -25,7 +25,9 @@ export function factionCatalog(lib) {
     const f = found.get(id);
     if (!f.slots[cat]) f.slots[cat] = sku;
   }
-  const factions = [...found.values()].sort((a, b) => a.label.localeCompare(b.label));
+  // THE ORDER, everywhere a list of factions shows (Harry 2026-11-29): the invented factions first, alphabetical, then the
+  // real-world faiths (Buddhist, Christian, Hindu, Muslim) at the very bottom, alphabetical
+  const factions = [...found.values()].sort((a, b) => !!a.reverent - !!b.reverent || a.label.localeCompare(b.label));
   for (const f of factions) f.emblem ||= f.slots['flavor-sigil']?.url || f.slots['flavor-banner']?.url || null;
   return { factions, slots };
 }

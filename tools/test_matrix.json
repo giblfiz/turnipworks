@@ -1,6 +1,81 @@
 {
   "suites": [
     {
+      "suite": "engine/test/travel_drop.test.mjs",
+      "command": [
+        "node",
+        "engine/test/travel_drop.test.mjs"
+      ],
+      "asserting": true
+    },
+    {
+      "suite": "engine/test/browser_pawnacross.py",
+      "env": {
+        "TW_GPU": "1"
+      },
+      "command": [
+        "{python}",
+        "engine/test/browser_pawnacross.py",
+        "--local"
+      ],
+      "asserting": true,
+      "port_env": "TW_PORTS",
+      "ports": [
+        18483,
+        18983
+      ]
+    },
+    {
+      "suite": "engine/test/exits.test.mjs",
+      "command": [
+        "node",
+        "engine/test/exits.test.mjs"
+      ],
+      "asserting": true
+    },
+    {
+      "suite": "engine/test/browser_exits.py",
+      "env": {
+        "TW_GPU": "1"
+      },
+      "command": [
+        "{python}",
+        "engine/test/browser_exits.py",
+        "--local"
+      ],
+      "asserting": true,
+      "port_env": "TW_PORTS",
+      "ports": [
+        18493,
+        18994
+      ]
+    },
+    {
+      "suite": "engine/test/entrance.test.mjs",
+      "command": [
+        "node",
+        "engine/test/entrance.test.mjs"
+      ],
+      "asserting": true
+    },
+    {
+      "suite": "engine/test/browser_entrance.py",
+      "env": {
+        "TW_GPU": "1"
+      },
+      "command": [
+        "{python}",
+        "engine/test/browser_entrance.py",
+        "--local"
+      ],
+      "asserting": true,
+      "port_env": "TW_PORTS",
+      "ports": [
+        18478,
+        18878
+      ]
+    },
+    {
       "suite": "engine/test/paste.test.mjs",
       "command": [
         "node",
@@ -1364,12 +1439,47 @@
       "timeout": 900
     },
     {
+      "suite": "engine/test/browser_mobileinput.py",
+      "env": {
+        "TW_GPU": "1"
+      },
+      "command": ["{python}", "engine/test/browser_mobileinput.py"],
+      "asserting": true,
+      "port_env": "TW_PORTS",
+      "ports": [18441, 18442],
+      "timeout": 900
+    },
+    {
+      "suite": "engine/test/browser_journey_attribution.py",
+      "command": ["{python}", "engine/test/browser_journey_attribution.py"],
+      "asserting": true,
+      "port_env": "TW_PORTS",
+      "ports": [18296, 18949],
+      "timeout": 600
+    },
+    {
       "suite": "engine/test/browser_phone.py",
       "command": ["{python}", "engine/test/browser_phone.py", "--local", "--no-shots"],
       "asserting": true,
       "port_env": "TW_PORTS",
       "ports": [18294, 18947],
       "timeout": 900
+    },
+    {
+      "suite": "engine/test/browser_phoneflow.py",
+      "env": {
+        "TW_GPU": "1"
+      },
+      "command": ["{python}", "engine/test/browser_phoneflow.py"],
+      "asserting": true,
+      "port_env": "TW_PORTS",
+      "ports": [18290, 18291],
+      "timeout": 1500
+    },
+    {
+      "suite": "engine/test/starter.test.mjs",
+      "command": ["node", "engine/test/starter.test.mjs"],
+      "asserting": true
     },
     {
       "suite": "engine/test/tickets.test.mjs",

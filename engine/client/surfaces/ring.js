@@ -119,6 +119,9 @@ export function ringSurface(R, app) {
   }
   const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300));
   (function arm() { if (app.loadHold && manifest.actions) { warmArmed = true; idle(warmMain); } else setTimeout(arm, 400); })();
+  // a command's painting in the ring's set (charcoal when the ring wears line icons), for buttons outside the ring that
+  // should wear the same picture (the Build tray's Exit button, surfaces/build.js); null until the manifest is in
+  app.paintedIcon = (id) => { const S = settings(), set = S.iconSet && S.iconSet !== 'line (current)' ? S.iconSet : 'charcoal'; return manifestPaths(manifest, iconBase(), set, id)[0] || null; };
   app.ringIconWarm = () => ({ armed: warmArmed, key: warmKey, urls: [...warm.keys()], done: [...warm.values()].filter(im => im.complete && im.naturalWidth > 0).length, mainIds: mainIds() }); // (tests)
 
   function geometry(sel) {
@@ -176,8 +179,10 @@ export function ringSurface(R, app) {
     const pxPerFt = Math.hypot(b2.x - a.x, b2.y - a.y); return pxPerFt > 0 ? { pxPerFt, baseFt: base, name: e.name || e.kind } : null;
   }
   let world = null, anchor = null, lastNodes = [], lastWarn = [], lastSlid = null;
+  let carried = false; // (a phone: the ring stepped aside for a drag: position)
   app.ringWorld = () => world; app.ringAnchor = () => anchor; app.ringWarnings = () => lastWarn; app.ringSlid = () => lastSlid; // (Ring lab, tests: a row that slid back out of 3–6)
   app.ringState = () => !state ? null : nest ? 'nested' : expanded ? 'expanded' : 'closed';
+  app.ringCarried = () => carried; // (tests) a phone's ring stepped aside for a drag
   // WHERE THE OPEN RING COVERS THE TABLE (client px): its buttons as circles (a hovered one grows by --rl-hover), its open
   // panel (a slider, the damage box) as boxes. Conditions on the table (client/statusfx.js) draw nothing there: an
   // orbiter passing behind a painted button showed through its clear corners (2026-10-29).
@@ -348,6 +353,16 @@ export function ringSurface(R, app) {
   // THE LAYOUT, every frame (the camera moves; the oval follows the piece at its size in the world)
   function position() {
     if (!state || drag) return; // frozen during a drag: only the dragged handle moves
+    // A THING DRAGGED ACROSS A PHONE (Harry 2026-11-25: "The orbital menus don't stay synced to the pawn that they are
+    // from when you drag it around on mobile"): its ring steps aside for the drag and comes back round it at the drop.
+    // A phone's ring is fitted to the screen (below: as wide as a portrait screen, held whole below the top chrome), so it
+    // cannot ride with the pawn: it slid back against the edges and stayed where it was while the pawn walked out of it.
+    // Stepping aside is what the ring's own Move handle does on a phone (the other buttons hide, the handle rides under the
+    // finger), and it leaves the small map clear where the pawn is going. A computer's ring is world-sized and never
+    // pushed, so it rides with the dragged thing every frame, as before (app.moveDrag: input.js dragMove, any drag of the
+    // selection: a finger on it, Move, a long press then a drag).
+    if (HAND() && app.moveDrag) { layer.hidden = true; carried = true; return; }
+    if (carried) { carried = false; laid = ''; } // (back at the drop: laid out afresh round where it now stands)
     const sel = app.selected(), g = geometry(sel);
     if (!g) { layer.hidden = true; return; }
     layer.hidden = false; state.g = g;
@@ -688,6 +703,7 @@ export function ringSurface(R, app) {
       } else if (kind === 'lift') {
         const y0w = e0.y || 0;
         let y = Math.max(app.floorYOf(e0), y0w + (y0 - e.clientY) / ppf); // no lower than the floor of the storey it is on
+        if (e0.exit || e0.place === 'arrival' || e0.place === 'landing') y = app.exitSnapY(e0, y0w + (y0 - e.clientY) / ppf); // (an area exit: from floor to floor, a cave below or a roof above, never in between: surfaces/exits.js)
         if (e0.kind === 'token') { // A PAWN: under 5 ft above its base it settles there (app.pawnLandY), so the preview shows that; Shift: 5-ft steps
           const st = app.pawnLiftStep || 5, fy = app.floorYOf(e0); if (e.shiftKey) y = fy + Math.round((y - fy) / st) * st;
           y = app.pawnLandY(e0, e0.x, y, e0.z);

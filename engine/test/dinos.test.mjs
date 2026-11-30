@@ -8,8 +8,9 @@
 //    medium; heights in feet that keep the right order (a raptor under a man and a half, the brontosaurus the tallest)
 //    The tyrannosaur and triceratops HUGE too (Harry 2026-11-07, dinohuge lane: 5e has both huge), drawn 1.5x what they were
 //    (18 and 10.5 ft): the T-Rex not shorter than the stegosaurus
-// 2b. the pterodactyl STANDS in its flying pose (Harry 2026-11-07: "The standing [pterodactyl] needs to be thrown away. For
-//    now let's just use the flying one as standing."): its standing row is the flying mesh, the same file raised or not
+// 2b. ANATOMY FIX (2026-11-25, experiments/2026-11-25-dino-anatomy): a playtester found wings on the spinosaurus and four
+//    legs PLUS wings on the standing pterosaurs. The pterodactyl stands on its OWN ground pose again (hind feet + folded
+//    wing-hands; it stood in its flying pose since 2026-11-07) and the meshes replaced under the same ids are named nowhere
 // 3. the two pterosaurs have a flying pose (the flying-figures rule: worn when raised), with wings wider than it is tall
 // 4. the bar: each one by its name, the synonyms a table types (brontosaurus/apatosaurus/brachiosaurus/"long neck",
 //    pterodactyl/pteranodon, raptor, t-rex), "dino" and "dinosaur" find all nine, "6 raptors" places six raptors
@@ -60,13 +61,16 @@ ok(H('foe-tyrannosaur') >= H('foe-stegosaurus') && H('foe-tyrannosaur') >= H('fo
 ok(Math.abs(H('foe-tyrannosaur') - 18) < 0.01 && Math.abs(H('foe-triceratops') - 10.5) < 0.01, 'drawn 1.5x their old height (12 -> 18, 7 -> 10.5): what "make it huge" drew before', [H('foe-tyrannosaur'), H('foe-triceratops')]);
 // a large T-Rex pawn already on a table (size 2 stored on it) is still drawn as it was: 18 ft x 2/3 = 12
 ok(Math.abs(figureK(2, byId.get('foe-tyrannosaur')) * H('foe-tyrannosaur') - 12) < 0.01, 'a T-Rex pawn saved as large still draws 12 ft tall', figureK(2, byId.get('foe-tyrannosaur')));
-// ---- 2b. the pterodactyl stands as its flier
+// ---- 2b. the anatomy fix: same ids, new meshes
 {
   const f = byId.get('foe-pterodactyl'), y = f?.fly, sha = (u) => (u || '').match(/-([0-9a-f]{8})\.(?:glb|webp)$/)?.[1];
-  ok(f && y && sha(f.url) && sha(f.url) === sha(y.url) && sha(f.full) === sha(y.full) && sha(f.thumb) === sha(y.url), 'the pterodactyl stands in its flying mesh (its tier, original and picture are the flier\'s)', [f?.url, f?.full, f?.thumb, y?.url]);
-  ok(f && y && f.k === y.k && f.h === y.h && JSON.stringify(f.c) === JSON.stringify(y.c), 'standing or raised, the same frame (scale, height, ground centre)', [f?.k, y?.k, f?.h, y?.h, f?.c, y?.c]);
+  ok(f && y && sha(f.url) && sha(y.url) && sha(f.url) !== sha(y.url), 'the pterodactyl stands on its own ground pose, not its flying mesh', [f?.url, y?.url]);
   ok(f && f.size === 2 && f.id === 'foe-pterodactyl' && (f.tags || []).includes('pteranodon'), 'still the large foe-pterodactyl (saved maps load it) with its search words', [f?.size, f?.tags]);
-  ok(!/foe-pterodactyl--\w+-139ad9df/.test(JSON.stringify(f)), 'the thrown-away standing mesh (139ad9df) is named nowhere', f?.url);
+  // the 11-07 meshes with the wrong anatomy (kept on disk for a rollback: experiments/2026-11-25-dino-anatomy/takeover.py --rollback)
+  const GONE = { '9768a441': 'spinosaurus with wings', '97a6ed1f': 'velociraptor with a tyrannosaur head', '5c6c3ae9': 'quetzalcoatlus on four legs plus wings',
+    'cc77c913': 'upright quetzalcoatlus flier', '5866ba96': 'upright pterodactyl flier', '139ad9df': 'pterodactyl on four legs plus wings' };
+  const all = JSON.stringify(['foe-spinosaurus', 'foe-velociraptor', 'foe-pterodactyl', 'foe-quetzalcoatlus'].map(i => byId.get(i)));
+  for (const [h, what] of Object.entries(GONE)) ok(!all.includes(h), `the 11-07 ${what} (${h}) is named nowhere`, h);
 }
 // ---- 3. the pterosaurs fly
 for (const id of ['foe-pterodactyl', 'foe-quetzalcoatlus']) {

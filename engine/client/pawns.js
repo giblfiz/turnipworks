@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { installPicks } from './picks.js';
 import { newId } from '../core/ids.js';
-import { arrivalPoint, freeSquare } from '../core/travel.js';
+import { arrivalPoint, freeSquare, defaultEntrance } from '../core/travel.js';
 import { floorUnder } from '../core/height.js';
 import { crampedAt, sizeStep, sizeLabel as sizeName, sizeWord, feetOf } from '../core/size.js';
 
@@ -171,9 +171,10 @@ export function installPawns(app) {
   // new player's MAIN pawn, flagged `placeholder`, and brings it onto the table, where the GM can move it before the
   // player arrives. Its ring offers "Set your pawn" (the player) / "Choose Bobby's pawn" (the GM) while it is a
   // placeholder (client/commands.js pawn.choose); whoever chooses a figure first makes it an ordinary pawn.
-  //   WHERE IT STANDS (app.placeholderSpot): the GM's arrival mark if there is one, else beside the party (the square a
-  //   travelling pawn would get: core/travel.js), else the middle of the GM's view, else out on open ground beside what
-  //   is built. Always a free square (no pawn, no furniture), never in a room hidden from players.
+  //   WHERE IT STANDS (app.placeholderSpot): AT THE AREA'S ENTRANCE (2026-11-29: the square a travelling pawn would get,
+  //   core/travel.js arrivalPoint, facing its way), else (an entrance inside a room hidden from players) the middle of the
+  //   GM's view, else out on open ground beside what is built. Always a free square (no pawn, no furniture), never in a
+  //   room hidden from players.
   //   WHICH AREA (app.placeholderPlan): the GM's own area when it is open to players, else the first open area (a pawn
   //   in a hidden area could not be seen by its player). The seat starts in that area.
   const seatMap = () => Object.fromEntries((app.sync.campaign?.seats || []).map(s => [s.id, s]));
@@ -181,11 +182,9 @@ export function installPawns(app) {
   app.placeholderSpot = (E, { view = true } = {}) => {
     const list = Object.values(E), ok = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.z) && !hiddenAt(E, p);
     const a = arrivalPoint(E, seatMap());
-    if (a.by !== 'side' && ok(a)) return a; // the mark, or beside the party
+    if (ok(a)) return a; // the entrance (or, an area without one yet, the default spot)
     if (view && app.main) { const f = app.main.grab.focus, p = freeSquare(list, E, f.x, f.z, 0, true); if (ok(p)) return { ...p, by: 'view' }; }
-    if (a.by === 'side') return a;
-    const bare = Object.fromEntries(Object.entries(E).filter(([, e]) => e.kind !== 'token' && !(e.kind === 'object' && e.place === 'arrival')));
-    const b = arrivalPoint(bare, {}); return { ...freeSquare(list, E, b.x, b.z, 0, true), by: 'side' };
+    const b = defaultEntrance(E); return { ...freeSquare(list, E, b.x, b.z, 0, true), by: 'side' };
   };
   app.placeholderPlan = async () => {
     const c = app.sync.campaign; if (!c) return null;
@@ -203,7 +202,7 @@ export function installPawns(app) {
     const done = (m) => { if (plan.temp) app.sync.unsubscribe(plan.area); app.lastPlaceholder = { seat: seat.id, def, id, area: plan.area, x: plan.x, z: plan.z, by: plan.by, ok: !!m }; return m ? id : null; }; // (tests)
     const d = await app.await(app.dispatch('pawn.define', { id: def, owner: seat.id, name, main: true, placeholder: true }));
     if (!d) return done(null);
-    return done(await app.await(app.dispatch('pawn.bring', { id, def, x: r2(plan.x), z: r2(plan.z), ...(plan.y && { y: r2(plan.y) }), rot: 0, name, owner: seat.id, color: seat.color || app.seatColor(seat.id), main: true, placeholder: true }, plan.area)));
+    return done(await app.await(app.dispatch('pawn.bring', { id, def, x: r2(plan.x), z: r2(plan.z), ...(plan.y && { y: r2(plan.y) }), rot: Number.isFinite(plan.rot) ? r2(plan.rot) : 0, name, owner: seat.id, color: seat.color || app.seatColor(seat.id), main: true, placeholder: true }, plan.area)));
   };
   // WHILE ITS RING IS UP the placeholder's floating tag "Bobby · not chosen yet" goes (the ring's prompt "Set your pawn"
   // says the same, and the tag sat under the ring's buttons: a blind Gemini read of the dev pilot, 2026-10-22)
@@ -227,19 +226,25 @@ export function installPawns(app) {
   const T = app.pawnTool = {
     // def: one of my DEFINED pawns, brought on from the bench (pawn.bring: a player may; core/commands.js)
     // cast: an entry of the GM's cast: a named individual, or a saved group dropped in one go (app.dropCast)
-    start(fig, { count = 1, keep = false, def = null, cast = null } = {}) {
+    // travel: a pawn that stands in ANOTHER area (its party / Mine record: { id, area, name, fig, size, owner }), dragged
+    //   out of the Pawns menu (Harry 2026-11-25): let go here, it is MOVED here by one `travel` at the spot, never copied
+    start(fig, { count = 1, keep = false, def = null, cast = null, travel = null } = {}) {
       const members = cast?.kind === 'group' ? cast.members : null;
-      const f = def ? F.get(def.fig) : cast ? F.get(members ? members[0].fig : cast.fig) : typeof fig === 'string' ? F.get(fig) : fig;
-      if (def ? !app.can('pawn') : !app.can('token.edit')) { app.toast(def ? 'You cannot bring pawns on here' : 'Only the GM side adds pawns', true); return false; }
+      const f = travel ? (travel.fig ? F.get(travel.fig) : null) : def ? F.get(def.fig) : cast ? F.get(members ? members[0].fig : cast.fig) : typeof fig === 'string' ? F.get(fig) : fig;
+      if (travel ? !T.canBringAcross(travel) : def ? !app.can('pawn') : !app.can('token.edit')) { app.toast(travel ? (app.travelLocked?.() ? 'The GM has locked travel between areas' : `${travel.name} is not yours to move`) : def ? 'You cannot bring pawns on here' : 'Only the GM side adds pawns', true); return false; }
       app.modes.cancel();
-      const n = members ? members.length : Math.max(1, Math.min(MAX_GROUP, count | 0)), size = members ? Math.max(...members.map(m => m.size || F.get(m.fig)?.size || 1)) : (def?.size || cast?.size || f?.size || 1);
-      app.mode = { kind: 'place', pawn: { fig: f || null, n, size, def, cast }, cat: { id: null, place: 'pawn', name: def?.name || cast?.name || f?.name || 'Pawn' }, size: { dims: [size * 4.5, f ? f.oh * F.scale() : 4, size * 4.5] }, rot: 0, keep, tool: false };
+      const n = members ? members.length : Math.max(1, Math.min(MAX_GROUP, count | 0)), size = members ? Math.max(...members.map(m => m.size || F.get(m.fig)?.size || 1)) : (travel?.size || def?.size || cast?.size || f?.size || 1);
+      app.mode = { kind: 'place', pawn: { fig: f || null, n: travel ? 1 : n, size, def, cast, travel }, cat: { id: null, place: 'pawn', name: travel?.name || def?.name || cast?.name || f?.name || 'Pawn' }, size: { dims: [size * 4.5, f ? f.oh * F.scale() : 4, size * 4.5] }, rot: 0, keep: travel ? false : keep, tool: false };
       ghost = (f && F.pawnVisual({ fig: f.id, size }, { color: app.myColor(), onReady: (g) => { if (g === ghost) fade(g); } })) || world().tokenMesh({ color: app.myColor() });
       fade(ghost); ghost.visible = false; ghost.userData.halo = true; world().layers.deco.add(ghost);
       if (count > MAX_GROUP) app.toast(`${MAX_GROUP} at a time is the most`, true);
       app.refresh(); return true;
     },
     clear() { if (ghost) { ghost.parent?.remove(ghost); ghost = null; } app.worlds.get(app.area())?.clearCells('pawn-tool'); },
+    // WHO MAY BRING A PAWN ACROSS FROM ANOTHER AREA (the same rules as travel, core/commands.js `travel`): the GM side any
+    // pawn it is shown, from any area; a player only her own, while the GM has not locked travel (she is only ever shown
+    // pawns in open areas, and is only ever in one)
+    canBringAcross: (rec) => !!rec?.id && !!rec.area && rec.area !== app.area() && app.can('travel') && (app.gm() || (rec.owner === app.me() && !app.travelLocked?.())),
     ghostInfo: () => ghost ? { visible: ghost.visible, x: ghost.position.x, z: ghost.position.z } : null, // (tests)
     plan(ground, free = false) { const m = app.mode?.pawn; if (!m || !ground) return null; const y = ground.y || 0; return { y, spots: app.pawnFormation(ground[0], ground[1], { size: m.size, n: m.n, y, free }) }; },
     hover(ray, ground, ev) {
@@ -250,13 +255,24 @@ export function installPawns(app) {
       const cramped = !app.pawnFits(P.spots[0][0], P.spots[0][1], m.size, P.y); app.mode.cramped = cramped; // (a big base where it has no room: red, and a click is refused)
       world().showCells('pawn-tool', { lit: P.spots.flatMap(([x, z]) => pawnCells(x, z, m.size)), dim: [], color: cramped ? '#e5484d' : app.myColor(), y: P.y });
       if (ev && cramped) { sizeLabel.hidden = false; sizeLabel.classList.add('bad'); sizeLabel.textContent = tooBig(app.mode.cat.name, m.size); sizeLabel.style.left = `${ev.clientX + 40}px`; sizeLabel.style.top = `${ev.clientY + 40}px`; return; }
-      if (ev) { sizeLabel.hidden = false; sizeLabel.classList.remove('bad'); sizeLabel.textContent = `${m.n > 1 ? `${P.spots.length} × ` : ''}${app.mode.cat.name}${m.size !== 1 ? ` · ${feetOf(m.size)} ft base` : ''} · ${drag ? (app.pawnSnaps(!!ev.shiftKey) ? 'let go on a square' : app.pawnSnaps(true) ? 'let go anywhere · Shift: on a square' : 'let go anywhere') : 'click a square'} · R turns`; sizeLabel.style.left = `${ev.clientX + 40}px`; sizeLabel.style.top = `${ev.clientY + 40}px`; }
+      if (ev) { sizeLabel.hidden = false; sizeLabel.classList.remove('bad'); sizeLabel.textContent = `${m.n > 1 ? `${P.spots.length} × ` : ''}${app.mode.cat.name}${m.travel ? ` from ${app.areaName?.(m.travel.area) || 'another area'}` : ''}${m.size !== 1 ? ` · ${feetOf(m.size)} ft base` : ''} · ${drag ? (app.pawnSnaps(!!ev.shiftKey) ? 'let go on a square' : app.pawnSnaps(true) ? 'let go anywhere · Shift: on a square' : 'let go anywhere') : 'click a square'} · R turns`; sizeLabel.style.left = `${ev.clientX + 40}px`; sizeLabel.style.top = `${ev.clientY + 40}px`; }
     },
     placeAt(ray, ground, ev) {
       const m = app.mode?.pawn; if (!m || !ground) return;
       // DRAGGED OUT OF A LIST (app.dragPawnOut): one drop, never "keep placing"; Shift is off the squares instead
       const drag = !!app.mode.viaDrag, free = drag && !app.pawnSnaps(!!ev?.shiftKey); if (drag) ev = null;
       { const at = app.pawnFormation(ground[0], ground[1], { size: m.size, n: 1, y: ground.y || 0, free })[0]; if (!app.pawnFits(at[0], at[1], m.size, ground.y || 0)) { app.toast(tooBig(app.mode.cat.name, m.size), true); app.lastRefusal = { what: 'pawn.place', size: m.size, at, at_: Date.now() }; return false; } } // (a big base with no room there: refused, as a blocked move is)
+      if (m.travel) { // FROM ANOTHER AREA (Harry 2026-11-25): the pawn itself comes here, by one travel put down at this spot
+        const t = m.travel, [x0, z0] = app.pawnFormation(ground[0], ground[1], { size: m.size, n: 1, y: ground.y || 0, free })[0], fy = ground.y || 0;
+        // the floor it was let go on, then the rules of any pawn's drop: a ladder's foot climbs it (main.js ladderHop),
+        // a pawn just over a top, a tread or the rungs settles there (pawnLandY), never under the lowest floor
+        const h = app.ladderHop(x0, z0, fy), x = h ? h.x : x0, z = h ? h.z : z0, y = h ? h.y : app.pawnLandY({ kind: 'token', id: null, fig: t.fig, size: m.size, x: x0, z: z0, y: fy }, x0, fy, z0);
+        const rot = app.mode.rot ? r2(app.mode.rot) : null, here = app.area();
+        app.lastAcross = { id: t.id, from: t.area, to: here, x: r2(x), z: r2(z), y: r2(y), hop: !!h, at: Date.now(), ok: null }; // (tests)
+        app.modes.cancel();
+        app.travel([{ id: t.id, kind: 'token', name: t.name }], here, t.area, { follow: false, at: { x: r2(x), z: r2(z), y: r2(y), ...(rot != null && { rot }) } }).then(good => { app.lastAcross.ok = !!good?.length; });
+        return;
+      }
       if (m.def) { // from my bench: the relay writes the pawn from the definition (what is sent here is only for drawing it at once)
         const d = m.def, [x, z] = app.pawnFormation(ground[0], ground[1], { size: m.size, n: 1, y: ground.y || 0, free })[0], id = newId('tok');
         app.dispatch('pawn.bring', { id, def: d.id, x: r2(x), z: r2(z), ...(ground.y && { y: r2(ground.y) }), rot: r2(app.mode.rot), name: d.name, owner: d.owner, color: app.seatColor(d.owner), ...(d.fig && { fig: d.fig }), ...(m.size !== 1 && { size: m.size }), ...(d.sheet && { sheet: d.sheet }), ...(d.notes && { notes: d.notes }), ...(d.main && { main: true }) });
@@ -331,7 +347,13 @@ export function installPawns(app) {
     return app.dragOut(ev, {
       begin: () => { if (!start() || !app.mode?.pawn) return false; app.mode.viaDrag = true; onStart?.(); },
       move: (e, over) => { const [r, g] = at(e); app.cursor = over ? g : null; app.modes.hover(r, over ? g : null, e); },
-      drop: (e) => { const [r, g] = at(e); if (!g || !app.mode?.pawn) return false; app.modes.placeAt(r, g, e); },
+      drop: (e) => {
+        const [r, g] = at(e), m = app.mode?.pawn; if (!m) return false;
+        // A PAWN FROM ANOTHER AREA LET GO OFF THE MAP (over the view, but no floor under the pointer: the sky, the far edge):
+        // it still comes here, to the area's ENTRANCE (2026-11-29, core/travel.js), as any travel with no spot of its own
+        if (!g && m.travel) { const t = m.travel, here = app.area(); app.modes.cancel(); app.lastAcross = { id: t.id, from: t.area, to: here, entrance: true, at: Date.now(), ok: null }; app.travel([{ id: t.id, kind: 'token', name: t.name }], here, t.area, { follow: false }).then(good => { app.lastAcross.ok = !!good?.length; if (good?.length) app.select?.([t.id]); }); return; }
+        if (!g) return false; app.modes.placeAt(r, g, e);
+      },
       // R turns the ghost (the keyboard may be in the command bar's field: the letter is not typed)
       key: (e, last) => { if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey || !app.mode?.pawn) return false; app.mode.rot += (e.shiftKey ? -1 : 1) * Math.PI / 4; if (last) T.hover(null, overMap(last[0], last[1]) ? app.groundAt(last[0], last[1]) : null, { clientX: last[0], clientY: last[1], shiftKey: last[2] }); return true; },
       end: (done) => { if (app.mode?.viaDrag) app.modes.cancel(); sizeLabel.hidden = true; onEnd?.(done); },

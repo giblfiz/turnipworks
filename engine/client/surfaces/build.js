@@ -140,13 +140,14 @@ export function buildSurface(R, app) {
     const owner = S.active ? X.get(S.path[S.active - 1]) : null;
     const where = whereHead(owner ? { pic: nodeIcon(owner, 32), trail: S.path.slice(0, S.active - 1).map(id => X.get(id).label), label: owner.label } : { label: LEVEL_LABEL[level] });
     menu.innerHTML = `
-      <div class="thead"><b>Build</b><button data-factions title="Browse faction pieces">Factions</button>${app.tray.pinButton('build')}</div>
+      <div class="thead"><b>Build</b><span class="tbtns"><button data-factions title="Browse faction pieces">Factions</button>${app.can('object') ? `<button data-exit title="Exit to an area: an arrow on the floor; a pawn dropped on it goes to another area (and a way back)" aria-label="Area exit">${app.paintedIcon?.('exit.new') ? `<img src="${app.paintedIcon('exit.new')}" alt="" width="16" height="16">` : icon('log-out', 14)}Area exit</button>` : ''}</span>${app.tray.pinButton('build')}</div>
       ${chips.length ? `<div class="banc">${chips.join('')}</div>` : ''}
       ${where}
       <div class="bgrid clip">${list.map(n => tile(n, n.id === sel)).join('')}</div>
       <footer>${stopHint(selNode || X.get(S.path[S.active - 1]))}<br><kbd>⇧G T R</kbd> levels · <kbd>⌫</kbd> up · <kbd>${app.tray.pinned('build') ? 'B' : 'Esc'}</kbd> close</footer>`;
     app.tray.wirePin(menu);
     menu.querySelector("[data-factions]").onclick = () => { close(); app.library.showFactions(); };
+    const ex = menu.querySelector('[data-exit]'); if (ex) ex.onclick = () => { const r = ex.getBoundingClientRect(); close(); app.exitStart?.(null, { anchor: { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width } }); }; // (the area picker opens beside the button) // (surfaces/exits.js)
     // the tray: left edge on the launchers' row (its first box: Pawns since 2026-10-06, Build is second), from just below it down
     const lr = launch.querySelector('.launcher:not([hidden])').getBoundingClientRect();
     Object.assign(menu.style, { left: `${lr.left}px`, top: `${lr.bottom + 8}px`, maxHeight: `${innerHeight - lr.bottom - 16}px` });

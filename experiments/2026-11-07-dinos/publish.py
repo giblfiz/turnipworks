@@ -19,10 +19,14 @@ was = {f["id"]: f for f in old["figures"]}; batch = old["batch"] + 1; now = time
 if not (PUB / "models").exists(): os.symlink(os.path.realpath(SET / "models"), PUB / "models")
 HERO_TIER = {"hero", "large", "runner", "robot"}      # 20k / 1024 for heroes, bosses and large one-offs; 8k / 512 for hordes and townsfolk (Harry 2026-10-06)
 figs, new = [], 0
+# (2026-11-25) ids re-made by the anatomy lane live in ITS pack now (same ids; ids must be unique across packs): skip them
+# here, so a re-run of this script cannot bring the old meshes back. Rollback: ../2026-11-25-dino-anatomy/takeover.py --rollback
+_NEWER = HERE.parent / "2026-11-25-dino-anatomy/set/published/manifest.json"
+REPLACED = {f["id"] for f in json.loads(_NEWER.read_text())["figures"]} if _NEWER.exists() else set()
 for q in sorted((SET / "qa").glob("*.json")):
     if q.name == "overrides.json": continue
     r = json.loads(q.read_text()); i = r["id"]; s = spec.get(i)
-    if not s or s["group"] == "body": continue
+    if not s or s["group"] == "body" or i in REPLACED: continue
     v = over.get(i, {}).get("verdict", r["verdict"])
     if v != "accept" or "tiers" not in r or "20k1024" not in r["tiers"] or "8k512" not in r["tiers"]: continue
     for key in ("20k1024", "8k512"):

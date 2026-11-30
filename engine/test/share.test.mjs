@@ -40,7 +40,7 @@ async function campaign(name) {
   return { id: c.campaign, rt, gm: c.seat, tok: c.token, area: rt.state.areaOrder[0] };
 }
 const D = (C, type, args, area = C.area) => { const r = C.rt.dispatch(C.gm, { type, area, args }, {}); if (!r.ok) throw new Error(`${type}: ${r.why}`); return r; };
-const ents = (C, area = C.area) => C.rt.state.areas[area].entities;
+const ents = (C, area = C.area) => Object.fromEntries(Object.entries(C.rt.state.areas[area].entities).filter(([, e]) => e.place !== 'arrival')); // (every area has its entrance since 2026-11-29: the GM's, never a build's)
 const kinds = (E) => { const k = {}; for (const e of Object.values(E)) k[e.kind] = (k[e.kind] || 0) + 1; return k; };
 const resolve = (c, s) => rg.sizeOf(c, s);
 const target = (C, extra = {}) => ({ area: C.rt.state.areas[extra.areaId || C.area], resolve, roomTypes: rg.types, fallbackType: 'common', engineVersion: rg.version, ...extra });
@@ -320,7 +320,7 @@ const landedIn = (C, area) => { const k = kinds(ents(C, area)); return (k.room |
   ok(p.ops.filter(o => o.type === 'room.spawn').length === 1, 'the kitchen still comes in', p.ops.map(o => o.type).slice(0, 4));
   ok(!p.ops.some(o => o.type === 'room.set' && !p.ops.some(s => s.type === 'room.spawn' && s.args.id === o.args.id)), 'nothing refers to a room that was left out');
   const seq = Bc.rt.state.areas[Bc.area].seq, n = Object.keys(ents(Bc)).length;
-  ok(Bc.rt.dispatch(Bc.gm, { type: 'batch', area: Bc.area, args: { ops: p.ops } }, {}).ok && Bc.rt.state.areas[Bc.area].seq === seq + 1, 'it lands as ONE batch');
+  ok(Bc.rt.dispatch(Bc.gm, { type: 'batch', area: Bc.area, args: { ops: p.ops } }, {}).ok && Bc.rt.tails.get(Bc.area).find(e => e.seq === seq + 1)?.type === 'batch' && Bc.rt.tails.get(Bc.area).filter(e => e.seq > seq + 1).every(e => e.by === null && e.type === 'object.move'), 'it lands as ONE batch (and the area\'s entrance, following its default spot, after it)');
   ok(Bc.rt.dispatch(Bc.gm, { type: 'undo', area: Bc.area, args: {} }, {}).ok && Object.keys(ents(Bc)).length === n, 'and ONE undo takes it all away'); }
 // a door in a left-out room's wall (the reducer refuses the room, so the reader cannot have known)
 { const d = JSON.parse(JSON.stringify(R1)); d.rooms[0].w = 4; const free = { ref: 'r70001', type: 'common', x: 30, z: 30, w: 3, d: 3, seed: 9 }; d.rooms.push({ ...free });

@@ -197,7 +197,7 @@ async def main():
         a1 = await gm.evaluate(f"tw.applied.filter(e => e[0] === '{T1}').map(e => e[1] + ':' + e[2])")
         a2 = await pl.evaluate(f"tw.applied.filter(e => e[0] === '{T1}').map(e => e[1] + ':' + e[2])")
         common = set(a1) & set(a2)
-        same_state = await gm.evaluate('JSON.stringify(tw.entities())') == await pl.evaluate('JSON.stringify(tw.entities())')
+        same_state = await gm.evaluate("JSON.stringify(Object.fromEntries(Object.entries(tw.entities()).filter(([, e]) => e.place !== 'arrival')))") == await pl.evaluate('JSON.stringify(tw.entities())')  # (the area's entrance is the GM's alone: core/travel.js, 2026-11-29)
         order_ok = [x for x in a1 if x in common] == [x for x in a2 if x in common]
         check(order_ok and same_state and len(common) - n0 >= 6, 'simultaneous drops on one token land in the same order everywhere', f'{len(common) - n0} drops landed from 4 rounds of both tabs grabbing at once (a grab aims at where the token is drawn, so a late grab can miss), same seq order in both tabs; states identical: {same_state}')
 
@@ -342,7 +342,7 @@ async def main():
         await wait(pl, 'window.tw && tw.ready && tw.ready()', 20000, 'rejoin')
         await wait(pl, f"tw.seq() === {await gm.evaluate('tw.seq()')}", 8000)
         # the same world, except room and building labels, which never reach a seat that may not edit rooms (core/labels.js)
-        unlabelled = "JSON.stringify(Object.fromEntries(Object.entries(tw.entities()).sort().map(([k, e]) => [k, e.kind === 'room' ? (({ name, ...r }) => r)(e) : e.kind === 'building' ? { ...e, name: 'Building' } : e])))"
+        unlabelled = "JSON.stringify(Object.fromEntries(Object.entries(tw.entities()).filter(([, e]) => e.place !== 'arrival').sort().map(([k, e]) => [k, e.kind === 'room' ? (({ name, ...r }) => r)(e) : e.kind === 'building' ? { ...e, name: 'Building' } : e])))"
         same = await gm.evaluate(unlabelled) == await pl.evaluate(unlabelled)
         check(same, 'closed tab rejoins with the full state (labels excepted: players never receive them)', f"seq {await pl.evaluate('tw.seq()')}")
         before = await gm.evaluate('JSON.stringify([tw.seq(), tw.entities(), tw.sync.view(%r)?.entities])' % T2)
@@ -375,8 +375,9 @@ async def main():
         check(ph['ok'] and P['placeholder'] and P['main'] and P['owner'] == B and not P.get('fig') and P['def'] == ph['def'] and len(defs) == 1 and defs[0].get('placeholder') and defs[0].get('main'),
               "GM invite: a placeholder pawn is on the table, the new seat's MAIN pawn (its definition too)", f"{P['name']} at ({P['x']}, {P['z']}) by {ph['by']}; defs {len(defs)}")
         spot_free = await gm.evaluate(f"Object.values(tw.entities()).filter(e => e.kind === 'token' && e.id !== '{ph['id']}').every(e => Math.hypot(e.x - {P['x']}, e.z - {P['z']}) >= 4.9)")
-        check(ph['by'] == 'party' and abs(P['x'] - brak['x']) <= 15 and abs(P['z'] - brak['z']) <= 15 and spot_free and (P['x'] % 5) == 2.5 and (P['z'] % 5) == 2.5,
-              'it stands on a free square beside the party (the player pawn already there)', f"Brakka ({brak['x']}, {brak['z']}) · Bobby ({P['x']}, {P['z']})")
+        ent = await gm.evaluate("(() => { const e = Object.values(tw.entities()).find(e => e.place === 'arrival'); return e && { x: e.x, z: e.z }; })()")
+        check(ph['by'] == 'entrance' and ent and abs(P['x'] - ent['x']) <= 7.5 and abs(P['z'] - ent['z']) <= 7.5 and spot_free and (P['x'] % 5) == 2.5 and (P['z'] % 5) == 2.5,
+              "it stands on a free square at the area's entrance (2026-11-29: where every pawn with no spot of its own arrives)", f"entrance {ent} · Bobby ({P['x']}, {P['z']})")
         check(await gm.evaluate(f"tw.sync.campaign.seats.find(s => s.id === '{B}').location === '{T1}'"), "the seat starts in the placeholder's area")
         await gm.evaluate(f"tw.select('{ph['id']}')"); await gm.wait_for_timeout(700)
         gring = await gm.evaluate("[...document.querySelectorAll('#ring .rbtn')].map(b => [b.dataset.id, b.dataset.tip, b.classList.contains('prompt')])")

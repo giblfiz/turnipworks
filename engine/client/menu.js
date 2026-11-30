@@ -80,6 +80,13 @@ export const MENU = [
   { cmd: 'room.stair', key: 's' },                  // an upper room or a cellar: plan its stair (off the ring)
   { cmd: 'room.replay', key: 'a' },                 // (off the ring)
   { cmd: 'cast.saveGroup', key: 'g' },              // several pawns (GM): "Save as group…" (surfaces/pawns.js, the cast)
+  { cmd: 'entrance.reset', key: 'r' },             // (2026-11-29) the area's entrance (GM): Reset to default spot, in Delete's place (surfaces/exits.js)
+  { cmd: 'exit.relink', key: 't' },                // (2026-11-27) an area exit (GM): Leads to… (surfaces/exits.js)
+  // ... its settings in three short lists (Harry 2026-11-29: "splitting that into 2 subsections"; the colour its own line)
+  { list: 'exit.where.', title: 'Where it goes', icon: 'map-pin', key: 'w' },  // one-way / two-way, go to the other end, unlink
+  { list: 'exit.who.', title: 'Who can use it', icon: 'users', key: 'o' },     // everyone / GM only / locked, ask first, hidden
+  { list: 'exit.tint.', title: 'Colour', icon: 'droplet', key: 'c' },         // the six tints
+  { cmd: 'pawn.exit', key: 'y' },                   // a pawn standing on an area exit: Go to <area>
   { cmd: 'pawn.travel', key: 'z', opens: 'travel', title: 'Send to area' }, // a pawn: the areas it can go to, at the button (surfaces/areas.js)
   { cmd: 'edit.delete', key: 'd' },                 // always last (off the ring)
 ];

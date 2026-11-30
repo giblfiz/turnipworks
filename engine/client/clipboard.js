@@ -16,7 +16,7 @@ const CELL = 5;
 const r2 = (v) => Math.round(v * 100) / 100;
 
 export function clipFrom(app, things) {
-  const ents = things.filter(e => e && e.kind !== 'wall');
+  const ents = things.filter(e => e && e.kind !== 'wall' && !(e.kind === 'object' && (e.place === 'arrival' || e.place === 'landing'))); // (the area's entrance and a landing are never copied: core/travel.js)
   const rooms = new Set(ents.filter(e => e.kind === 'room').map(e => e.id));
   for (const b of ents.filter(e => e.kind === 'building')) for (const r of app.childrenOf(b)) rooms.add(r.id);
   const E = app.entities();

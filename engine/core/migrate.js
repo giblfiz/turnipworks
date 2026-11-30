@@ -300,3 +300,36 @@ export function stairFloats(entities, tail = [], undo = []) {
   }
   return out;
 }
+
+// ---------------- every area gets its ENTRANCE (2026-11-29, core/travel.js) ----------------
+// Harry: "Every area always has exactly one entrance. It's the existing 'arrival' mark promoted." and "existing areas
+// without a mark get one at EXACTLY where today's arrivalPoint would put a pawn right now, so nothing in a running
+// campaign moves unexpectedly." So, once, where the other conversions run (relay/campaign.js load, after the journal has
+// replayed and the campaign is in memory), for each area:
+//   - no 'arrival' object: an entrance is placed where the rules of the moment before put an arriving pawn
+//     (core/travel.js legacyArrivalPoint: the mark, else beside the party, else the south side; that spot is a free
+//     square, so the first pawn to arrive after lands on exactly that square), facing into the map; its id fixed by the
+//     area's (entranceIdFor), so a second pass or a second relay makes the very same thing
+//   - one or more: the FIRST (by id: the one arrivalPoint already used) is the entrance; any others become ordinary
+//     hidden things ("Old arrival mark (not the entrance)"), where they lie
+// Each is one journaled step by nobody, with no undo (relay/campaign.js giveEntrances), so every seat that may see it
+// (the GM side: it is hidden) gets it, and it is never replayed again. Idempotent: an area with one entrance is skipped.
+//   -> [{ area, type: 'object.place' | 'entities.set', args, why }]
+import { legacyArrivalPoint, arrivalMarks, entranceArgs, entranceIdFor, INWARD, ARRIVAL_SIDE } from './travel.js';
+import { asOldMark } from './commands.js';
+export function entranceFixes(state) {
+  const out = [];
+  for (const [aid, A] of Object.entries(state?.areas || {})) {
+    const marks = arrivalMarks(A.entities);
+    if (!marks.length) {
+      const at = legacyArrivalPoint(A.entities, state.seats || {}), id = entranceIdFor(aid);
+      if (A.entities?.[id]) continue; // (that id is taken by something else: leave the area as it is; arrivals use the default spot)
+      out.push({ area: aid, type: 'object.place', args: entranceArgs(id, { x: at.x, z: at.z, y: at.y || 0, rot: Math.round(INWARD[ARRIVAL_SIDE] * 100) / 100 }), why: `no arrival mark: an entrance where an arriving pawn would have stood (${at.by}: ${at.x}, ${at.z}${at.y ? `, y ${at.y}` : ''})` });
+      continue;
+    }
+    // the one kept is the GM's alone from now on: hidden (an old mark could have been shown to players), in no room
+    const m0 = marks[0], fix0 = !m0.hidden || !!m0.room || !!m0.parent || !!m0.locked;
+    if (marks.length > 1 || fix0) out.push({ area: aid, type: 'entities.set', args: { set: { ...(fix0 && { [m0.id]: { ...m0, hidden: true, room: null, parent: null, locked: false } }), ...Object.fromEntries(marks.slice(1).map(m => [m.id, asOldMark(m)])) } }, why: `${marks.length} arrival mark${marks.length > 1 ? 's' : ''}: ${m0.id} is the entrance${fix0 ? ' (now hidden from players, in no room)' : ''}${marks.length > 1 ? `, ${marks.length - 1} more now ordinary hidden things` : ''}`, extras: marks.length - 1 });
+  }
+  return out;
+}

@@ -37,6 +37,15 @@
 //   {ev:'phone_step', at, pg, what, test, country}   one thing the page saw, once per page and kind (PHONE_STEPS):
 //                                                    the film started / finished, the buttons came into view, which
 //                                                    button was pressed, a share finished or was cancelled, a copy took
+// THE PHONE ARRIVAL (2026-11-25, Harry: "It looks like we just threw an extra barrier up in front of our users"; client/
+// phone.js, client/starterflow.js, relay/starter.js, docs/UI.md "The phone arrival"): a new phone goes straight into a
+// table of its own, made from a starter template, with the ask only after its first real action. Its lines:
+//   {ev:'campaign', …, starter:'phone', pg, arm, forced?}   the table the arrival made (POST /campaigns {starter})
+//   {ev:'phone', at, pg, test, country, landing, c, arm, forced?}   written with it: the phone arrived (its table, its arm)
+//   {ev:'phone_step', …, ms, how}                   the ladder (PHONE_STEPS below): ms since the page began to load
+//   {ev:'handoff', …, c}                            a link to the starter table's GM seat, for the computer
+//   {ev:'starter_gone', at, c, why}                 a starter table nobody touched, tidied away (relay/starter.js)
+//   {ev:'bandit', at, set, why}                     the arms' shares set by hand (relay/bandit.js)
 // No address, name or IP in any of them; pg is the page's own random id (it ties a step to the 'phone' line's landing).
 // A table started from an opened handoff link carries `landing.handoff = h` on its 'campaign' line, so the report can
 // say "phone ad → desktop" (the phone visit's utm_* and click id ride in the link).
@@ -61,6 +70,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { newId } from '../core/ids.js';
+import { ACTS, ACT_KINDS } from '../core/acts.js';
+import { makeBandit, banditStats } from './bandit.js';
 
 // the geofence (Harry 2026-10-21): EEA (EU27 + IS, LI, NO) + UK + CH, and unknown / Tor (Cloudflare XX, T1). EU outermost
 // regions with their own codes (GF GP MQ RE YT MF AX) are EU territory; the Crown dependencies and Gibraltar (JE GG IM GI)
@@ -91,7 +102,7 @@ export const LANDING_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_co
 // X twclid.
 export const CLICK_SOURCE = { gclid: 'google', gbraid: 'google', wbraid: 'google', fbclid: 'meta', rdt_cid: 'reddit', msclkid: 'microsoft', ttclid: 'tiktok', twclid: 'x' };
 export const CLICK_KEYS = Object.keys(CLICK_SOURCE);
-const HANDOFF = /^hd_[0-9a-z]{6,24}$/;
+const HANDOFF = /^hd_[0-9a-z]{6,24}$/, PG = /^pg_[0-9a-z]{8,24}$/, CMP = /^cmp_[0-9a-z]{4,24}$/;
 // -> the known keys only, trimmed, control characters out, short. A click id itself is kept only with {clicks: true} (the
 // country may be used for ads); WHICH platform's click it was (`click`: google | meta | reddit | …) is kept either way:
 // it names an ad platform, as utm_source does, and identifies no one. `handoff`: the phone page's link (above).
@@ -111,14 +122,8 @@ export function cleanLanding(v, { clicks = false } = {}) {
 }
 export const clickSourceOf = (landing) => landing?.click || CLICK_KEYS.map(k => landing?.[k] && CLICK_SOURCE[k]).find(Boolean) || null;
 
-// ENGAGED (see the top): what counts as the GM doing something real
+// ENGAGED (see the top): what counts as the GM doing something real (the list is core/acts.js, shared with the browser)
 export const ENGAGED_MS = 180e3;
-const ACTS = {
-  'token.create': 'placed', 'object.place': 'placed', 'template.place': 'placed', 'pawn.bring': 'placed',
-  'token.move': 'moved', 'object.move': 'moved', 'room.move': 'moved', 'room.rotate': 'moved', 'transfer': 'moved', 'travel': 'moved',
-  'room.spawn': 'built', 'area.create': 'built', 'edge.set': 'built', 'building.set': 'built', 'water.set': 'built', 'area.ground': 'built',
-  'dice.roll': 'rolled',
-};
 // a committed record's real action, or null. rec: { camp?: {type, args}, fx: [{type, args}] } (relay/campaign.js commit)
 export function realAction(rec) {
   if (rec?.camp?.type === 'seat.create') return rec.camp.args?.kind === 'human' ? 'invited' : null;
@@ -130,19 +135,22 @@ export function realAction(rec) {
   return null;
 }
 
-export function makeFunnel({ dataDir, secret = crypto.randomBytes(16).toString('hex'), log = () => {}, now = Date.now, engagedMs = ENGAGED_MS, sweepMs = 15e3 }) {
+export function makeFunnel({ dataDir, secret = crypto.randomBytes(16).toString('hex'), log = () => {}, now = Date.now, engagedMs = ENGAGED_MS, sweepMs = 15e3, rnd = Math.random }) {
   const dir = path.join(dataDir, 'funnel'), file = path.join(dir, 'events.jsonl');
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const tables = new Map(); // cid -> { test, country, landing, gmSeat, opened, joined:Set, played, together, invites, acted, gmMs, engaged }
   const nets = new Map();   // cid -> { h, at }  the GM's network, keyed hash, memory only (sameNet)
   const gmOn = new Map();   // cid -> ms the GM's seat came on (memory only: a connection is open now)
-  const handoffs = new Map(); // h -> { at, opened: Set(device) }   the phone page's links (bounded below)
+  const handoffs = new Map(); // h -> { at, c, opened: Set(device) }   the phone page's links (bounded below); c: the starter table it hands over
   const hooks = [];
+  const bandit = makeBandit({ dataDir, now, rnd, log }); // (relay/bandit.js: it counts from these same lines)
   function fold(e) {
-    if (e.ev === 'campaign') { tables.set(e.c, { at: e.at, test: e.test || null, country: e.country || null, landing: e.landing || null, gmSeat: e.gmSeat || null, opened: false, joined: new Set(), played: null, together: false, invites: 0, excluded: null, acted: null, gmMs: 0, engaged: null }); return; }
-    if (e.ev === 'handoff') { handoffs.set(e.h, { at: e.at, opened: new Set() }); return; }
-    if (e.ev === 'handoff_open') { handoffs.get(e.h)?.opened.add(e.device); return; }
+    bandit.fold(e);
+    if (e.ev === 'campaign') { tables.set(e.c, { at: e.at, test: e.test || null, country: e.country || null, landing: e.landing || null, gmSeat: e.gmSeat || null, opened: false, joined: new Set(), played: null, together: false, invites: 0, excluded: null, acted: null, gmMs: 0, engaged: null, starter: e.starter || null, pg: e.pg || null, arm: e.arm || null, elsewhere: false, gone: false }); return; }
+    if (e.ev === 'handoff') { handoffs.set(e.h, { at: e.at, c: e.c || null, opened: new Set() }); return; }
+    if (e.ev === 'handoff_open') { const H = handoffs.get(e.h); H?.opened.add(e.device); if (H?.c && e.device === 'desktop' && tables.get(H.c)) tables.get(H.c).elsewhere = true; return; }
     const t = tables.get(e.c); if (!t) return;
+    if (e.ev === 'starter_gone') { t.gone = true; return; }
     if (e.ev === 'open') t.opened = true;
     else if (e.ev === 'invite') t.invites++;
     else if (e.ev === 'join') t.joined.add(e.seat);
@@ -164,10 +172,14 @@ export function makeFunnel({ dataDir, secret = crypto.randomBytes(16).toString('
   const counted = (t) => t && !t.test && !t.excluded;
 
   // ---- the relay calls these ----
-  function created(rt, { req, name, gmSeat, landing }) {
+  // starter: { kind: 'phone', pg, arm, forced } for a table the phone arrival made by itself (relay/starter.js): the
+  // 'campaign' line says so, and a 'phone' line (the phone arrived: its landing, its arm, its table) goes with it
+  function created(rt, { req, name, gmSeat, landing, starter = null }) {
     const country = countryOf(req), ok = adEligibleCountry(country);
-    const test = testReason(req, name);
-    append({ ev: 'campaign', c: rt.id, test, country, gmSeat, landing: cleanLanding(landing, { clicks: ok }) });
+    const test = testReason(req, name), L = cleanLanding(landing, { clicks: ok });
+    const pg = starter && PG.test(starter.pg || '') ? starter.pg : null;
+    append({ ev: 'campaign', c: rt.id, test, country, gmSeat, landing: L, ...(starter && { starter: starter.kind || 'phone', pg, arm: starter.arm || null, ...(starter.forced && { forced: true }) }) });
+    if (starter) append({ ev: 'phone', pg, test, country, landing: L, c: rt.id, arm: starter.arm || null, ...(starter.forced && { forced: true }) });
     nets.set(rt.id, { h: netHash(req), at: now() });
     for (const [c, n] of nets) if (now() - n.at > 86400e3) nets.delete(c);
   }
@@ -216,25 +228,32 @@ export function makeFunnel({ dataDir, secret = crypto.randomBytes(16).toString('
   const otherOnline = (rt, t) => humans(rt).some(s => s !== t.gmSeat);
 
   // ---- the phone page (client/phone.js) and its handoff link (relay/linkmail.js) ----
-  const PG = /^pg_[0-9a-z]{8,24}$/;
   function phoneShown({ req, pg, landing }) {
     const country = countryOf(req);
     return append({ ev: 'phone', pg: PG.test(pg || '') ? pg : null, test: testReason(req, ''), country, landing: cleanLanding(landing, { clicks: adEligibleCountry(country) }) });
   }
-  function handoffSent({ req, h, pg, landing, via = 'email' }) {
+  // c: the table the link opens (the phone arrival's starter table, its GM seat: relay/starter.js), when there is one
+  function handoffSent({ req, h, pg, landing, via = 'email', c = null }) {
     const country = countryOf(req);
     for (const [k, v] of handoffs) if (now() - v.at > 120 * 86400e3) handoffs.delete(k);
     if (handoffs.has(h)) return null; // (a link the page made is registered once)
-    return append({ ev: 'handoff', h, pg: PG.test(pg || '') ? pg : null, via: HANDOFF_VIA.includes(via) ? via : 'email', test: testReason(req, ''), country, landing: cleanLanding(landing, { clicks: adEligibleCountry(country) }) });
+    return append({ ev: 'handoff', h, pg: PG.test(pg || '') ? pg : null, via: HANDOFF_VIA.includes(via) ? via : 'email', ...(CMP.test(c || '') && tables.has(c) && { c }), test: testReason(req, ''), country, landing: cleanLanding(landing, { clicks: adEligibleCountry(country) }) });
   }
-  // -> the line, or null (an unknown kind, no page id, or that page already said it)
+  // -> the line, or null (an unknown kind, no page id, or that page already said it). ms: when it happened, in ms since the
+  // page began to load (the page's own clock: performance.now()); how: which one, from the step's own short list (STEP_HOW)
   const stepsSeen = new Map(); // pg -> Set(what), memory only, bounded
-  function phoneStep({ req, pg, what }) {
+  function phoneStep({ req, pg, what, ms = null, how = null }) {
     if (!PG.test(pg || '') || !PHONE_STEPS.includes(what)) return null;
     let S = stepsSeen.get(pg); if (!S) { S = new Set(); stepsSeen.set(pg, S); if (stepsSeen.size > 20000) stepsSeen.delete(stepsSeen.keys().next().value); }
     if (S.has(what)) return null; S.add(what);
-    return append({ ev: 'phone_step', pg, what, test: testReason(req, ''), country: countryOf(req) });
+    const t = Number(ms), h = STEP_HOW[what]?.includes(how) ? how : null;
+    return append({ ev: 'phone_step', pg, what, ...(Number.isFinite(t) && t >= 0 && t < 864e5 && { ms: Math.round(t) }), ...(h && { how: h }), test: testReason(req, ''), country: countryOf(req) });
   }
+  // THE PHONE ARRIVAL'S TABLES (relay/starter.js): one never touched may be tidied away. Touched: its GM did something
+  // real (acted), someone else was invited or joined, or its link was opened on a computer.
+  function starterTables() { return [...tables].filter(([, t]) => t.starter && !t.gone).map(([c, t]) => ({ c, at: t.at, test: t.test, touched: !!(t.acted || t.invites || t.joined.size || t.elsewhere), acted: t.acted, elsewhere: t.elsewhere })); }
+  const starterGone = (c, why) => { if (tables.get(c)?.starter) append({ ev: 'starter_gone', c, why }); };
+  const banditSet = (o, why = '') => { const set = bandit.setOverride(o); if (set) append({ ev: 'bandit', set, ...(why && { why: String(why).slice(0, 80) }) }); return set; };
   const knownHandoff = (h) => handoffs.has(h);
   // -> true when this is the first open of that link on that kind of device (an unknown link: false, nothing written)
   function handoffOpened({ req, h, device }) {
@@ -246,6 +265,7 @@ export function makeFunnel({ dataDir, secret = crypto.randomBytes(16).toString('
 
   return {
     file, created, seatMade, attached, detached, committed, phoneShown, handoffSent, handoffOpened, phoneStep, knownHandoff,
+    starterTables, starterGone, bandit, banditSet,
     onPlayed: (fn) => { hooks.push(fn); },
     table: (cid) => { const t = tables.get(cid); return t ? { ...t, joined: [...t.joined], gmMs: gmMsOf(cid, t) } : null; },
     handoff: (h) => { const H = handoffs.get(h); return H ? { at: H.at, opened: [...H.opened] } : null; },
@@ -262,12 +282,96 @@ export function readEvents(file) {
   try { for (const line of fs.readFileSync(file, 'utf8').split('\n')) { if (!line.trim()) continue; try { out.push(JSON.parse(line)); } catch { } } } catch { }
   return out;
 }
+// ---- THE JOURNEY (2026-11-25; engine/tools/funnel_report.mjs --journey): one visitor's path end to end, to check that the
+// attribution holds at every step: the phone page (pg_…) → each handoff (hd_…, by email | share | copy | ics) → that link
+// opened on a computer → the table started there (landing.handoff = hd_…) → played. TEST LINES ARE INCLUDED, each with
+// its `test` (sandbox | name | local) or by-hand exclusion, because the check is run with our own test journeys; report()
+// above is untouched and still leaves them out. key: a phone page (pg_…), a handoff (hd_…), a table (cmp_…), or a value one
+// of the landings carries (an ad click id, a utm_campaign …).
+// -> { key, carry: [keys the first landing had], phones: [{ pg, at, test, country, landing, steps, handoffs: [{ h, via, at,
+//      test, country, landing, opens: [{device, at, test}], tables: [{ c, at, test, country, landing, opened, invites, joins,
+//      played: {at, together, sameNet, landing} | null, engaged }] }] }], lost: [{ step, key, want, got }], gaps: [what],
+//      coherent (nothing lost), complete (every handoff reached a desktop open, a table and 'played') }
+export const CARRY_KEYS = [...LANDING_KEYS.filter(k => k !== 'referrer' && k !== 'landed'), ...CLICK_KEYS];
+export function journey(events, key) {
+  key = String(key || '');
+  const P = new Map(), ST = new Map(), H = new Map(), O = new Map(), T = new Map(), X = new Map();
+  for (const e of events) {
+    if ((e.ev === 'exclude' || e.ev === 'include') && e.c) { if (e.ev === 'exclude') X.set(e.c, e.why || 'by hand'); else X.delete(e.c); continue; }
+    if (e.ev === 'phone' && e.pg) { if (!P.has(e.pg)) P.set(e.pg, e); continue; }
+    if (e.ev === 'phone_step' && e.pg) { const s = ST.get(e.pg) || []; if (!s.includes(e.what)) s.push(e.what); ST.set(e.pg, s); continue; }
+    if (e.ev === 'handoff' && e.h) { if (!H.has(e.h)) H.set(e.h, e); continue; }
+    if (e.ev === 'handoff_open' && e.h) { const o = O.get(e.h) || []; if (!o.some(x => x.device === e.device)) o.push(e); O.set(e.h, o); continue; }
+    if (e.ev === 'campaign') { T.set(e.c, { line: e, opened: false, invites: 0, joins: 0, played: null, together: false, engaged: null }); continue; }
+    const t = T.get(e.c); if (!t) continue;
+    if (e.ev === 'open') t.opened = true; else if (e.ev === 'invite') t.invites++; else if (e.ev === 'join') t.joins++;
+    else if (e.ev === 'played') t.played ??= e; else if (e.ev === 'together') t.together = true; else if (e.ev === 'engaged') t.engaged ??= e;
+  }
+  const pgs = new Set(), hs = new Set(), cs = new Set();
+  const carries = (L) => !!L && Object.entries(L).some(([k, v]) => k !== 'landed' && v === key);
+  if (/^pg_/.test(key)) pgs.add(key); else if (/^hd_/.test(key)) hs.add(key); else if (/^cmp_/.test(key)) cs.add(key);
+  else {
+    for (const [pg, e] of P) if (carries(e.landing)) pgs.add(pg);
+    for (const [h, e] of H) if (carries(e.landing)) hs.add(h);
+    for (const [c, t] of T) if (carries(t.line.landing)) cs.add(c);
+  }
+  for (let n = -1; n !== pgs.size + hs.size + cs.size;) { // the closure: page ↔ its handoffs ↔ the tables started from them
+    n = pgs.size + hs.size + cs.size;
+    for (const [h, e] of H) { if (e.pg && pgs.has(e.pg)) hs.add(h); if (hs.has(h) && e.pg) pgs.add(e.pg); if (hs.has(h) && e.c && T.has(e.c)) cs.add(e.c); }
+    for (const [c, t] of T) { const h = t.line.landing?.handoff; if (h && hs.has(h)) cs.add(c); if (cs.has(c) && h) hs.add(h); const pg = t.line.pg; if (pg && pgs.has(pg)) cs.add(c); if (cs.has(c) && pg) pgs.add(pg); } // (a starter table: made by its phone page)
+  }
+  const why = (e, id) => e?.test || X.get(id) || null, iso = (ms) => new Date(ms).toISOString();
+  const tableOf = (c) => { const t = T.get(c), L = t.line; return { c, at: iso(L.at), test: why(L, c), country: L.country || null, landing: L.landing || null, ...(L.starter && { starter: L.starter, pg: L.pg || null, arm: L.arm || null }), opened: t.opened, invites: t.invites, joins: t.joins, played: t.played ? { at: iso(t.played.at), together: !!(t.played.together || t.together), sameNet: t.played.sameNet ?? null, landing: t.played.landing || null } : null, engaged: !!t.engaged }; };
+  const handoffOf = (h) => { const e = H.get(h); return { h, via: e?.via || 'email', at: e ? iso(e.at) : null, test: why(e, h) || (e?.pg && X.get(e.pg)) || null, country: e?.country || null, landing: e?.landing || null, opens: (O.get(h) || []).map(o => ({ device: o.device, at: iso(o.at), test: o.test || null })), ...(e?.c && { c: e.c }), tables: [...cs].filter(c => T.get(c).line.landing?.handoff === h || (e?.c && c === e.c)).map(tableOf) }; };
+  const phones = [...pgs].filter(pg => P.has(pg) || [...hs].some(h => H.get(h)?.pg === pg)).sort().map(pg => { const e = P.get(pg); return { pg, at: e ? iso(e.at) : null, test: why(e, pg), country: e?.country || null, landing: e?.landing || null, ...(e?.arm && { arm: e.arm }), ...(e?.c && { starter: tableOf(e.c) }), steps: ST.get(pg) || [], handoffs: [...hs].filter(h => H.get(h)?.pg === pg).map(handoffOf) }; });
+  const handed = (c) => [...hs].some(h => H.get(h)?.c === c), ownPage = (c) => { const pg = T.get(c).line.pg; return pg && phones.some(p => p.pg === pg); };
+  const loose = { handoffs: [...hs].filter(h => !H.get(h)?.pg || !pgs.has(H.get(h).pg)).filter(h => !phones.some(p => p.handoffs.some(x => x.h === h))).map(handoffOf), tables: [...cs].filter(c => !hs.has(T.get(c).line.landing?.handoff) && !handed(c) && !ownPage(c)).map(tableOf) };
+  // the check: every key the visit arrived with, at every step after it
+  const first = phones.find(p => p.landing)?.landing || loose.handoffs.find(x => x.landing)?.landing || loose.tables.find(x => x.landing)?.landing || {};
+  const carry = CARRY_KEYS.filter(k => first[k]), lost = [], gaps = [];
+  const cmp = (step, L) => { for (const k of carry) if ((L || {})[k] !== first[k]) lost.push({ step, key: k, want: first[k], got: (L || {})[k] ?? null }); };
+  const allH = [...phones.flatMap(p => p.handoffs), ...loose.handoffs];
+  // THE PHONE ARRIVAL (2026-11-25): the table is made on the phone (its 'campaign' line carries the page's landing and pg) and
+  // the handoff opens THAT table on the computer (the handoff line's c); a table started on the computer from the link
+  // (landing.handoff) still counts as before
+  for (const p of phones) if (p.starter) { cmp(`starter table ${p.starter.c}`, p.starter.landing); if (p.starter.played) cmp(`played ${p.starter.c}`, p.starter.played.landing); }
+  for (const x of allH) {
+    cmp(`handoff ${x.h} (${x.via})`, x.landing);
+    if (!x.opens.some(o => o.device === 'desktop')) gaps.push(`handoff ${x.h} (${x.via}): never opened on a computer`);
+    if (!x.tables.length) gaps.push(`handoff ${x.h} (${x.via}): no table started from it`);
+    for (const t of x.tables) {
+      if (x.c === t.c) { if (!t.played) gaps.push(`table ${t.c}: not played`); continue; } // (the starter table: compared above, with its page)
+      cmp(`table ${t.c}`, t.landing); if (t.landing?.handoff !== x.h) lost.push({ step: `table ${t.c}`, key: 'handoff', want: x.h, got: t.landing?.handoff ?? null }); if (!t.played) gaps.push(`table ${t.c}: not played`); else cmp(`played ${t.c}`, t.played.landing);
+    }
+  }
+  for (const t of loose.tables) { cmp(`table ${t.c}`, t.landing); if (t.played) cmp(`played ${t.c}`, t.played.landing); }
+  if (!allH.length) gaps.push('no handoff');
+  return { key, carry, phones, loose, lost, gaps, coherent: !lost.length && !!carry.length, complete: !lost.length && !gaps.length && !!allH.length };
+}
 const dayOf = (ms, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 export const DAY_COLS = ['started', 'invites', 'invited', 'joined', 'played', 'together', 'sameNet', 'engaged'];
-export const PHONE_COLS = ['phone', 'tapped', 'handoff', 'opened', 'fromPhone'];
-// the phone front door's own lines (client/phone.js): what it saw, once per page each. tap_* = a button pressed (share: the
-// phone's share sheet; email: the email form opened; copy; ics: the calendar reminder; here: "try it on this phone").
-export const PHONE_STEPS = ['video_start', 'video_end', 'cta_visible', 'tap_share', 'tap_email', 'tap_copy', 'tap_ics', 'tap_here', 'share_done', 'share_cancel', 'copy_ok', 'email_fail'];
+// (2026-11-25) touched / acted / asked / starter were added for the phone arrival; the older columns keep their meaning
+export const PHONE_COLS = ['phone', 'touched', 'acted', 'asked', 'tapped', 'handoff', 'opened', 'fromPhone', 'starter'];
+// the phone page's own lines (client/phone.js, client/starterflow.js): what it saw, once per page each, with `ms` (since the
+// page began to load) and, for some, `how`. The v2 front door's (2026-11-24): tap_* = a button pressed (share: the phone's
+// share sheet; email: the email form opened; copy; ics: the calendar reminder; here: "try it on this phone").
+// THE PHONE ARRIVAL'S LADDER (2026-11-25, Harry: "the moment a new user does something meaningful and goes 'huh, cool'"):
+//   painted         the first paint (the browser's first-contentful-paint)      game_ready   the table drawn, the loading screen gone
+//   first_touch     a finger on the 3D view          first_camera   a pan, zoom or turn of the view (how)
+//   first_menu      Build, Pawns or the bar opened (how)          first_action   placed, moved, built or rolled (how: core/acts.js)
+//   first_building  a room or a building went up (how)
+//   beat_1 / beat_2 / beat_3   the loading sheet's beats came up, one after another (2026-11-29: the line, the film, the
+//                   second line; before that the sheet went half way: sheet_half, kept for the old lines)
+//   sheet_strip (how: touch | ready: the beats waited on the load | beats: the load waited on the beats) / sheet_closed
+//                   (how: the stage the ✕ was pressed from) / sheet_reopened
+//   ask_shown       "Nice. Want this on your computer?" offered (how: strip | pill); then tap_share / tap_copy / tap_email,
+//                   share_done, copy_ok, and the 'handoff' line; 'handoff_open' when it is opened on a computer
+export const PHONE_STEPS = ['video_start', 'video_end', 'cta_visible', 'tap_share', 'tap_email', 'tap_copy', 'tap_ics', 'tap_here', 'share_done', 'share_cancel', 'copy_ok', 'email_fail',
+  'painted', 'game_ready', 'first_touch', 'first_camera', 'first_menu', 'first_action', 'first_building', 'beat_1', 'beat_2', 'beat_3', 'sheet_half', 'sheet_strip', 'sheet_closed', 'sheet_reopened', 'ask_shown'];
+const STAGES = ['full', 'half', 'strip', 'pill', 'ask'];
+export const STEP_HOW = { first_action: ACT_KINDS, first_menu: ['build', 'pawns', 'bar'], first_camera: ['pan', 'zoom', 'rotate'], first_building: ['room', 'building'], sheet_strip: ['ready', 'touch', 'beats'], sheet_closed: STAGES, sheet_reopened: STAGES, ask_shown: ['strip', 'pill'] };
+// the ladder as the report reads it, in order (the steps above, the handoff line and its first open on a computer)
+export const LADDER = ['painted', 'game_ready', 'first_touch', 'first_camera', 'first_menu', 'first_action', 'first_building', 'ask_shown', 'tap_share', 'tap_copy', 'tap_email', 'handoff', 'opened'];
 export const HANDOFF_VIA = ['email', 'share', 'copy', 'ics'];
 export const BY_KEYS = ['utm_content', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'ref', 'referrer'];
 // -> { tz, days: [{day, started, invites, invited, joined, played, together, sameNet, engaged, phone, handoff, opened,
@@ -289,7 +393,7 @@ export function report(events, { days = 30, tz = 'America/Los_Angeles', tests = 
     if (e.ev === 'phone_step') { S.push(e); continue; }
     if (e.ev === 'handoff') { H.set(e.h, { ...e, opens: [] }); continue; }
     if (e.ev === 'handoff_open') { const h = H.get(e.h); if (h && !h.opens.some(o => o.device === e.device)) h.opens.push(e); continue; }
-    if (e.ev === 'campaign') T.set(e.c, { c: e.c, at: e.at, test: e.test || null, excluded: null, country: e.country || null, landing: e.landing || null, invites: [], joins: [], played: null, together: null, engaged: null });
+    if (e.ev === 'campaign') T.set(e.c, { c: e.c, at: e.at, test: e.test || null, excluded: null, country: e.country || null, landing: e.landing || null, invites: [], joins: [], played: null, together: null, engaged: null, starter: e.starter || null, pg: e.pg || null, arm: e.arm || null });
     const t = T.get(e.c); if (!t) continue;
     if (e.ev === 'invite') t.invites.push(e.at);
     else if (e.ev === 'join') t.joins.push(e.at);
@@ -310,7 +414,7 @@ export function report(events, { days = 30, tz = 'America/Los_Angeles', tests = 
     const why = t.test || t.excluded;
     if (why) { if (t.at >= since) excluded[why] = (excluded[why] || 0) + 1; continue; }
     const L = t.landing;
-    add('started', t.at, L);
+    add(t.starter ? 'starter' : 'started', t.at, L); // (a phone arrival's own table is not a table someone started: its own column)
     if (L?.handoff && H.has(L.handoff)) add('fromPhone', t.at, H.get(L.handoff).landing || L);
     for (const at of t.invites) add('invites', at, L);
     if (t.invites.length) add('invited', Math.min(...t.invites), L);
@@ -324,18 +428,32 @@ export function report(events, { days = 30, tz = 'America/Los_Angeles', tests = 
   for (const e of P) { if (e.pg) pgLanding.set(e.pg, e.landing); if (!skip(e, 'phone')) add('phone', e.at, e.landing); }
   // the front door's steps: per kind, once per page (the relay writes each once; a restart could repeat one, so counted by page)
   const steps = Object.fromEntries(PHONE_STEPS.map(k => [k, 0])), via = Object.fromEntries(HANDOFF_VIA.map(k => [k, 0])), stepSeen = new Set(), tappedPg = new Set();
+  const COL = { first_touch: 'touched', first_action: 'acted', ask_shown: 'asked' };
+  // THE LADDER (2026-11-25): per step, how many pages reached it, how soon (ms since the page began to load: median, 75th),
+  // and which (how); and the same per arm (the bandit's, core/phonearms.js), from the page's 'phone' line
+  const reached = new Map(LADDER.map(k => [k, new Map()])); // what -> pg -> ms|null
+  const howOf = {};
   for (const e of S) {
     if (e.at < since || e.at > until || e.test || X.get(e.pg) || stepSeen.has(e.pg + ' ' + e.what)) continue;
     stepSeen.add(e.pg + ' ' + e.what); if (e.what in steps) steps[e.what]++;
     if (/^tap_/.test(e.what) && !tappedPg.has(e.pg)) { tappedPg.add(e.pg); add('tapped', e.at, pgLanding.get(e.pg)); }
+    if (COL[e.what]) add(COL[e.what], e.at, pgLanding.get(e.pg));
+    reached.get(e.what)?.set(e.pg, Number.isFinite(e.ms) ? e.ms : null);
+    if (e.how) { const o = howOf[e.what] ??= {}; o[e.how] = (o[e.how] || 0) + 1; }
   }
   for (const h of H.values()) {
     if (skip(h, 'handoff')) continue;
-    if (h.at >= since && h.at <= until) via[HANDOFF_VIA.includes(h.via) ? h.via : 'email']++;
+    if (h.at >= since && h.at <= until) { via[HANDOFF_VIA.includes(h.via) ? h.via : 'email']++; if (h.pg && !reached.get('handoff').has(h.pg)) reached.get('handoff').set(h.pg, null); }
     add('handoff', h.at, h.landing);
-    const o = h.opens.find(x => x.device === 'desktop' && !x.test); if (o) add('opened', o.at, h.landing);
+    const o = h.opens.find(x => x.device === 'desktop' && !x.test); if (o) { add('opened', o.at, h.landing); if (h.pg && o.at >= since && o.at <= until) reached.get('opened').set(h.pg, null); }
   }
-  const out = { tz, since: new Date(since).toISOString(), until: new Date(until).toISOString(), days: [...rows.values()].sort((a, b) => a.day < b.day ? -1 : 1), totals, excluded, steps, via };
+  const q = (xs, f) => { const v = xs.filter(Number.isFinite).sort((a, b) => a - b); return v.length ? v[Math.min(v.length - 1, Math.floor(f * v.length))] : null; };
+  const ladderOf = (pgs) => LADDER.map(what => { const m = reached.get(what), ms = []; let n = 0; for (const [pg, t] of m) if (!pgs || pgs.has(pg)) { n++; ms.push(t); } return { what, n, med: q(ms, 0.5), p75: q(ms, 0.75) }; });
+  const phonesIn = P.filter(e => e.pg && e.at >= since && e.at <= until && !skip({ ...e, at: -Infinity }, 'phone'));
+  const ladder = { phones: phonesIn.length, steps: ladderOf(null), how: howOf, byArm: {} };
+  for (const e of phonesIn) if (e.arm) ladder.byArm[e.arm] ??= null;
+  for (const arm of Object.keys(ladder.byArm)) { const pgs = new Set(phonesIn.filter(e => e.arm === arm).map(e => e.pg)); ladder.byArm[arm] = { phones: pgs.size, steps: ladderOf(pgs) }; }
+  const out = { tz, since: new Date(since).toISOString(), until: new Date(until).toISOString(), days: [...rows.values()].sort((a, b) => a.day < b.day ? -1 : 1), totals, excluded, steps, via, ladder, bandit: banditStats(events, { now: until }) };
   if (byKey) out.by = [...groups.values()].sort((a, b) => b.started + b.phone - (a.started + a.phone) || String(a[byKey]).localeCompare(String(b[byKey])));
   if (tests) out.tables = [...T.values()].filter(t => t.at >= since).map(t => ({ c: t.c, at: new Date(t.at).toISOString(), test: t.test, excluded: t.excluded, country: t.country, invites: t.invites.length, joins: t.joins.length, played: !!t.played, together: !!(t.played?.together || t.together), sameNet: t.played?.sameNet ?? null, engaged: !!t.engaged, click: clickSourceOf(t.landing), handoff: t.landing?.handoff || null, landing: t.landing }));
   return out;

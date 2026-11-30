@@ -88,7 +88,7 @@ A frozen copy of the tuner's vendor directory also sits under `experiments/2026-
 
 | component | version | from | licence |
 |---|---|---|---|
-| three.js and its `examples/jsm` addons (GLTFLoader, Line2, the Draco decoder) | 0.170.0 | cdn.jsdelivr.net | MIT (three.js authors); the Draco decoder is Apache-2.0 (Google) |
+| three.js and its `examples/jsm` addons (GLTFLoader, Line2, the Draco decoder) | 0.170.0 | vendored for the game (`engine/client/vendor/three-0.170.0/`, with its LICENSE; since 2026-11-29); cdn.jsdelivr.net for the tools' pages | MIT (three.js authors); the Draco decoder is Apache-2.0 (Google) |
 | `<model-viewer>` | 4.0.0 | unpkg.com (review benches only) | Apache-2.0 (Google) |
 | Fraunces, DM Mono | | fonts.googleapis.com (tuner and benches) | SIL OFL 1.1 |
 

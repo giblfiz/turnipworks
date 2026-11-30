@@ -49,7 +49,7 @@ async def main():
         await wait(gm,"Object.values(tw.entities()).some(e=>e.kind==='room')");await idle(gm)
         await gm.evaluate("window.rid=Object.values(tw.entities()).find(e=>e.kind==='room').id;tw.modes.cancel()")
         await wait(gm,"document.querySelector('.faction-offer .faction-choice')",10000)
-        check(await gm.locator('.faction-offer .faction-row').count()==2,'drag-out offers two emblem rows')
+        check(await gm.locator('.faction-offer .faction-row').count()==3,'drag-out offers three emblem rows (the invented, the sinister, the faiths last)')
         check(await gm.locator('.faction-offer .faction-choice').evaluate_all('(els)=>els.every(e=>!e.textContent.trim() && e.getAttribute("aria-label") && e.title)'),'offer icons only, named for assistive tools')
         await snap(gm,'offer-current');await gm.locator('.faction-offer [data-faction=moon]').click();await idle(gm)
         check(await gm.evaluate(f'{SLOTS}.length>0 && {SLOTS}.every(e=>factionShape(e) === "moon")'),'Moon button dresses every slot in moon')

@@ -1,0 +1,76 @@
+{
+  "id": "exit.landing",
+  "set": "parchment",
+  "alt": 0,
+  "provider": "OpenAI built-in image_gen",
+  "model": "built-in image generation (tool-managed)",
+  "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (a landing spot), with ONE muted-teal pawn (round head, bell body) dropping straight down onto its centre from above, TWO short ivory vertical motion streaks above the pawn: place where travellers arrive. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+  "references": [
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+      "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+      "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+      "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "experiments/2026-11-29-entrance-icons/sources/charcoal--exit.landing.png",
+      "sha256": "d9ea47b27db8c478bd985ac7f8f43184ec9d754d57c2d887d8b6c91cae59b183",
+      "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+    }
+  ],
+  "source": "experiments/2026-11-29-entrance-icons/sources/parchment--exit.landing.png",
+  "source_sha256": "1eba385c48744bed954c26a244f8b715a052c0156d2c3101c49203f0664525db",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "processing": "Native alpha preserved; transparent square padding when needed; Lanczos resize; lossless WebP.",
+  "files": {
+    "18": "parchment/sizes/18/exit.landing.webp",
+    "19": "parchment/sizes/19/exit.landing.webp",
+    "22": "parchment/sizes/22/exit.landing.webp",
+    "26": "parchment/sizes/26/exit.landing.webp",
+    "31": "parchment/sizes/31/exit.landing.webp",
+    "36": "parchment/sizes/36/exit.landing.webp",
+    "38": "parchment/sizes/38/exit.landing.webp",
+    "42": "parchment/sizes/42/exit.landing.webp",
+    "44": "parchment/sizes/44/exit.landing.webp",
+    "50": "parchment/sizes/50/exit.landing.webp",
+    "52": "parchment/sizes/52/exit.landing.webp",
+    "62": "parchment/sizes/62/exit.landing.webp",
+    "84": "parchment/sizes/84/exit.landing.webp",
+    "100": "parchment/sizes/100/exit.landing.webp",
+    "128": "parchment/exit.landing.webp"
+  },
+  "sha256": {
+    "18": "56c4b81f3fdbba19cdd8c9ab1e9b95c9e1ae3f8e464faaecf9b6554f13d268da",
+    "19": "0bff41bed7517935e54ba370242b5ff8163e4f49a7aeb4fb065f85958ac8070a",
+    "22": "efd31f66c319a216c542099036049914a8d7d1edc0e21c75910e5d2d99efcd8c",
+    "26": "e44ed53d942f12b9e31503e940a03a6894cba79aa7a27c0cbc595d476ea8cd58",
+    "31": "5fbe672875826ce03cacfe4c547886f803e864fcecb390bfaeecbbd2e25cb8bb",
+    "36": "12d4376554663667aabdedb168e3c37417370b81efaef4d2949b49a3a9320c08",
+    "38": "8d863b051c5a90ccc8d806971a51e4fb292762ca1dcf141be0496af35dfe9912",
+    "42": "2c82554adb36e02d6313634d9f74c30a63b9027849e4dadd84d1eb3098874a0a",
+    "44": "23d03b338b3adb27f0e43a837c1fb09368d21bef922ac4b45c9727d2fae1cc46",
+    "50": "9f3239ba3b1d86b4d55a82e253facd4b37094908d7710b2bbea25a01f3ca022d",
+    "52": "10052f733e011ae6d5176583d04589f75bafd08deb7e3e972babcc0a112d23e6",
+    "62": "5dc56236e9d641071322628c0e1453a047594158b374d72946cfdf1fdb44b800",
+    "84": "be2793e34943ee94123f5c8b2d8f43f8b1fe1e080a7f5c77780d9fc1eb9fe2ab",
+    "100": "bad48d783373f42ba9a1ecbb01f13ec684e6c4c208910170b1388bd0cd376dd5",
+    "128": "d17189a06e7b080d5fb6b61e8d40dc0bff9ceb4671cb794941f209e3c1b4179f"
+  },
+  "blind_model": "gemini-4-argon-high via agy-run (subscription)",
+  "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)",
+  "candidate_sha256": "d68ad76430cca9114ce4b7ef9d043149164820aa7fc9449c0975a4a5eaa50a28",
+  "blind_prompt_sha256": "2ed1ac590f0de2eac58648bc7c8416bd17a317f0b7fb28dc75052c3994254b0b",
+  "read_directory": "reads/parchment/exit.landing/1eba385c48744bed-2ed1ac590f"
+}

@@ -1,0 +1,6 @@
+{
+ "about": "THE PHONE ARRIVAL'S STARTER TABLE (2026-11-25; relay/starter.js, client/starterflow.js, docs/UI.md 'The phone arrival'). A new phone at turnipworks.net is dropped straight into a table of its own, made from `template` (a shared build, put down at its own coordinates) on the GM's own seat. `nudge` is the ONE thing the page points at: a glowing spot of `w` x `d` squares at square (`x`, `z`) and the room the visitor builds there by tapping it (`type`, `seed`: the same tavern for everyone; `label` is the word the nudge says). `camera` is where the view opens (feet, degrees). Change the camp: build it in a table, read it back with GET /c/<id>/a/<area>/share, save it here and check browser_phoneflow.py's pictures.",
+ "template": "phone-camp.turnip.json",
+ "nudge": { "type": "common", "label": "tavern", "x": 1, "z": -4, "w": 6, "d": 4, "seed": 4242 },
+ "camera": { "focus": [20, 10], "dist": 80, "yaw": 0, "pitch": 52 }
+}

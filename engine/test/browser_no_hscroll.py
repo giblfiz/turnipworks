@@ -53,6 +53,7 @@ UNBROKEN = 'Aaaaaaaaaaaaarghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 DECORATIVE = {
     '#labels': 'the layer of labels pinned to the 3D world: a label off the edge is a room off the edge, and panning brings it back',
     '#undoChips': 'the same kind of layer: chips pinned to things on the map',
+    '#shStatus': "the phone sheet's status words, for a screen reader only (2026-11-29): visually hidden by design, the thin line shows the progress",
     '#rulers': 'the same kind of layer: measurements drawn on the map',
     '#stairNoteX': 'the same kind of layer: the dismiss button pinned to a stair warning',
     '#levelMeter': 'a meter 20 px wide that opens on hover or a press: its words are read by opening it',
@@ -350,17 +351,22 @@ async def front_doors(browser, page, site):
                 r = await scan(pg, f'{name} site vtt-index detail')
                 for x in r['out']: bad.append(('scroller', name, 'vtt-index detail', x))
                 for x in r['clip']: bad.append(('clipped', name, 'vtt-index detail', x))
-        # the game's front door: nothing remembered, then a long memory; and the phone page
+        # the game's front door: nothing remembered, then a long memory; and the phone's arrival
         base = page.split('#')[0]
         await pg.goto(base + '&phone=0'); await pg.wait_for_timeout(600)
         await pg.evaluate(f"""(() => {{ const L = document.querySelector('#rememberedGames'); if (L) {{ L.innerHTML = Array.from({{ length: 12 }}, (_, i) => `<li><button>${{i}} {UNBROKEN}{UNBROKEN} {LONG}</button></li>`).join(''); document.querySelector('#gameList, #games')?.removeAttribute('hidden'); }} }})()""")
         r = await scan(pg, f'{name} start page')
         for x in r['out']: bad.append(('scroller', name, 'start', x))
         for x in r['clip']: bad.append(('clipped', name, 'start', x))
-        await pg.goto(base + '&phone=1'); await pg.wait_for_timeout(900)
-        r = await scan(pg, f'{name} phone page')
-        for x in r['out']: bad.append(('scroller', name, 'phone page', x))
-        for x in r['clip']: bad.append(('clipped', name, 'phone page', x))
+        # the phone's arrival (2026-11-25): the sheet over the loading game, full (arm A), as a new phone first sees it
+        await pg.evaluate("localStorage.removeItem('tw.games')")  # (since 2026-11-29 ?phone=1 in a browser that remembers a game opens that game: forget it, so this is a new phone)
+        await pg.goto(base + '&phone=1&arm=A')
+        try: await pg.wait_for_function("window.twPhone?.stage === 'full' || window.twPhone?.stage === 'half'", timeout=15000)
+        except Exception: pass
+        await pg.wait_for_timeout(600)
+        r = await scan(pg, f'{name} phone arrival')
+        for x in r['out']: bad.append(('scroller', name, 'phone arrival', x))
+        for x in r['clip']: bad.append(('clipped', name, 'phone arrival', x))
         await c.close()
     return bad
 

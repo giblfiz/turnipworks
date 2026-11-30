@@ -9,6 +9,8 @@ import { startRelay } from '../relay/server.js';
 import { ClientSync } from '../core/client-sync.js';
 import { wsTransport } from '../core/transport.js';
 import { stableStringify } from '../core/hash.js';
+// what a player is sent of an area is the GM's view without the area's entrance (core/travel.js: the GM's alone, 2026-11-29)
+const asPlayer = (v) => v && { ...v, entities: Object.fromEntries(Object.entries(v.entities).filter(([, e]) => e.place !== 'arrival')) };
 import { edgeId } from '../core/commands.js';
 const shift20 = (k) => k.replace('@-10', '@-20');
 
@@ -88,8 +90,8 @@ ok(pl.ev.nacks[0]?.code === 'invalid' && /belongs/.test(pl.ev.nacks[0].why), 're
   ok(true, "the GM's single object.delete takes the desk and the hidden thing on it, on the relay"); }
 // concurrent drops on the same token from both seats: server order wins, both converge
 for (let i = 0; i < 10; i++) { gm.submit('token.move', { id: 'tok_brakka001', x: 100 + i, z: 0 }, T1); pl.submit('token.move', { id: 'tok_brakka001', x: 200 + i, z: 0 }, T1); }
-await waitFor(() => gm.pendingCount() === 0 && pl.pendingCount() === 0 && stableStringify(gm.view(T1)) === stableStringify(pl.view(T1)), 4000, 'converge');
-ok(stableStringify(gm.view(T1)) === stableStringify(pl.view(T1)), 'concurrent drops converge to the same state');
+await waitFor(() => gm.pendingCount() === 0 && pl.pendingCount() === 0 && stableStringify(asPlayer(gm.view(T1))) === stableStringify(pl.view(T1)), 4000, 'converge');
+ok(stableStringify(asPlayer(gm.view(T1))) === stableStringify(pl.view(T1)), 'concurrent drops converge to the same state (the entrance is the GM\'s alone)');
 { const R = relay.campaigns.get(C.campaign).state.areas[T1]; ok(stableStringify([gm.view(T1).seq, gm.view(T1).entities]) === stableStringify([R.seq, R.entities]), '...which is the relay state'); }
 
 // ---- presence: cursors relayed to watchers of that area only ----
@@ -126,7 +128,7 @@ await waitFor(() => gm.pendingCount() === 0);
 const pl2 = client(playerToken);
 await waitFor(() => pl2.status === 'live'); pl2.subscribe(T1);
 await waitFor(() => pl2.view(T1)?.entities.tok_keeper001?.x === 44, 3000, 'rejoin');
-ok(stableStringify(pl2.view(T1)) === stableStringify(gm.view(T1)), 'rejoined tab gets the full state');
+ok(stableStringify(pl2.view(T1)) === stableStringify(asPlayer(gm.view(T1))), 'rejoined tab gets the full state (all but the GM\'s entrance)');
 
 // ---- LLM seats ----
 gm.submit('seat.create', { id: 'seat_assist01', kind: 'llm', name: 'Assistant', scope: { areas: [T1], classes: ['token.move', 'room', 'object', 'chat'] } });
@@ -913,8 +915,9 @@ await relay.close();
   doCmd('redo', {});
   ok(E().tok_hidexfer1.hidden && E().tok_hidexfer1.hiddenByRoom === R, 'transfer redo restores hidden arrival');
   doCmd('token.create', { id: 'tok_hidetravel', name: 'Travel ambush', x: 40, z: 40 }, G, A2);
+  { const en = Object.values(E()).find(e => e.place === 'arrival'); doCmd('object.move', { id: en.id, x: 12.5, z: 12.5 }); } // (the area's entrance, moved into the hidden room: core/travel.js, 2026-11-29)
   doCmd('travel', { id: 'tok_hidetravel', from: A2, to: A });
-  ok(E().tok_hidetravel.hidden && E().tok_hidetravel.hiddenByRoom === R, 'travel arrival beside player pawn inside hidden room is also hidden');
+  ok(E().tok_hidetravel.hidden && E().tok_hidetravel.hiddenByRoom === R, 'travel arrival at an entrance inside a hidden room is also hidden');
   doCmd('pawn.define', { id: 'pawn_hidebat1', name: 'Batch bench ambush', owner: G });
   doCmd('batch', { ops: [{ type: 'pawn.bring', args: { id: 'tok_hidebatbr', def: 'pawn_hidebat1', x: 6, z: 6 } }] });
   ok(E().tok_hidebatbr.hidden && E().tok_hidebatbr.owner === G && E().tok_hidebatbr.name === 'Batch bench ambush', 'batch pawn.bring resolves its definition and hidden-room arrival');

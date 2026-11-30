@@ -1,0 +1,76 @@
+{
+  "id": "exit.use.locked",
+  "set": "parchment",
+  "alt": 0,
+  "provider": "OpenAI built-in image_gen",
+  "model": "built-in image generation (tool-managed)",
+  "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE stout iron padlock with a brass keyhole plate, closed, resting on the middle of a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): this exit is locked. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+  "references": [
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+      "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+      "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+      "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.use.locked.png",
+      "sha256": "2216a6f1db470ea36c4c5e200f79500890aa39513469250803f9a409572ba4a7",
+      "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+    }
+  ],
+  "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.use.locked.png",
+  "source_sha256": "f6035ba229175bdaea8904858b0834d5a24248abc1f4131aa89275dc13aec112",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "processing": "Native alpha preserved; transparent square padding when needed; Lanczos resize; lossless WebP.",
+  "files": {
+    "18": "parchment/sizes/18/exit.use.locked.webp",
+    "19": "parchment/sizes/19/exit.use.locked.webp",
+    "22": "parchment/sizes/22/exit.use.locked.webp",
+    "26": "parchment/sizes/26/exit.use.locked.webp",
+    "31": "parchment/sizes/31/exit.use.locked.webp",
+    "36": "parchment/sizes/36/exit.use.locked.webp",
+    "38": "parchment/sizes/38/exit.use.locked.webp",
+    "42": "parchment/sizes/42/exit.use.locked.webp",
+    "44": "parchment/sizes/44/exit.use.locked.webp",
+    "50": "parchment/sizes/50/exit.use.locked.webp",
+    "52": "parchment/sizes/52/exit.use.locked.webp",
+    "62": "parchment/sizes/62/exit.use.locked.webp",
+    "84": "parchment/sizes/84/exit.use.locked.webp",
+    "100": "parchment/sizes/100/exit.use.locked.webp",
+    "128": "parchment/exit.use.locked.webp"
+  },
+  "sha256": {
+    "18": "6203a5963a2903d55b2570b4bbfb8993586f28e3aa7134c93340b2f72816af56",
+    "19": "657a0c247be99f0a8b5ae2648cbb9818b8e225f45b6e2fac442366c0313e9470",
+    "22": "86625d5578fe621fb2480b3fb89285b2a63e13f8799229e5ebbcc598d61cc26e",
+    "26": "f805ea87386b276c6996b700c6b8bdf8576fa3dbe2472d859bf9258bb4447e35",
+    "31": "ff0cf3c0bd6924cb25b17cd8043fd3cf8c17dd044af7e43645a8cc6c510a2247",
+    "36": "2dd09f95159d4ed0617910017762b738108e7d3b3fc091f8860f70c78bed776e",
+    "38": "8963aa5fbedb5ca1eb46843de48afe73d7ff2162b47089398d0a461b5e5bc1cd",
+    "42": "3cfecfced03775c902888f9028e76e92c79e351c2de3f33d7b4039f2401179bf",
+    "44": "9978e858eb6cb063fa1f70d7c0eb637b6b6c1e7a7d9a4d1a7eb43ddbf0320ffe",
+    "50": "70e8152eef2b3334e041f412ed019df5284b1a3880ce10d902e8fe6afd97ca82",
+    "52": "ccab000b6b4e6c5f966f71df237bbfad36c3d40414857c415d68c2e754f153d4",
+    "62": "1b77209c6f5b41511abdb02fe48a7b9b847ece5aa5e072cf5502260795c58e2a",
+    "84": "9c1c0c0ed040c8a0e9a4325373167b2ff2edd7569bfe4af4b408de7d8339c6aa",
+    "100": "e9a5a2d63f12aaeb694e34265e6a7995afd27fed74357ce688753c5fe701e3c3",
+    "128": "1f92bb5cb81e6b941912987c54989937005288c558e726000dd72e0fb626d088"
+  },
+  "blind_model": "gemini-4-argon-high via agy-run (subscription)",
+  "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)",
+  "candidate_sha256": "6e2e5ec7456c38c500b357cb43610a6c94a0e2bb4d0970b36f594dd631fc6dec",
+  "blind_prompt_sha256": "2ed1ac590f0de2eac58648bc7c8416bd17a317f0b7fb28dc75052c3994254b0b",
+  "read_directory": "reads/parchment/exit.use.locked/f6035ba229175bda-2ed1ac590f"
+}

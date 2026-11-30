@@ -209,7 +209,8 @@
       "title": "Hide / reveal",
       "actions": [
         "thing.hide",
-        "roof.hide"
+        "roof.hide",
+        "exit.who.hide"
       ],
       "set": "charcoal",
       "alt": 0,
@@ -223,7 +224,8 @@
       "title": "Hide / reveal",
       "actions": [
         "thing.hide",
-        "roof.hide"
+        "roof.hide",
+        "exit.who.hide"
       ],
       "set": "charcoal",
       "alt": 1,
@@ -237,7 +239,8 @@
       "title": "Hide / reveal",
       "actions": [
         "thing.hide",
-        "roof.hide"
+        "roof.hide",
+        "exit.who.hide"
       ],
       "set": "parchment",
       "alt": 0,
@@ -1558,7 +1561,8 @@
       "id": "thing.hide",
       "title": "Reveal to players",
       "actions": [
-        "thing.hide"
+        "thing.hide",
+        "exit.who.hide"
       ],
       "set": "charcoal",
       "alt": 2,
@@ -1571,7 +1575,8 @@
       "id": "thing.hide",
       "title": "Reveal to players",
       "actions": [
-        "thing.hide"
+        "thing.hide",
+        "exit.who.hide"
       ],
       "set": "parchment",
       "alt": 2,
@@ -6581,6 +6586,1324 @@
         }
       ],
       "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected pawn in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected pawn? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24)."
+    },
+    {
+      "id": "exit.relink",
+      "title": "Leads to…",
+      "actions": [
+        "exit.relink",
+        "exit.where."
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) at the lower left pointing up and right, its tip touching ONE small folded teal map with ONE red pin in it at the upper right: choose where this exit leads.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) at the lower left pointing up and right, its tip touching ONE small folded teal map with ONE red pin in it at the upper right: choose where this exit leads. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.relink.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.new",
+      "title": "Exit to an area",
+      "actions": [
+        "exit.new"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) pointing right toward ONE small teal doorway arch, with ONE bold ivory plus sign above the arrow: add a way out to another area.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) pointing right toward ONE small teal doorway arch, with ONE bold ivory plus sign above the arrow: add a way out to another area. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.new.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.ask",
+      "title": "Ask first",
+      "actions": [
+        "exit.who.ask"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) pointing right, with ONE plump ivory speech bubble holding three dark dots floating above it: ask before going.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) pointing right, with ONE plump ivory speech bubble holding three dark dots floating above it: ask before going. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.ask.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.oneway",
+      "title": "One-way",
+      "actions": [
+        "exit.where.oneway"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE thick ivory arrow pointing right on top; below it ONE smaller faded slate arrow pointing left with ONE thick red diagonal slash across it: one way only, no way back.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE thick ivory arrow pointing right on top; below it ONE smaller faded slate arrow pointing left with ONE thick red diagonal slash across it: one way only, no way back. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.oneway.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.twoway",
+      "title": "Two-way",
+      "actions": [
+        "exit.where.twoway"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "TWO thick parallel arrows pointing in opposite directions, the ivory one on top pointing right and the ochre one below pointing left, a small teal doorway arch at each end: there and back.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: TWO thick parallel arrows pointing in opposite directions, the ivory one on top pointing right and the ochre one below pointing left, a small teal doorway arch at each end: there and back. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.twoway.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.use.all",
+      "title": "Everyone may use it",
+      "actions": [
+        "exit.who.all",
+        "exit.who."
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "THREE small muted-teal pawns standing side by side on a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): everyone may use it.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: THREE small muted-teal pawns standing side by side on a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): everyone may use it. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.use.all.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.use.gm",
+      "title": "Only the GM may use it",
+      "actions": [
+        "exit.who.gm"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE tall three-panel ochre wooden game master's screen standing behind a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): only the game master may use it.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE tall three-panel ochre wooden game master's screen standing behind a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): only the game master may use it. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.use.gm.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.use.locked",
+      "title": "Locked",
+      "actions": [
+        "exit.who.locked"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE stout iron padlock with a brass keyhole plate, closed, resting on the middle of a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): this exit is locked.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE stout iron padlock with a brass keyhole plate, closed, resting on the middle of a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): this exit is locked. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.use.locked.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.goto",
+      "title": "Go to the other end",
+      "actions": [
+        "exit.where.goto"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE brass spyglass pointing along a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) toward ONE small teal doorway arch in the distance at the upper right: look at the other end.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE brass spyglass pointing along a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) toward ONE small teal doorway arch in the distance at the upper right: look at the other end. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.goto.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.unlink",
+      "title": "Unlink",
+      "actions": [
+        "exit.where.unlink"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE thick iron chain of three links broken in the middle, the two halves pulled apart with a clear red gap between them: unlink.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE thick iron chain of three links broken in the middle, the two halves pulled apart with a clear red gap between them: unlink. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.unlink.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "pawn.exit",
+      "title": "Go by the exit",
+      "actions": [
+        "pawn.exit"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE muted-teal pawn (round head, bell body) standing on a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker), ONE short ivory motion swoosh behind it: this pawn goes by the exit.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE muted-teal pawn (round head, bell body) standing on a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker), ONE short ivory motion swoosh behind it: this pawn goes by the exit. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--pawn.exit.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.slate",
+      "title": "Tint: slate",
+      "actions": [
+        "exit.tint.slate",
+        "exit.tint."
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in muted slate blue, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in muted slate blue, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.slate.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.sage",
+      "title": "Tint: sage",
+      "actions": [
+        "exit.tint.sage"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in muted sage green, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in muted sage green, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.sage.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.sand",
+      "title": "Tint: sand",
+      "actions": [
+        "exit.tint.sand"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in warm sand yellow, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in warm sand yellow, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.sand.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.rose",
+      "title": "Tint: rose",
+      "actions": [
+        "exit.tint.rose"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in dusty rose, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in dusty rose, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.rose.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.lilac",
+      "title": "Tint: lilac",
+      "actions": [
+        "exit.tint.lilac"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in soft lilac violet, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in soft lilac violet, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.lilac.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.steel",
+      "title": "Tint: steel",
+      "actions": [
+        "exit.tint.steel"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in cool steel grey, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in cool steel grey, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.steel.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.relink",
+      "title": "Leads to…",
+      "actions": [
+        "exit.relink",
+        "exit.where."
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) at the lower left pointing up and right, its tip touching ONE small folded teal map with ONE red pin in it at the upper right: choose where this exit leads.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) at the lower left pointing up and right, its tip touching ONE small folded teal map with ONE red pin in it at the upper right: choose where this exit leads. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.relink.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.relink.png",
+          "sha256": "938ec3e2da2dd939fbea497af1bb3e79d12c3054fd64f7ace718278a2a4ad6cf",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.new",
+      "title": "Exit to an area",
+      "actions": [
+        "exit.new"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) pointing right toward ONE small teal doorway arch, with ONE bold ivory plus sign above the arrow: add a way out to another area.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) pointing right toward ONE small teal doorway arch, with ONE bold ivory plus sign above the arrow: add a way out to another area. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.new.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.new.png",
+          "sha256": "e79cf104e90d1266eed94652eebcbfe76bab54d2d719203eb2aabe65efa36466",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.ask",
+      "title": "Ask first",
+      "actions": [
+        "exit.who.ask"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) pointing right, with ONE plump ivory speech bubble holding three dark dots floating above it: ask before going.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: A broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) pointing right, with ONE plump ivory speech bubble holding three dark dots floating above it: ask before going. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.ask.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.ask.png",
+          "sha256": "8cc709ab54cc8301550f3c728d617fc1197a14be2f24fbe4243ba2b4a8d83526",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.oneway",
+      "title": "One-way",
+      "actions": [
+        "exit.where.oneway"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE thick ivory arrow pointing right on top; below it ONE smaller faded slate arrow pointing left with ONE thick red diagonal slash across it: one way only, no way back.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE thick ivory arrow pointing right on top; below it ONE smaller faded slate arrow pointing left with ONE thick red diagonal slash across it: one way only, no way back. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.oneway.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.oneway.png",
+          "sha256": "a22c61a44f55dee2be77e91f39e408accf1ce9eb8129edf9da1992c534f763ee",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.twoway",
+      "title": "Two-way",
+      "actions": [
+        "exit.where.twoway"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "TWO thick parallel arrows pointing in opposite directions, the ivory one on top pointing right and the ochre one below pointing left, a small teal doorway arch at each end: there and back.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: TWO thick parallel arrows pointing in opposite directions, the ivory one on top pointing right and the ochre one below pointing left, a small teal doorway arch at each end: there and back. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.twoway.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.twoway.png",
+          "sha256": "e2499fc98984bc6d12969aeda3c2624b989e0eac3d2228318de7bcc8e6ca44eb",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.use.all",
+      "title": "Everyone may use it",
+      "actions": [
+        "exit.who.all",
+        "exit.who."
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "THREE small muted-teal pawns standing side by side on a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): everyone may use it.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: THREE small muted-teal pawns standing side by side on a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): everyone may use it. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.use.all.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.use.all.png",
+          "sha256": "1b784d63f200fa07796052dd9e96b17c596d5d7051d2e66343cebba35ed53161",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.use.gm",
+      "title": "Only the GM may use it",
+      "actions": [
+        "exit.who.gm"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE tall three-panel ochre wooden game master's screen standing behind a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): only the game master may use it.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE tall three-panel ochre wooden game master's screen standing behind a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): only the game master may use it. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.use.gm.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.use.gm.png",
+          "sha256": "5d4945b76ff46f3c96053fa3731d4c8499bda4a832d6f2e321bce37e409ac00b",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.use.locked",
+      "title": "Locked",
+      "actions": [
+        "exit.who.locked"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE stout iron padlock with a brass keyhole plate, closed, resting on the middle of a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): this exit is locked.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE stout iron padlock with a brass keyhole plate, closed, resting on the middle of a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker): this exit is locked. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.use.locked.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.use.locked.png",
+          "sha256": "2216a6f1db470ea36c4c5e200f79500890aa39513469250803f9a409572ba4a7",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.goto",
+      "title": "Go to the other end",
+      "actions": [
+        "exit.where.goto"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE brass spyglass pointing along a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) toward ONE small teal doorway arch in the distance at the upper right: look at the other end.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE brass spyglass pointing along a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker) toward ONE small teal doorway arch in the distance at the upper right: look at the other end. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.goto.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.goto.png",
+          "sha256": "e0d9305efc8766df3739087bdf831df0df99c126297bff3f6587913489dccfbc",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.unlink",
+      "title": "Unlink",
+      "actions": [
+        "exit.where.unlink"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE thick iron chain of three links broken in the middle, the two halves pulled apart with a clear red gap between them: unlink.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE thick iron chain of three links broken in the middle, the two halves pulled apart with a clear red gap between them: unlink. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.unlink.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.unlink.png",
+          "sha256": "f41041ed4e67b3f6f24309c5e26e641cf6f38d064e2cce74ad9fdf47fc701079",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "pawn.exit",
+      "title": "Go by the exit",
+      "actions": [
+        "pawn.exit"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE muted-teal pawn (round head, bell body) standing on a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker), ONE short ivory motion swoosh behind it: this pawn goes by the exit.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE muted-teal pawn (round head, bell body) standing on a broad flat translucent slate-blue arrow lying on the floor (the table's area-exit marker), ONE short ivory motion swoosh behind it: this pawn goes by the exit. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--pawn.exit.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--pawn.exit.png",
+          "sha256": "9079a6bcf95a75dd8878dbc44a67802670f57d1eee9639ee8019a833993a6ecd",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.slate",
+      "title": "Tint: slate",
+      "actions": [
+        "exit.tint.slate",
+        "exit.tint."
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in muted slate blue, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in muted slate blue, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.tint.slate.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.slate.png",
+          "sha256": "8b367b3314a00a48e7050dc49cd4f33e84e8b4e788f696c79133d9a66c51aa43",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.sage",
+      "title": "Tint: sage",
+      "actions": [
+        "exit.tint.sage"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in muted sage green, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in muted sage green, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.tint.sage.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.sage.png",
+          "sha256": "cb33bcce4d7f2d367326d18959ff0847fe8ee00ea7c565bc664f1390187d10a7",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.sand",
+      "title": "Tint: sand",
+      "actions": [
+        "exit.tint.sand"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in warm sand yellow, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in warm sand yellow, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.tint.sand.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.sand.png",
+          "sha256": "b62a9bbaef0fc6882bcf59681c6f1793707cfffbdc6c328b1ba870d179069096",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.rose",
+      "title": "Tint: rose",
+      "actions": [
+        "exit.tint.rose"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in dusty rose, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in dusty rose, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.tint.rose.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.rose.png",
+          "sha256": "88ebc4f3ac4dc7d67f62a0cf1fdb58c29833ef8550368b40f2825558d39f3bcd",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.lilac",
+      "title": "Tint: lilac",
+      "actions": [
+        "exit.tint.lilac"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in soft lilac violet, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in soft lilac violet, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.tint.lilac.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.lilac.png",
+          "sha256": "1a52f9884979be55a70aba3fcea471b17955b0a7ed61f8b808749c283d6e874b",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.tint.steel",
+      "title": "Tint: steel",
+      "actions": [
+        "exit.tint.steel"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat floor arrow pointing right, painted entirely in cool steel grey, crisp pale outline, nothing else: an exit marker of this tint.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in cool steel grey, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.tint.steel.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.steel.png",
+          "sha256": "d2324dca9671adc227b3dab6fb60c82ef0ec7e95b4c39b7671b52cfb4ae1fc5b",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "entrance",
+      "title": "Area entrance",
+      "actions": [
+        "area.entrance",
+        "area.arrival",
+        "exit.landing.entrance",
+        "entrance",
+        "exit.where.entrance"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker), with FOUR thick ivory chevrons around it, left, right, top and bottom, ALL pointing INWARD at its centre: where arrivals come in. The opposite of an arrow pointing out.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker), with FOUR thick ivory chevrons around it, left, right, top and bottom, ALL pointing INWARD at its centre: where arrivals come in. The opposite of an arrow pointing out. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-entrance-icons/sources/charcoal--entrance.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "entrance.reset",
+      "title": "Reset to default spot",
+      "actions": [
+        "entrance.reset"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker) with small inward-pointing ivory chevrons on it, and ONE thick ivory counter-clockwise curved arrow wrapping three quarters around it: put the entrance back on its home spot.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker) with small inward-pointing ivory chevrons on it, and ONE thick ivory counter-clockwise curved arrow wrapping three quarters around it: put the entrance back on its home spot. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-entrance-icons/sources/charcoal--entrance.reset.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.landing",
+      "title": "Place where they arrive",
+      "actions": [
+        "exit.landing.place",
+        "exit.landing",
+        "exit.where.landing"
+      ],
+      "set": "charcoal",
+      "alt": 0,
+      "metaphor": "ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (a landing spot), with ONE muted-teal pawn (round head, bell body) dropping straight down onto its centre from above, TWO short ivory vertical motion streaks above the pawn: place where travellers arrive.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (a landing spot), with ONE muted-teal pawn (round head, bell body) dropping straight down onto its centre from above, TWO short ivory vertical motion streaks above the pawn: place where travellers arrive. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-entrance-icons/sources/charcoal--exit.landing.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+          "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+          "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+          "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "entrance",
+      "title": "Area entrance",
+      "actions": [
+        "area.entrance",
+        "area.arrival",
+        "exit.landing.entrance",
+        "entrance",
+        "exit.where.entrance"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker), with FOUR thick ivory chevrons around it, left, right, top and bottom, ALL pointing INWARD at its centre: where arrivals come in. The opposite of an arrow pointing out.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker), with FOUR thick ivory chevrons around it, left, right, top and bottom, ALL pointing INWARD at its centre: where arrivals come in. The opposite of an arrow pointing out. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-entrance-icons/sources/parchment--entrance.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-entrance-icons/sources/charcoal--entrance.png",
+          "sha256": "428ee3c49b7ec53a0611c7aecbb97223660fc2448b0ab00174a89f81c517ea36",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "entrance.reset",
+      "title": "Reset to default spot",
+      "actions": [
+        "entrance.reset"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker) with small inward-pointing ivory chevrons on it, and ONE thick ivory counter-clockwise curved arrow wrapping three quarters around it: put the entrance back on its home spot.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker) with small inward-pointing ivory chevrons on it, and ONE thick ivory counter-clockwise curved arrow wrapping three quarters around it: put the entrance back on its home spot. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-entrance-icons/sources/parchment--entrance.reset.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-entrance-icons/sources/charcoal--entrance.reset.png",
+          "sha256": "3903361dc6df610dbe2605beb3567f21be3a7a8c823b042efda750b7fba1e386",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
+    },
+    {
+      "id": "exit.landing",
+      "title": "Place where they arrive",
+      "actions": [
+        "exit.landing.place",
+        "exit.landing",
+        "exit.where.landing"
+      ],
+      "set": "parchment",
+      "alt": 0,
+      "metaphor": "ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (a landing spot), with ONE muted-teal pawn (round head, bell body) dropping straight down onto its centre from above, TWO short ivory vertical motion streaks above the pawn: place where travellers arrive.",
+      "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (a landing spot), with ONE muted-teal pawn (round head, bell body) dropping straight down onto its centre from above, TWO short ivory vertical motion streaks above the pawn: place where travellers arrive. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+      "source": "experiments/2026-11-29-entrance-icons/sources/parchment--exit.landing.png",
+      "references": [
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+          "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+          "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+          "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+          "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+        },
+        {
+          "path": "experiments/2026-11-29-entrance-icons/sources/charcoal--exit.landing.png",
+          "sha256": "d9ea47b27db8c478bd985ac7f8f43184ec9d754d57c2d887d8b6c91cae59b183",
+          "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+        }
+      ],
+      "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)"
     }
   ]
 }

@@ -18,9 +18,17 @@ const FAITHS = ['christian', 'buddhist', 'hindu', 'muslim'];
 const { factions, slots } = factionCatalog(lib);
 for (const f of FAITHS) ok(factions.some(x => x.id === f && x.reverent && x.group === 'faith'), `${f} is in the faction catalog`);
 ok(factions.length >= 17 && ['spiders', 'sun', 'devils'].every(id => factions.some(x => x.id === id)), 'the thirteen are still there');
-const [first, sinister] = factionRows(factions);
-eq(first.slice(0, 4).map(f => f.id).sort(), [...FAITHS].sort(), 'the faiths lead the first picker row, together');
-ok(!sinister.some(f => f.reverent), 'no faith is among the sinister factions');
+const [first, sinister, faiths] = factionRows(factions);
+eq(faiths.map(f => f.id), ['buddhist', 'christian', 'hindu', 'muslim'], 'the faiths are the picker\'s last row, alphabetical (Harry 2026-11-29: at the very bottom)');
+ok(!sinister.some(f => f.reverent) && !first.some(f => f.reverent), 'no faith is among the invented factions\' rows');
+// THE ORDER EVERYWHERE (Harry 2026-11-29): the catalog every list reads (the Build tray's Factions shelf, the picker, the ring's
+// Faction list, the bar's faction pieces, the AI's factions list): the invented factions first, alphabetical, then the four faiths
+const order = factions.map(f => f.id), lastFiction = Math.max(...factions.filter(f => !f.reverent).map(f => order.indexOf(f.id)));
+eq(order.slice(-4), ['buddhist', 'christian', 'hindu', 'muslim'], 'the catalog ends with Buddhist, Christian, Hindu, Muslim');
+ok(lastFiction < order.indexOf('buddhist') && factions.filter(f => !f.reverent).length === 13, 'every one of the thirteen invented factions comes before them');
+eq(factions.filter(f => !f.reverent).map(f => f.label), factions.filter(f => !f.reverent).map(f => f.label).sort((a, b) => a.localeCompare(b)), 'the invented factions are alphabetical');
+const bar = [...new Set(factionSearchItems(lib).map(i => i.faction))];
+eq(bar, order, 'the bar\'s faction pieces come in the same order');
 for (const [q, id] of [['christian', 'christian'], ['islam', 'muslim'], ['mosque', 'muslim'], ['buddhism', 'buddhist'], ['hinduism', 'hindu'], ['Muslim', 'muslim']]) eq(resolveFaction(lib, q), id, `"${q}" names ${id}`);
 
 // ---- names: the real ones, never "<faith> idol"; search never finds a faith piece by a fantasy slot word

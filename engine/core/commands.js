@@ -12,7 +12,8 @@ import { factionScope, factionSlot, isFactionPiece, withFaction } from './factio
 import { isId } from './ids.js';
 import { quatOf, quatFromTiltZ, quatProblem } from './orient.js';
 import { can, canSee, liveSeat, principalOf, scopeWithin, isGmSide, isOpen } from './perms.js';
-import { arrivalPoint } from './travel.js';
+import { arrivalPoint, isEntrance, isLanding, isArrivalMark, entranceOf, entranceArgs, entranceIdFor, defaultEntrance, ARRIVAL_PLACE, LANDING_PLACE } from './travel.js';
+import { exitProblem, cleanExit, destOf, exitUseProblem } from './exits.js';
 import { pawnDarkProblem, withDarkFields, feetProblem, LIGHT_RADIUS_MAX } from './darkness.js';
 import { newArea, areaRules, settingsProblem, mergeSettings, RULE_KEYS, CAMPAIGN_KEYS } from './state.js';
 import { overlap as roomsOverlap, outlineProblem, storedOutline, turnOutline, perimeterKeys as footprintKeys, keyBase, keyLevel, levelSuffix, hasCell } from './footprint.js';
@@ -84,7 +85,7 @@ def('fog.view',{level:'area',cls:'campaign.admin',args:{fog:'obj'},internal:true
 // Chat and rolls live in area.chat (last CHAT_KEEP lines).
 const CHAT_KEEP = 100;
 const ownsOrGm = (state, by, e) => { const who = principalOf(state, by); return who.role === 'gm' || e.owner === who.id; };
-const OBJ_ARGS = { fromCave: 'bool?', flavor: 'str?', factionMissing: 'bool?', factionWasHidden: 'bool?', rise: 'int?', stair: 'str?', down: 'bool?', noteOff: 'str?', fromEdge: 'str?', rule: 'str?', orient: 'str?', lit: 'bool?', name: 'str?', cat: 'str?', sku: 'str?', url: 'url?', flat: 'bool?', place: 'str?', layer: 'str?', y: 'num?', rot: 'num?', yaw: 'num?', tiltZ: 'num?', quat: 'quat?', s: 'vec3?', dims: 'vec3?', room: 'id?', parent: 'id?', color: 'color?', hidden: 'bool?', pinned: 'bool?', upload: 'upload?' };
+const OBJ_ARGS = { fromCave: 'bool?', flavor: 'str?', factionMissing: 'bool?', factionWasHidden: 'bool?', rise: 'int?', stair: 'str?', down: 'bool?', noteOff: 'str?', fromEdge: 'str?', rule: 'str?', orient: 'str?', lit: 'bool?', name: 'str?', cat: 'str?', sku: 'str?', url: 'url?', flat: 'bool?', place: 'str?', layer: 'str?', y: 'num?', rot: 'num?', yaw: 'num?', tiltZ: 'num?', quat: 'quat?', s: 'vec3?', dims: 'vec3?', room: 'id?', parent: 'id?', color: 'color?', hidden: 'bool?', pinned: 'bool?', upload: 'upload?', exit: 'obj?', landing: 'obj?', auto: 'bool?' }; // exit: an area exit, core/exits.js (2026-11-27); landing: a one-way exit's own landing (core/travel.js, 2026-11-29)
 // AN UPLOADED MODEL (2026-11-06, docs/UPLOADS.md): `upload` = the id of a model the campaign's GM uploaded (relay/uploads.js,
 // 64 hex digits). The mesh comes from the relay, to this campaign's seats only, never from the library; cat and sku are
 // null and `s`/`dims` size it as for any thing. A thing whose upload was deleted or taken down is drawn as a marked box.
@@ -107,9 +108,23 @@ const objectFrom = (a, extra = {}) => ({
   ...(a.place !== 'stair' && a.down && { down: true }), ...(a.place !== 'stair' && a.rise && a.rise !== 10 && { rise: a.rise }),
   ...(STAIR_CODES.includes(a.noteOff) && isConnector({ ...a, kind: 'object' }) && { noteOff: a.noteOff }), // the warning its GM dismissed (core/stairs.js), as a campaign file carries it; anything else in this argument is ignored
   ...(a.upload && !a.cat && { upload: a.upload }), // an uploaded model (above): never together with a library piece
+  ...(a.exit && !exitProblem(a.exit) && { exit: cleanExit(a.exit) }), // an area exit (core/exits.js): where it leads, who may use it, its tint
   ...(a.fromCave && { fromCave: true }), // a cave's own stalagmite, where its rule put it (core/caves.js STALAG_CAT); gone once the GM moves it
+  ...(a.place === LANDING_PLACE && !landingProblem(a.landing) && { landing: { area: a.landing.area, exit: a.landing.exit } }), // whose landing it is (core/exits.js)
+  ...(a.place === ARRIVAL_PLACE && a.auto && { auto: true }), // an entrance that follows the default spot (core/travel.js)
   ...extra,
+  ...(markPlace(a) && MARK_FIELDS), // THE CIRCLES (core/travel.js: the area's entrance, a one-way exit's landing) are the GM's alone, always: hidden from players, in no room
 });
+// the entrance and a landing are markers of the table the player side is never sent (Harry 2026-11-29: "Visible to the GM
+// ONLY, always"): hidden whatever is asked, never a room's (so no room's hide, re-roll, move or deletion takes them along)
+const MARK_FIELDS = { hidden: true, room: null, parent: null, locked: false };
+const markPlace = (a) => a?.place === ARRIVAL_PLACE || a?.place === LANDING_PLACE; // (an argument list: no kind yet)
+const keepMark = (e) => isArrivalMark(e) ? { ...e, ...MARK_FIELDS } : e;
+const landingProblem = (L) => !L || typeof L !== 'object' || !isId(L.area) || !isId(L.exit) || Object.keys(L).some(k => k !== 'area' && k !== 'exit') ? 'landing: { area, exit } (the area and id of the one-way exit it is for)' : null;
+// AN EXTRA ENTRANCE (an old campaign's second arrival mark; an old undo step putting one back): an ordinary hidden thing
+const OLD_MARK = 'Old arrival mark (not the entrance)';
+export const asOldMark = (e) => ({ ...e, place: 'floor', name: OLD_MARK, hidden: true });
+const markProblem = (area, a) => a.place === ARRIVAL_PLACE && entranceOf(area.entities) ? `this area has its entrance already (${entranceOf(area.entities).id}): move it, or Reset to default spot` : a.place === LANDING_PLACE ? landingProblem(a.landing) : null;
 // the GM has moved, turned or resized it: it is no longer where the cave's rule put it, so a re-roll keeps it
 const notCaves = (e) => { if (!e?.fromCave) return e; const { fromCave, ...rest } = e; return rest; };
 const buildingRooms = (t, id) => t ? Object.values(t.entities).filter(e => e.kind === 'room' && e.building === id) : [];
@@ -440,7 +455,7 @@ const stairVeiled = (t, s, shown = null, veiled = null) => { const L = stairLink
 def('object.place', {
   level: 'area', cls: 'object',
   args: { id: 'id', x: 'num', z: 'num', ...OBJ_ARGS },
-  check: ({ area }, a) => area.entities[a.id] ? `id ${a.id} already exists` : a.room && !ent(area, a.room, 'room') ? `no room ${a.room}` : a.place === 'stair' || a.rise != null ? stairProblem(a) : null,
+  check: ({ area }, a) => area.entities[a.id] ? `id ${a.id} already exists` : a.room && !ent(area, a.room, 'room') ? `no room ${a.room}` : a.exit !== undefined && exitProblem(a.exit) ? exitProblem(a.exit) : markPlace(a) || a.landing !== undefined ? markProblem(area, a) || (a.place !== LANDING_PLACE && a.landing !== undefined ? 'landing: only on a landing (place landing)' : null) : a.place === 'stair' || a.rise != null ? stairProblem(a) : null,
   apply: (t, a) => put(t, objectFrom(a, (a.room && t.entities[a.room]?.hidden) || (isPlacedStair(objectFrom(a)) && stairVeiled(t, objectFrom(a))) ? { hidden: true } : {})), // a thing put into a hidden room is hidden with it (a stair: with either room it joins)
   touches: (a) => [a.id],
 });
@@ -471,11 +486,12 @@ function carried(t, e0, n, carry, a) {
   return out;
 }
 def('object.move', {
-  level: 'area', cls: 'object', args: { id: 'id', x: 'num', z: 'num', y: 'num?', rot: 'num?', parent: 'idOrNone?', room: 'idOrNone?', carry: 'ids?' },
+  level: 'area', cls: 'object', args: { id: 'id', x: 'num', z: 'num', y: 'num?', rot: 'num?', parent: 'idOrNone?', room: 'idOrNone?', carry: 'ids?', auto: 'bool?' }, // auto: an entrance following its default spot (core/travel.js; any other move ends it)
   check: ({ area }, a) => { const e = ent(area, a.id, 'object'); return !e ? `no object ${a.id}` : e.locked ? `${e.name} is locked` : a.carry?.length ? carryProblem(area.entities, a.id, a.carry) : null; },
   apply: (t, a) => {
     const e0 = t.entities[a.id], e = e0.x !== a.x || e0.z !== a.z || (a.y ?? e0.y) !== e0.y || (a.rot ?? e0.rot) !== e0.rot ? notCaves(e0) : e0;
-    const n = { ...e, x: a.x, z: a.z, y: a.y ?? e.y, rot: a.rot ?? e.rot, ...(a.parent !== undefined && { parent: a.parent || null }), ...(a.room !== undefined && { room: a.room || null }) };
+    const n = keepMark({ ...e, x: a.x, z: a.z, y: a.y ?? e.y, rot: a.rot ?? e.rot, ...(a.parent !== undefined && { parent: a.parent || null }), ...(a.room !== undefined && { room: a.room || null }) }); // (a circle stays in no room)
+    if (isEntrance(n)) { if (a.auto) n.auto = true; else delete n.auto; } // (the GM put it somewhere: it stays there; Reset to default spot sends auto)
     let out = put(t, n);
     if (a.carry?.length) for (const r of carried(t, e0, n, a.carry, a)) out = put(out, r);
     return out;
@@ -494,13 +510,16 @@ const noteProblem = (area, e, a) => {
   return W?.code !== a.noteOff ? 'that stair is not showing that warning' : W.off ? 'that warning is already dismissed' : null;
 };
 const onlyNote = (a) => a.noteOff !== undefined && Object.keys(a).every(k => k === 'id' || k === 'noteOff');
+// an EXIT's settings (core/exits.js) may be changed on a locked exit too: the lock is against moving it
+const onlyExit = (a) => a.exit !== undefined && Object.keys(a).every(k => k === 'id' || k === 'exit');
 def('object.set', {
-  level: 'area', cls: 'object', args: { id: 'id', name: 'str?', s: 'vec3?', dims: 'vec3?', tiltZ: 'num?', quat: 'quat?', lightRadius: 'numOrNone?', noteOff: 'str?' }, // lightRadius: the GM's own reach for a light in a dark area (core/darkness.js); null = its kind's
-  check: ({ area }, a) => { const e = ent(area, a.id, 'object'); return !e ? `no object ${a.id}` : e.locked && !onlyNote(a) ? `${e.name} is locked` : feetProblem(a.lightRadius, LIGHT_RADIUS_MAX, 'a light radius') || (a.quat !== undefined || a.tiltZ !== undefined) && quatArg(a) && !canTilt(e) ? 'a stair, a ladder, a floor tile or a wall piece cannot be tilted' : a.noteOff !== undefined ? noteProblem(area, e, a) : null; },
+  level: 'area', cls: 'object', args: { id: 'id', name: 'str?', s: 'vec3?', dims: 'vec3?', tiltZ: 'num?', quat: 'quat?', lightRadius: 'numOrNone?', noteOff: 'str?', exit: 'obj?' }, // lightRadius: the GM's own reach for a light in a dark area (core/darkness.js); null = its kind's
+  check: ({ area }, a) => { const e = ent(area, a.id, 'object'); return !e ? `no object ${a.id}` : e.locked && !onlyNote(a) && !onlyExit(a) ? `${e.name} is locked` : a.exit !== undefined && exitProblem(a.exit) ? exitProblem(a.exit) : feetProblem(a.lightRadius, LIGHT_RADIUS_MAX, 'a light radius') || (a.quat !== undefined || a.tiltZ !== undefined) && quatArg(a) && !canTilt(e) ? 'a stair, a ladder, a floor tile or a wall piece cannot be tilted' : a.noteOff !== undefined ? noteProblem(area, e, a) : null; },
   apply: (t, a) => { // quat: its whole orientation under the Turn; [0, 0, 0, 1] = upright again (the field is removed). tiltZ: the old way to say it
-    const { id, tiltZ, quat, lightRadius, noteOff, ...rest } = a, e = withDarkFields({ ...(a.s || a.dims || quat !== undefined || tiltZ !== undefined ? notCaves(t.entities[id]) : t.entities[id]), ...rest }, a, ['lightRadius']);
+    const { id, tiltZ, quat, lightRadius, noteOff, exit, ...rest } = a, e = withDarkFields({ ...(a.s || a.dims || quat !== undefined || tiltZ !== undefined ? notCaves(t.entities[id]) : t.entities[id]), ...rest }, a, ['lightRadius']);
     if (quat !== undefined || tiltZ !== undefined) { const q = quatArg(a); delete e.tiltZ; if (q) e.quat = q; else delete e.quat; }
     if (noteOff !== undefined) { if (noteOff) e.noteOff = noteOff; else delete e.noteOff; }
+    if (exit !== undefined) e.exit = cleanExit({ ...(t.entities[id].exit || {}), ...exit }); // an exit's settings (core/exits.js): what is sent changes, the rest stays; to: null unlinks it
     return put(t, e);
   },
   touches: (a) => [a.id],
@@ -577,9 +596,13 @@ def('stair.flip', {
 // what. goesWith is what actually goes: a LOCKED thing stays, and so does what stands on it. (Hidden things go with their
 // parent: only the GM side holds `object`, and it sees them. A player is refused by class before anything here runs.)
 // (restingOn and goesWith live in core/riders.js since 2026-11-07, with the pawns that ride: imported above)
+// THE AREA'S ENTRANCE IS NEVER DELETED (Harry 2026-11-29: "UNDELETABLE. Its menu offers 'Reset to default spot' instead
+// of Delete"): every area always has exactly one (core/travel.js). A landing is deleted like any thing (its exit then uses
+// the entrance: core/exits.js destOf).
+export const ENTRANCE_STAYS = 'the area entrance cannot be deleted (every area has one): move it, or Reset to default spot';
 def('object.delete', {
   level: 'area', cls: 'object', args: { id: 'id' },
-  check: ({ area }, a) => { const e = ent(area, a.id, 'object'); return !e ? `no object ${a.id}` : e.locked ? `${e.name} is locked` : null; },
+  check: ({ area }, a) => { const e = ent(area, a.id, 'object'); return !e ? `no object ${a.id}` : isEntrance(e) && entranceOf(area.entities)?.id === e.id ? ENTRANCE_STAYS : e.locked ? `${e.name} is locked` : null; },
   apply: (t, a) => { // what stands on it goes too; a locked thing stays where it is, standing on nothing now
     const { gone, kept } = goesWith(t.entities, a.id);
     let out = drop(t, a.id);
@@ -638,7 +661,7 @@ def('entity.flag', {
     const entities = { ...t.entities }, named = new Set(a.ids);
     for (const id of flagTargets(t, a)) {
       const old = entities[id];
-      entities[id] = { ...old, ...(a.hidden !== undefined && { hidden: a.hidden }), ...(named.has(id) && a.locked !== undefined && old.kind !== 'token' && { locked: a.locked }), ...(named.has(id) && a.pinned !== undefined && { pinned: a.pinned }) };
+      entities[id] = keepMark({ ...old, ...(a.hidden !== undefined && { hidden: a.hidden }), ...(named.has(id) && a.locked !== undefined && old.kind !== 'token' && { locked: a.locked }), ...(named.has(id) && a.pinned !== undefined && { pinned: a.pinned }) }); // (the circles stay hidden and unlocked whatever is flagged)
       // A missing faction asset is suppressed independently of the GM's hide/reveal choice.
       // Update that choice without exposing the placeholder or its attachment/asset data.
       if (old.factionMissing && a.hidden !== undefined) Object.assign(entities[id], { hidden: true, factionWasHidden: a.hidden });
@@ -1078,6 +1101,13 @@ def('entities.set', {
   apply: (t, a) => {
     const entities = { ...t.entities };
     for (const [id, e] of Object.entries(a.set)) if (e) entities[id] = unlockPawn(e); else delete entities[id]; // (an inverse stored while pawns could be locked)
+    // EXACTLY ONE ENTRANCE, whatever an old stored step says (2026-11-29): one that would take the area's only entrance away
+    // (the undo of an arrival mark placed before the entrance existed) leaves it; one that would put back a second (an
+    // old mark deleted then) puts it back as an ordinary hidden thing
+    const was = entranceOf(t.entities);
+    if (was && !entities[was.id]) entities[was.id] = was;
+    for (const [id, e] of Object.entries(a.set)) if (e && isEntrance(e) && was && id !== was.id) entities[id] = asOldMark(entities[id]);
+    for (const [id, e] of Object.entries(a.set)) if (e && isArrivalMark(entities[id])) entities[id] = keepMark(entities[id]);
     return { ...t, entities };
   },
   touches: (a) => Object.keys(a.set),
@@ -1110,11 +1140,17 @@ def('area.ground', {
 // honours what a record says, and reads a record with none as 'open': that is how records written before this replay.)
 // 'party' and 'gm' are the old names for not-open: accepted from old clients and old journals, read as hidden.
 const HIDDEN_WORDS = 'open|hidden|party|gm';
+// EVERY NEW AREA COMES WITH ITS ENTRANCE (Harry 2026-11-29; core/travel.js): `fill` writes it into the command (where:
+// the default spot, which in an empty area is the middle, 0, 0; its id fixed by the area's: entranceIdFor), so the
+// journal holds it and a replay makes the very same thing. A record without it (written before) makes an area without
+// one: the relay gives it one on load (core/migrate.js migrateEntrances).
+const entranceIn = (a) => a.entrance && Number.isFinite(a.entrance.x) && Number.isFinite(a.entrance.z) ? { [entranceIdFor(a.id)]: objectFrom(entranceArgs(entranceIdFor(a.id), { x: a.entrance.x, z: a.entrance.z, y: Number.isFinite(a.entrance.y) ? a.entrance.y : 0, rot: Number.isFinite(a.entrance.rot) ? a.entrance.rot : 0, auto: a.entrance.auto !== false })) } : {};
+export const newEntranceAt = () => ({ ...defaultEntrance({}), auto: true }); // (it follows the default spot until the GM puts it somewhere: core/travel.js)
 def('area.create', {
-  level: 'campaign', cls: 'area.admin', args: { id: 'id', name: 'str', visibility: `enum:${HIDDEN_WORDS}?` },
-  fill: (state, a) => ({ ...a, visibility: state.areaOrder.length ? 'hidden' : 'open' }),
+  level: 'campaign', cls: 'area.admin', args: { id: 'id', name: 'str', visibility: `enum:${HIDDEN_WORDS}?`, entrance: 'obj?' },
+  fill: (state, a) => ({ ...a, visibility: state.areaOrder.length ? 'hidden' : 'open', entrance: newEntranceAt() }),
   check: ({ state }, a) => state.areas[a.id] ? `area ${a.id} exists` : null,
-  apply: (s, a) => ({ ...s, areas: { ...s.areas, [a.id]: newArea(a.id, a.name, a.visibility || 'open') }, areaOrder: [...s.areaOrder, a.id] }),
+  apply: (s, a) => ({ ...s, areas: { ...s.areas, [a.id]: { ...newArea(a.id, a.name, a.visibility || 'open'), entities: entranceIn(a) } }, areaOrder: [...s.areaOrder, a.id] }),
 });
 // open an area to the players, or hide it again (the GM; Settings, the floating button, the command bar)
 def('area.visibility', {
@@ -1283,6 +1319,7 @@ def('transfer', {
     const e = F.entities[a.id];
     if (!e) return `no ${a.id} on ${F.name}`;
     if (e.kind === 'room') return 'rooms do not travel';
+    if (isArrivalMark(e)) return isEntrance(e) ? 'the area entrance stays in its area' : 'a landing stays in its area (its exit leads there)';
     if (T.entities[a.id]) return `${a.id} already on ${T.name}`;
     return null;
   },
@@ -1299,29 +1336,51 @@ const setVisibility = (s, area, visibility) => s.areas[area] ? { ...s, areas: { 
 //   - THE GM SENDS A PLAYER'S PAWN INTO A HIDDEN AREA: THE PAWN GOES AND THE AREA OPENS (`opens`, decided by `fill`).
 //     Undoing it sends the pawn back AND hides the area again (Harry's rule, exactly). A pawn that is nobody's, or the
 //     GM's own, goes in quietly: the area stays hidden.
-//   - WHERE IT ARRIVES is never the sender's choice: core/travel.js arrivalPoint (one function).
+//   - WHERE IT ARRIVES: core/travel.js arrivalPoint (one function): the area's ENTRANCE, on the nearest free square on its
+//     floor, facing the entrance's way (2026-11-29); never the sender's choice ...
+//   - ... UNLESS THE SENDER PUT IT DOWN THERE (Harry 2026-11-25: "if you're in a different area and you use the pawn menu
+//     to drag a character out, you should still be able to drag that character out and drop it, and it should take it
+//     across to the other area ... That should pretty much always work and trump any kind of border or boundary,
+//     including between areas"). A drag out of the Pawns menu sends the spot it was let go at: x and z (both, or the
+//     arrival point is used), y (the floor it was let go on; 0 without), rot (only when the hand turned it). The rules of
+//     who may are the same as for any travel: the GM side any pawn, from any area, hidden or not; a player their own
+//     pawns, between open areas, while travel is not locked. Where it lands inside the area is the sender's alone, as
+//     for token.move (which never checked fog, rooms or reach either). docs/PAWNS.md "Dragged across areas".
+//   - ... OR AN AREA EXIT TOOK IT (2026-11-27, core/exits.js): `via` = the exit it was dropped on, in `from`; `to` must be
+//     where that exit leads. The relay works out where it arrives (beside the far exit, on its floor; or the bare spot,
+//     or the arrival point), whatever the sender said. The exit's own rules come first (locked, GM only, a hidden one, a
+//     player's pawn not standing on it), then the travel rules above, unchanged. An exit may lead to another spot in the
+//     SAME area: then from = to, and the relay commits it as that area's own token.move (one undo).
 // The relay fills x, z, y (the arrival) and `opens` before the command is journaled.
 def('travel', {
-  level: 'campaign', cls: 'travel', args: { id: 'id', from: 'id', to: 'id' },
+  level: 'campaign', cls: 'travel', args: { id: 'id', from: 'id', to: 'id', x: 'num?', z: 'num?', y: 'num?', rot: 'num?', via: 'id?' },
   areas: (a) => [a.from, a.to],
   fill: (state, a, by) => {
     const F = state.areas[a.from], T = state.areas[a.to], e = F?.entities[a.id];
     if (!T || !e) return a;
-    const at = arrivalPoint(T.entities, state.seats, { id: a.id });
+    if (a.via) { // by an exit: where it arrives is the exit's, never the sender's
+      const D = destOf(state, a.from, a.via, a.id), owner = principalOf(state, e.owner), { rot: _r, x: _x, z: _z, y: _y, ...rest } = a;
+      if (!D || D.area !== a.to) return rest; // (the check refuses it)
+      return { ...rest, x: D.x, z: D.z, y: D.y, placed: true, ...(Number.isFinite(D.rot) && { rot: D.rot }), ...(a.from !== a.to && isGmSide(state, by) && owner?.role === 'player' && !isOpen(T) && { opens: true }) }; // (rot: facing the way of the landing or the entrance it arrived at)
+    }
+    const placed = Number.isFinite(a.x) && Number.isFinite(a.z);
+    const at = placed ? { x: a.x, z: a.z, y: Number.isFinite(a.y) ? a.y : 0 } : arrivalPoint(T.entities, state.seats, { id: a.id });
     const owner = principalOf(state, e.owner);
-    return { ...a, x: at.x, z: at.z, y: at.y, ...(isGmSide(state, by) && owner?.role === 'player' && !isOpen(T) && { opens: true }) };
+    const { rot, ...rest } = a;
+    return { ...rest, x: at.x, z: at.z, y: at.y, ...(placed && { placed: true }), ...(placed ? Number.isFinite(rot) && { rot } : Number.isFinite(at.rot) && { rot: at.rot }), ...(isGmSide(state, by) && owner?.role === 'player' && !isOpen(T) && { opens: true }) }; // (at the entrance: facing its way)
   },
   check: ({ state, by }, a) => {
     const F = state.areas[a.from], T = state.areas[a.to], gm = isGmSide(state, by), who = principalOf(state, by);
-    if (a.from === a.to) return 'it is already in that area';
+    if (a.from === a.to && !a.via) return 'it is already in that area';
     const e = F.entities[a.id];
     if (!e || e.kind !== 'token' || (e.hidden && !gm)) return `no pawn ${a.id} in that area`;
+    if (a.via) { const why = exitUseProblem(state, { gm, sees: (t) => canSee(state, by, t) }, a.from, a.via, a.id, a.to); if (why) return why; }
     if (!gm) {
       if (e.owner !== who.id) return `${e.name} belongs to someone else`;
-      if (state.defaults?.travelLocked) return { code: 'forbidden', why: 'the GM has locked travel between areas' };
+      if (state.defaults?.travelLocked && a.from !== a.to) return { code: 'forbidden', why: 'the GM has locked travel between areas' }; // (an exit to another spot in the same area is a move, not travel)
       if (areaRules(state, a.from).freeMoves === false) return { code: 'forbidden', why: 'the GM has locked moves in this area' };
     }
-    if (T.entities[a.id]) return `${e.name} is already in ${T.name}`;
+    if (a.from !== a.to && T.entities[a.id]) return `${e.name} is already in ${T.name}`;
     return null;
   },
   apply: (s, a) => a.opens ? setVisibility(s, a.to, 'open') : s,

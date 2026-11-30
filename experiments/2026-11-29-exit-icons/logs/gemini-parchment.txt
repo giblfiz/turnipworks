@@ -1,0 +1,34 @@
+parchment match exit.relink -> YES - Matches the warm parchment ground, beveled gold rim, 62/31 px disc sizes, chiseled blue-grey stone brushwork, teal/red accents, and upper-left lighting of R1-R4; legible at 31 px.
+parchment match exit.new -> YES - Same parchment ground, rim, disc size, chiseled charcoal and blue-grey stone, teal archway palette, and upper-left bevel lighting as R1-R4; clearly legible at 31 px.
+parchment match exit.ask -> YES - Same parchment ground, rim, disc size, dark charcoal and blue-grey chiseled stone brushwork, and drop shadow treatment as R1-R4; very legible at 31 px.
+parchment match exit.oneway -> YES - Same parchment ground, rim, disc size, chiseled stone arrows matching R3/R4, and crimson red accent matching R2 under upper-left lighting; clearly legible at 31 px.
+parchment match exit.twoway -> YES - Same parchment ground, rim, disc size, carved teal stone archways, charcoal/amber opposing arrows, and painted bevel highlights as R1-R4; legible at 31 px.
+parchment match exit.use.all -> YES - Same parchment ground, rim, disc size, beveled blue-grey stone arrow, and teal pawns matching R1's pawn rendering and lighting; clearly legible at 31 px.
+parchment match exit.use.gm -> YES - Same parchment ground, rim, disc size, warm paneled wood brushwork matching R3's crate, and chiseled blue-grey downward arrow; clearly legible at 31 px.
+parchment match exit.use.locked -> YES - Same parchment ground, rim, disc size, dark chiseled iron/stone padlock with warm gold plate, and blue-grey stone arrow under upper-left lighting; very legible at 31 px.
+parchment match exit.goto -> YES - Same parchment ground, rim, disc size, warm wood/brass brushwork, blue-grey path, and teal archway in the same painted lighting style as R1-R4; legible at 31 px (though the distant archway is small).
+parchment match exit.unlink -> YES - Matches R1-R4 in disc size, parchment ground, gold rim, dark-contoured painterly brushwork, top-left lighting, drop shadow, and teal/slate/red palette; clearly legible at 31 px.
+parchment match pawn.exit -> YES - Matches R1-R4 in disc size, parchment ground, gold rim, painted teal pawn style, top-left lighting, and drop shadow; clearly legible at 31 px.
+parchment match exit.tint.slate -> YES - Matches R1-R4 in disc size, parchment ground, gold rim, painterly textured brushwork, bevel highlights, dark outline, and steel-blue palette; clearly legible at 31 px.
+parchment match exit.tint.sage -> YES - Same painted arrow brushwork, lighting, drop shadow, parchment ground, gold rim, and disc size as the set in a muted sage-green palette; clearly legible at 31 px.
+parchment match exit.tint.sand -> YES - Same painted arrow brushwork, bevel highlight, lighting, drop shadow, parchment ground, gold rim, and disc size in a warm golden-ochre palette; clearly legible at 31 px.
+parchment match exit.tint.rose -> YES - Same painted arrow brushwork, bevel highlight, lighting, drop shadow, parchment ground, gold rim, and disc size in a muted brick-red palette; clearly legible at 31 px.
+parchment match exit.tint.lilac -> YES - Same painted arrow brushwork, dark outline, lighting, drop shadow, parchment ground, gold rim, and disc size in a lavender-purple color variant; clearly legible at 31 px.
+parchment match exit.tint.steel -> YES - Same painted arrow brushwork, bevel highlight, dark outline, lighting, drop shadow, parchment ground, gold rim, and disc size in the set's slate-grey stone palette; clearly legible at 31 px.
+parchment exit.new -> Add portal / transition to piece (high)
+parchment exit.twoway -> Two-way portal link / connect two portals (high)
+parchment exit.ask -> Set transition message / prompt on move (medium)
+parchment exit.oneway -> One-way transition / disable return travel (high)
+parchment exit.use.all -> Move / transition whole party together (high)
+parchment exit.relink -> Travel / send to another map location (high)
+parchment exit.unlink -> Unlink / break connection (high)
+parchment exit.tint.slate -> Move / translate piece (medium)
+parchment exit.goto -> Line of sight / view from or into piece (medium)
+parchment exit.use.gm -> Reveal from behind GM screen (medium)
+parchment pawn.exit -> Move pawn / piece along path (high)
+parchment exit.use.locked -> Lock movement / pin position (high)
+parchment exit.tint.sage -> Move piece / draw green directional arrow (low)
+parchment exit.tint.sand -> Move piece / draw yellow directional arrow (low)
+parchment exit.tint.rose -> Draw red target/attack arrow or move piece (low)
+parchment exit.tint.steel -> Move piece / set facing direction (low)
+parchment exit.tint.lilac -> Move piece / draw purple directional arrow (low)

@@ -10,7 +10,9 @@
 //                              one finger (touch), two fingers
 //   zoom                       mouse wheel to the cursor, pinch (trackpad: the ctrlKey wheel; Safari: gesture events)
 //   Alt+click on the ground    ping (in your seat colour)
-//   touch long-press           selects what's under it (the ring appears); long-press-drag draws a marquee
+//   touch long-press (0.5 s)   selects what's under it (the ring appears) and a drag then moves it; on empty ground a
+//                              long-press-drag draws a marquee
+//   touch, a really long hold  (1.2 s, held still; never on a pawn) pings, with a ring filling round the finger first
 //   touch, a phone (2026-10-24, docs/UI.md "On a phone")   a tap selects (the ring); one finger pans; two fingers:
 //                              pinch zooms, twist turns (yaw), both up / down tilts (pitch); with a tool live the finger
 //                              is the left button (the ghost follows it, lifting puts the thing down; a drag draws)
@@ -27,6 +29,16 @@ import * as MQ from './marquee.js';
 import { pawnPoint } from './pawns.js';
 
 const DRAG_PX = 4, LONG_MS = 500;
+// A FINGER'S PING IS A REALLY LONG HOLD (Harry 2026-11-25: "The long click to ping an area on mobile is too short. You
+// need to be able to drag the pawns, and the difference between the two is too close. The long click to ping needs to be
+// a really long click to ping"). The finger's other long press, LONG_MS (select what is under it and be ready to drag
+// it; on ground, a marquee; on a room's label, the room's handle), stays at half a second, and the ping comes only at
+// TOUCH_PING_MS, more than twice that, so the two never sit close: a press that starts to move at any point up to then
+// is a drag or a pan. The finger may wander TOUCH_SLOP px (the same slop as a finger's pan) and still ping; past it
+// the ping is off for that press. A press that starts on a pawn never pings: it is the pawn's drag or select. From
+// PING_SHOW_MS a ring fills round the finger in the seat colour, full at the ping (so nobody waits blind for it), and
+// it goes the moment the press stops being a hold. The mouse keeps its own half-second hold (armHold, below).
+const TOUCH_PING_MS = 1200, PING_SHOW_MS = 400, TOUCH_SLOP = DRAG_PX * 2;
 
 export function installInput(app, canvas) {
   const ray = new THREE.Raycaster();
@@ -103,7 +115,7 @@ export function installInput(app, canvas) {
     if (ev.pointerType === 'touch') {
       touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       app.main.grab.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-      if (touches.size === 2) { clearTimeout(g?.timer); clearTimeout(g?.hold); if (g?.kind === 'turn') TH.end('escape'); /* a second finger: the turn is dropped, the camera has it */ if (g?.touchTool) app.modes.abortStroke?.(); twoStart(); return; } // (a second finger: the camera; a stroke the first had begun is dropped)
+      if (touches.size === 2) { clearTimeout(g?.timer); clearTimeout(g?.hold); clearTimeout(g?.heldT); touchHoldOff('finger'); if (g?.kind === 'turn') TH.end('escape'); /* a second finger: the turn is dropped, the camera has it */ if (g?.touchTool) app.modes.abortStroke?.(); if (g?.kind === 'move') dropMove(); twoStart(); return; } // (a second finger: the camera; a stroke the first had begun, or a drag, is dropped)
       if (touches.size > 2) return;
       // A TOOL IS LIVE (2026-10-24, a phone: docs/UI.md "On a phone"): placing a thing or a pawn, drawing a room or a
       // building, painting floor. The finger is the mouse's left button: the ghost comes to the finger and follows it, and
@@ -119,7 +131,12 @@ export function installInput(app, canvas) {
       // A FINGER ON WHAT IS ALREADY SELECTED drags it (Harry 2026-10-24, "player on the road": tap your pawn, then drag it),
       // the mouse's press-and-drag on a selected thing; anywhere else one finger pans, as before
       g.grab = (() => { for (const h of g.hits) { const id = [app.selectionFor(h), h.entity?.id].find(i => i && app.sel.has(i)), e = id && app.ent(id); if (e && (e.kind === 'token' || e.kind === 'object') && draggable(e)) return id; } return null; })();
-      g.timer = setTimeout(() => { if (g?.kind === 'touch') { const sp = app.pointAt(g.x, g.y); if (sp) app.ping(sp.x, sp.z, sp.y, { secret: sp.hidden }); /* a finger held still pings too */ const id = app.selectionFor(g.hits[0]); if (id) { app.select(id); g = { kind: 'longheld' }; } else g = { kind: 'marquee', x: g.x, y: g.y, touch: true }; } }, LONG_MS);
+      // HELD HALF A SECOND: what is under the finger is selected (its ring comes up) and, if this seat may move it, a drag
+      // from here moves it (a slow press-then-drag on a pawn is the pawn's drag: before, the finger went dead here); on
+      // ground a drag from here draws a marquee. The ping is a separate, much longer hold (touchHold, TOUCH_PING_MS).
+      const press = g;
+      g.timer = setTimeout(() => { if (g !== press) return; const id = app.selectionFor(g.hits[0]); if (id) { app.select(id); const e = app.ent(id); if (e && (e.kind === 'token' || e.kind === 'object') && draggable(e)) { g.grab = id; g.held = true; } else g = { kind: 'longheld', hold: g.hold }; } else g = { kind: 'marquee', x: g.x, y: g.y, touch: true, hold: g.hold }; }, LONG_MS);
+      g.hold = touchHold(ev, g.hits);
       return;
     }
     app.lastDown = { button: ev.button, space, mode: app.mode?.kind || null };
@@ -168,6 +185,37 @@ export function installInput(app, canvas) {
   // not also a click. Alt/Option+click is the quick way. (Room left for the GM's Shift + hold "pull everyone's view
   // here": `shift` is passed through and ignored today.)
   const HOLD_MS = LONG_MS;
+  // THE FINGER'S HOLD (TOUCH_PING_MS, above): one at a time, for the one finger on the glass. It pings only while it is
+  // still the hold it was (no second finger, no lift, the finger within TOUCH_SLOP of where it went down).
+  let th = null;
+  const holdRing = document.createElement('div'); holdRing.id = 'pingHold'; holdRing.hidden = true; holdRing.setAttribute('aria-hidden', 'true');
+  holdRing.innerHTML = '<svg viewBox="0 0 84 84"><circle class="ph-bg" cx="42" cy="42" r="34"/><circle class="ph-fill" cx="42" cy="42" r="34" pathLength="100"/></svg>';
+  (document.getElementById('app') || document.body).append(holdRing);
+  function touchHold(ev, hits) {
+    touchHoldOff('new press');
+    const first = hits?.[0], id = first && app.selectionFor(first);
+    if (first?.entity?.kind === 'token' || (id && app.ent(id)?.kind === 'token')) { app.lastTouchHold = { armed: false, why: 'pawn' }; return null; } // (a press on a pawn: its drag or its select, never a ping)
+    const h = th = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t0: performance.now(), shown: false, fired: false };
+    app.lastTouchHold = { armed: true, shown: false, fired: false, off: null };
+    h.showT = setTimeout(() => {
+      if (th !== h) return; h.shown = true; app.lastTouchHold.shown = true;
+      Object.assign(holdRing.style, { left: `${h.x}px`, top: `${h.y}px` }); holdRing.style.setProperty('--seat', app.myColor()); holdRing.style.setProperty('--ph-ms', `${TOUCH_PING_MS - PING_SHOW_MS}ms`);
+      holdRing.classList.remove('run'); holdRing.hidden = false; void holdRing.offsetWidth; holdRing.classList.add('run');
+    }, PING_SHOW_MS);
+    h.fireT = setTimeout(() => {
+      if (th !== h) return;
+      const sp = app.pointAt(h.x, h.y), sent = !!(sp && app.ping(sp.x, sp.z, sp.y, { secret: sp.hidden }));
+      h.fired = true; Object.assign(app.lastTouchHold, { fired: true, sent, at: performance.now() - h.t0 }); th = null;
+      holdRing.classList.add('done'); setTimeout(() => { if (!th) { holdRing.hidden = true; holdRing.classList.remove('run', 'done'); } }, 220);
+    }, TOUCH_PING_MS);
+    return h;
+  }
+  function touchHoldOff(why) {
+    if (!th) return; clearTimeout(th.showT); clearTimeout(th.fireT);
+    if (app.lastTouchHold && !app.lastTouchHold.fired) app.lastTouchHold.off = why;
+    th = null; holdRing.hidden = true; holdRing.classList.remove('run', 'done');
+  }
+  app.touchPing = { ms: TOUCH_PING_MS, show: PING_SHOW_MS, slop: TOUCH_SLOP, long: LONG_MS, live: () => !!th, ring: () => !holdRing.hidden }; // (tests, docs)
   function armHold(press, ev) {
     if (ev.button !== 0 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
     const spot = app.pointAt(ev.clientX, ev.clientY), shift = ev.shiftKey;
@@ -191,6 +239,7 @@ export function installInput(app, canvas) {
     const r = app.rayAt(ev.clientX, ev.clientY), ground = groundOf(r, planeOf());
     app.cursor = ground;
     if (ev.pointerType === 'touch') { touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); app.main.grab.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); }
+    if (th && ev.pointerId === th.id && Math.hypot(ev.clientX - th.x, ev.clientY - th.y) > TOUCH_SLOP) touchHoldOff('moved'); // (a drag, a pan or a box: never a ping)
     if (g?.kind === 'pipPress' && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) > DRAG_PX) { app.library?.touched(); g.view.rule = g.view.rule === 'follow' ? 'free' : g.view.rule; grabView(g.view, g.x, g.y, g.mode); g = { kind: 'pipPan', view: g.view }; }
     if (g?.kind === 'pipPan') { g.view.grab.dragTo(ev.clientX, ev.clientY); return; }
     if (g?.kind === 'pipPress') return;
@@ -222,7 +271,7 @@ export function installInput(app, canvas) {
     if (g.kind === 'pan') { app.main.grab.dragTo(ev.clientX, ev.clientY); return; }
     if (g.kind === 'room') { app.modes.roomMove(ground, ev); return; }
     if (g.kind === 'paint') { app.modes.paintMove(ground, ev); return; }
-    if (g.kind === 'press' && g.touchLabel && !g.pinged) { if (moved > DRAG_PX * 2) { clearTimeout(g.hold); app.main.rule = 'free'; app.main.grab.beginGrab(g.x, g.y, 'pan'); g = { kind: 'pan' }; app.main.grab.dragTo(ev.clientX, ev.clientY); } return; } // (a finger on a label: above; held first, it moves the room)
+    if (g.kind === 'press' && g.touchLabel && !g.held) { if (moved > DRAG_PX * 2) { clearTimeout(g.hold); app.main.rule = 'free'; app.main.grab.beginGrab(g.x, g.y, 'pan'); g = { kind: 'pan' }; app.main.grab.dragTo(ev.clientX, ev.clientY); } return; } // (a finger on a label: above; held first, it moves the room)
     if (g.kind === 'press' && moved > DRAG_PX && (g.alt || (g.mod && !g.target))) {
       // Option/Alt-drag ROTATES, wherever it starts (Harry 2026-10-04: "Option to rotate" for anyone without a middle
       // button; it used to duplicate when the drag began on a piece of furniture or a wall, which in a furnished room is
@@ -247,13 +296,14 @@ export function installInput(app, canvas) {
     if (g.kind === 'move') { dragMove(ground, ev, r); return; }
     if (g.kind === 'trim') { trimMove(r); return; }
     if (g.kind === 'marquee') {
+      if (g.touch && g.x1 == null && moved <= TOUCH_SLOP) return; // (a finger's jitter is not a box: it may still be the ping's hold)
       Object.assign(marquee.style, { left: `${Math.min(g.x, ev.clientX)}px`, top: `${Math.min(g.y, ev.clientY)}px`, width: `${Math.abs(ev.clientX - g.x)}px`, height: `${Math.abs(ev.clientY - g.y)}px` });
       marquee.hidden = false; g.x1 = ev.clientX; g.y1 = ev.clientY;
     }
   }
 
   const up = (ev) => {
-    if (ev.pointerType === 'touch') { touches.delete(ev.pointerId); app.main?.grab.pointers.delete(ev.pointerId); }
+    if (ev.pointerType === 'touch') { touches.delete(ev.pointerId); app.main?.grab.pointers.delete(ev.pointerId); if (th?.id === ev.pointerId) touchHoldOff('lifted'); }
     if (!g) return;
     const r = app.rayAt(ev.clientX, ev.clientY), ground = groundOf(r, planeOf());
     const k = g.kind;
@@ -286,7 +336,7 @@ export function installInput(app, canvas) {
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   // (a touch whose pointerup never reached the canvas must not leave a ghost finger behind: the next one would be a pinch)
-  canvas.addEventListener('touchend', (ev) => { if (!ev.touches.length && touches.size) { touches.clear(); app.main?.grab.pointers.clear(); } }, { passive: true });
+  canvas.addEventListener('touchend', (ev) => { if (!ev.touches.length) touchHoldOff('lifted'); if (!ev.touches.length && touches.size) { touches.clear(); app.main?.grab.pointers.clear(); } }, { passive: true });
   canvas.addEventListener('pointerleave', () => { if (!g) TH.hover(null); if (!g && app.area()) app.ps.set(app.area(), { cursor: null, drag: null }); });
 
   // A ROOM'S LABEL IS ITS HANDLE (Harry 2026-10-05): a press on a room or building label that turns into a drag moves the
@@ -308,7 +358,9 @@ export function installInput(app, canvas) {
     const ground = groundOf(app.rayAt(ev.clientX, ev.clientY));
     g = { kind: 'press', x: ev.clientX, y: ev.clientY, ground, ids: [id], idx: 0, target: id, hit: { entity: e, floor: true }, labelGrab: true, noClick: true, shift: ev.shiftKey, mod: ev.ctrlKey || ev.metaKey, alt: false, touchLabel: ev.pointerType === 'touch' };
     if (g.touchLabel) { touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); app.main.grab.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); }
-    armHold(g, ev); // (a press held still on a label pings too)
+    // (a press held still on a label pings too: the mouse at half a second; a finger holds half a second to take the room
+    // in hand, and pings only on the really long hold, TOUCH_PING_MS)
+    if (g.touchLabel) { const press = g; g.heldT = setTimeout(() => { if (g === press) press.held = true; }, LONG_MS); g.hold = touchHold(ev, [{ entity: e, floor: true }]); } else armHold(g, ev);
     winMove = (m) => { if (m.target !== canvas) onMove(m); }; winUp = (m) => { if (m.target !== canvas) up(m); };
     addEventListener('pointermove', winMove); addEventListener('pointerup', winUp); addEventListener('pointercancel', winUp);
   };
@@ -514,6 +566,8 @@ export function installInput(app, canvas) {
     if (g.rooms.length || g.things.some(isTile)) { dx = Math.round(dx / 5) * 5; dz = Math.round(dz / 5) * 5; } // rooms and floor tiles live on the 5-ft grid
     [dx, dz] = pawnSnap(dx, dz, ev);
     [dx, dz] = thingSnap(dx, dz, ev);
+    // THE ENTRANCE OR A LANDING alone (core/travel.js): onto the middle of a square, where an arriving pawn stands (Shift frees it)
+    if (!ev?.shiftKey && g.things.length === 1 && (g.things[0].place === 'arrival' || g.things[0].place === 'landing')) { const e = g.things[0], c = (v) => (Math.floor(v / 5) + 0.5) * 5; dx = c(e.x + dx) - e.x; dz = c(e.z + dz) - e.z; }
     g.dx = dx; g.dz = dz;
     // a single thing re-uses its placement semantics (onto a tabletop, against a wall); a group moves rigidly
     g.single = null;
@@ -557,6 +611,10 @@ export function installInput(app, canvas) {
   // to 'fall xx feet?' ... distinct from height adjusting"): the walk leaves a pawn whose level has no floor where it is
   // let go hanging at its height (startWalk), and moveBy offers the fall (surfaces/falls.js).
   const dirWords = (dx, dz) => [dx ? `${Math.abs(dx)} ft ${dx > 0 ? 'east' : 'west'}` : '', dz ? `${Math.abs(dz)} ft ${dz > 0 ? 'south' : 'north'}` : ''].filter(Boolean).join(', ');
+  // A DRAG LEFT WITHOUT A DROP (a second finger came down during it: the camera has the fingers now): nothing is sent,
+  // what was in the hand goes back to where it stands, and other seats stop being told about it (before, the drag's
+  // preview stayed on, the thing drawn where the first finger had left it)
+  function dropMove() { app.localDrags.clear(); app.moveDrag = null; app.roomDrag = null; roomLabel.hidden = true; roomLabel.classList.remove('bad'); app.ps.set(app.area(), { cursor: app.cursor, drag: null }); }
   function endMove(ev, r) {
     let { dx, dz } = g, dy = 0;
     // DROPPED ON A FLOOR AT ANOTHER HEIGHT (storeys): the drag ran on the plane it started on; if the floor actually

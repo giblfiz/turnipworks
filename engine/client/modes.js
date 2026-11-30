@@ -19,6 +19,10 @@ import { stairPlacement } from './stairs.js';
 import * as ST from '../core/stairs.js';
 import * as HO from '../core/holes.js';
 import { holeSizeOf } from './holes.js';
+import { EXIT_DIMS } from '../core/exits.js';
+import { builtBox } from '../core/travel.js';
+import { exitVisual, markVisual } from './exitfx.js';
+import { MARK_DIMS } from '../core/travel.js';
 import { cellOf as tileCell, centre, runCells, rectCells, paintOps, tileVisual, TILE } from './tiles.js';
 
 const CELL = 5, CEIL = 9;
@@ -50,17 +54,17 @@ export function createModes(app) {
   function clearGhost() { clearRun(); if (app.mode) app.mode.run = null; if (wholeLit) { app.worlds.get(app.area())?.clearCells('floor-drop'); wholeLit = null; sizeLabel.hidden = true; } if (ghost) { ghost.parent?.remove(ghost); ghost = null; } if (rectMesh) { rectMesh.parent?.remove(rectMesh); rectMesh = null; } clearPaint(); app.pawnTool?.clear(); app.pickTool?.clear(); app.shareTool?.clear(); app.uploadTool?.clear(); app.worlds.get(app.area())?.clearCells('room-tool'); app.worlds.get(app.area())?.clearCells('level-valid'); sizeLabel.hidden = true; }
   // a finger's stroke (a room being drawn, a paint stroke) dropped when a second finger lands: the tool stays (input.js)
   M.abortStroke = () => { const m = app.mode; if (!m) return; m.start = null; if (m.paint) { m.paint = null; clearPaint(); } if (rectMesh) { rectMesh.parent?.remove(rectMesh); rectMesh = null; } app.worlds.get(app.area())?.clearCells('room-tool'); sizeLabel.hidden = true; };
-  M.cancel = () => { clearGhost(); app.mode = null; app.refresh(); };
+  M.cancel = () => { const m = app.mode; clearGhost(); app.mode = null; m?.onCancel?.(); app.refresh(); }; // (onCancel: a tool that outlives its mode hears Esc: surfaces/exits.js, making an exit)
 
   // ---------- place ----------
   M.place = (cat, { keep = false, viaDrag = false, tool = false } = {}) => {
     clearGhost();
-    const size = cat.hole ? holeSizeOf(cat.place === 'tile' ? 'hole' : 'hole-round', cat.d) : app.roomgen.sizeOf(cat.id, cat.sku); // (a hole has no mesh: client/holes.js)
+    const size = cat.hole ? holeSizeOf(cat.place === 'tile' ? 'hole' : 'hole-round', cat.d) : cat.exit ? { dims: [...EXIT_DIMS], flat: true, place: 'floor' } : cat.mark ? { dims: [...MARK_DIMS], flat: true, place: 'floor' } : app.roomgen.sizeOf(cat.id, cat.sku); // (a hole has no mesh: client/holes.js; an area exit is the table's own arrow: client/exitfx.js)
     if (!size) { app.toast(`No usable mesh for ${cat.name}`, true); return; }
     app.mode = { kind: 'place', cat, size, rot: 0, keep: keep || tool || cat.place === 'tile', viaDrag, tool };
     ghost = new THREE.Group();
     const stand = app.assets.placeholder(size.dims); ghost.add(stand);
-    app.assets.visualFor({ ...size, cat: cat.id, dims: size.dims, place: cat.place }).then(v => { if (!v || !ghost) return; ghost.remove(stand); ghost.add(v); fade(ghost); }).catch(() => {});
+    (cat.exit ? Promise.resolve(exitVisual({ dims: size.dims, exit: { to: {} } })) : cat.mark ? Promise.resolve(markVisual({ kind: 'object', place: cat.mark === 'landing' ? 'landing' : 'arrival' })) : app.assets.visualFor({ ...size, cat: cat.id, dims: size.dims, place: cat.place })).then(v => { if (!v || !ghost) return; ghost.remove(stand); ghost.add(v); fade(ghost); }).catch(() => {});
     fade(ghost);
     app.worldOf(app.area()).layers.deco.add(ghost);
     ghost.visible = false;
@@ -88,6 +92,20 @@ export function createModes(app) {
       if (s) { x = s.point.x; z = s.point.z; y = s.point.y; parent = s.parent; }
     } else if (place === 'ceiling') { y = fy + Math.max(0, CEIL - h); }
     if (place === 'stair') return stairPlacement(app, size, x, z, rot, fy); // whole squares, a quarter turn, on the floor under the pointer
+    // AN AREA EXIT (core/exits.js): its 2x2 squares on the grid, pointing out of the map (away from the middle of what is
+    // built, to the nearest side; R turns it on from there), on the floor under the pointer
+    // THE LEVEL IN VIEW (2026-11-29, Harry: "it's defaulting everything to level 1"): the floor under the pointer at that level,
+    // as any placement; where that level has no floor under the pointer (solid rock beside a cave, open air beside an upper
+    // storey) the pointer's floor point falls back to the ground far below, so the exit is NOT put there: it stays on the
+    // level's own plane under the pointer, marked `bad` (drawn red; a click is refused with a word, surfaces/exits.js)
+    // THE ENTRANCE OR A LANDING (core/travel.js, 2026-11-29): the same, on the middle of a square (where an arriving pawn
+    // stands), facing into the map (the way the entrance faced, when it is the entrance being moved); R turns it on
+    if (cat.exit || cat.mark) {
+      const lv = app.level ?? 0, off = !ground.room && lv !== 0 && Math.abs(fy - lv) > 0.5;
+      if (off && ray?.ray && Math.abs(ray.ray.direction.y) > 1e-6) { const t = (lv - ray.ray.origin.y) / ray.ray.direction.y; x = ray.ray.origin.x + ray.ray.direction.x * t; z = ray.ray.origin.z + ray.ray.direction.z * t; }
+      const mid = (v) => (Math.floor(v / CELL) + 0.5) * CELL, X = cat.mark ? mid(x) : Math.round(x / CELL) * CELL, Z = cat.mark ? mid(z) : Math.round(z / CELL) * CELL, Y = off ? lv : fy;
+      return { x: X, y: Y, z: Z, rot: (cat.mark ? (Number.isFinite(cat.rot0) ? cat.rot0 : outward(X, Z) + Math.PI) : outward(X, Z)) + (rot || 0), parent: null, room: off ? null : app.roomAt(X, Z, Y)?.id || null, edge: null, ...(off && { bad: true }) };
+    }
     // a stair of the catalog (the grand stair, a spiral, a flight; core/stairs.js STAIR_ROLES) goes down the same way,
     // so the hole it opens in the floor above is exactly its own squares. Before 2026-10-11 it snapped onto a grid
     // LINE like a wall piece. A ladder keeps going against a wall.
@@ -119,6 +137,11 @@ export function createModes(app) {
     else if (place !== 'wall' && place !== 'kit' && !parent && !alt) { x = Math.round(x * 2) / 2; z = Math.round(z * 2) / 2; }
     return { x: r2(x), y: r2(y), z: r2(z), rot, parent, room: app.roomAt(x, z, fy)?.id || null, edge, ...(edge2 && { edge2 }) };
   };
+  function outward(x, z) {
+    const b = builtBox(Object.values(app.entities()).filter(e => e.kind !== 'token')); if (!b) return 0;
+    const dx = x - (b.x0 + b.x1) / 2, dz = z - (b.z0 + b.z1) / 2;
+    return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? Math.PI / 2 : -Math.PI / 2) : (dz >= 0 ? 0 : Math.PI);
+  }
   function nearestWall(world, x, z, fy = 0) {
     let best = null;
     for (const e of world.edges?.values() || []) {
@@ -142,6 +165,7 @@ export function createModes(app) {
     if (m.pawn) return app.pawnTool.placeAt(ray, ground, ev); // a figure, or a group of them (client/pawns.js)
     if (m.share) return app.shareTool.placeAt(ray, ground, ev); // a shared build: its ghost commits as one batch (client/share.js)
     if (m.upload) return app.uploadTool.placeAt(ray, ground, ev); // an uploaded model (client/uploads.js)
+    if (m.exit) return app.exitTool.placeAt(ray, ground, ev); // an area exit being put down (surfaces/exits.js)
     const p = M.placementAt(m.cat, m.size, ray, ground, { alt: ev?.altKey, rot: m.rot });
     if (!p) return;
     if (m.cat.place === 'tile') {
@@ -411,6 +435,7 @@ export function createModes(app) {
       const p = M.placementAt(m.cat, m.size, ray, ground, { alt: ev?.altKey, rot: m.rot });
       ghost.visible = !!p;
       if (p) { ghost.position.set(p.x, p.y, p.z); ghost.rotation.y = p.rot; }
+      if (p && (m.cat.exit || m.cat.mark)) { ghost.traverse(o => o.material?.uniforms?.uColor?.value.set(p.bad ? '#e0564a' : '#8ea7c8')); m.ghostBad = !!p.bad; m.ghostY = p.y; } // (an area exit where the level in view has no floor: red)
       if (m.viaDrag && m.cat.place === 'tile') showWhole(p ? M.floorWholeAt(m.cat, p) : null, p, ev);
     }
     if (rectKind(m)) M.roomMove(ground, ev);

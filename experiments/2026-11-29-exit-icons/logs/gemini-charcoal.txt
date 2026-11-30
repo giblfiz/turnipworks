@@ -1,0 +1,34 @@
+charcoal match exit.relink -> YES - Matches disc size, rim, dark slate ground, chiseled 3D brushwork, top-left lighting, and R1/R2 teal-and-crimson palette; legible at 31 px though the red pin is tiny.
+charcoal match exit.new -> YES - Matches disc size, rim, dark ground, R4's warm cream and chiseled stone brushwork, and top-left lighting; clearly legible at 31 px.
+charcoal match exit.ask -> YES - Matches disc size, rim, dark ground, R3/R4's warm ivory palette, chunky beveled brushwork, and top-left lighting; very legible at 31 px.
+charcoal match exit.oneway -> YES - Matches disc size, rim, dark ground, R3/R4's cream arrow style, R2's crimson accent, and top-left lighting; legible at 31 px with slightly lower contrast on the dark lower arrow.
+charcoal match exit.twoway -> YES - Matches disc size, rim, dark ground, chiseled teal stonework, R3/R4's cream and amber arrow palette, and top-left lighting; legible at 31 px.
+charcoal match exit.use.all -> YES - Matches disc size, rim, dark ground, R1's glossy teal pawn styling and palette, beveled arrow brushwork, and top-left lighting; very legible at 31 px.
+charcoal match exit.use.gm -> YES - Matches disc size, rim, dark ground, R3's warm ochre wood brushwork and palette, beveled arrow, and top-left lighting; very legible at 31 px.
+charcoal match exit.use.locked -> YES - Matches disc size, rim, dark ground, R3/R4's chiseled metal/stone brushwork, warm gold accent palette, and top-left lighting; very legible at 31 px.
+charcoal match exit.goto -> YES - Matches disc size, rim, dark ground, R1/R3's warm brass/wood and teal stone palette, painterly 3D bevels, and top-left lighting; legible at 31 px though the distant archway is small.
+charcoal match exit.unlink -> YES - Matches R1-R4 in disc size, thin top-left-lit blue-grey rim, dark textured slate ground, chunky painterly brushwork, underside shadow, and bone/teal/crimson palette; legible at 31 px.
+charcoal match pawn.exit -> YES - Matches R1-R4 in disc size, metallic rim, dark slate ground, top-left lighting, and painterly style, directly echoing R1's teal pawn atop a chiseled steel-blue arrow; legible at 31 px.
+charcoal match exit.tint.slate -> YES - Matches R1-R4 in disc size, rim, dark textured ground, mottled brushwork, drop shadow, and muted steel-blue fill with R3/R4's bone-ivory bevel highlight; very legible at 31 px.
+charcoal match exit.tint.sage -> YES - Recolored sage-green variant of C that preserves the exact disc size, rim, dark slate ground, mottled painterly texture, ivory bevel highlight, and lighting of the set; very legible at 31 px.
+charcoal match exit.tint.sand -> YES - Recolored golden-amber variant of C that keeps the set's disc size, rim, dark slate ground, brushwork, ivory bevel edge, and warm ochre palette akin to R1/R3; very legible at 31 px.
+charcoal match exit.tint.rose -> YES - Recolored dusty-red variant of C that retains the exact disc size, rim, dark slate ground, mottled brushwork, ivory bevel edge, and drop shadow in a muted crimson-family hue; very legible at 31 px.
+charcoal match exit.tint.lilac -> YES - Recolored muted-lavender variant of C with identical disc size, rim, dark slate ground, painterly bevel texture, ivory edge highlight, and drop shadow (slightly more pastel in hue, but same rendering and template); very legible at 31 px.
+charcoal match exit.tint.steel -> YES - Recolored stone-grey variant of C matching the set's disc size, rim, dark slate ground, mottled brushwork, ivory bevel highlight, and R4's cool grey stone palette; very legible at 31 px.
+charcoal exit.ask -> Set or trigger a travel message/prompt on a transition (high)
+charcoal exit.new -> Add/create a portal or doorway transition link (high)
+charcoal exit.relink -> Link transition/exit to a location on another map or scene (high)
+charcoal exit.twoway -> Two-way portal link between two doorways (high)
+charcoal exit.use.all -> Group/party transition (move multiple pawns together) (high)
+charcoal exit.oneway -> One-way transition/portal (no return path) (high)
+charcoal exit.unlink -> Unlink piece (high)
+charcoal pawn.exit -> Move piece (medium)
+charcoal exit.tint.slate -> Nudge or move piece in direction (medium)
+charcoal exit.use.locked -> Lock piece movement (high)
+charcoal exit.use.gm -> Reveal piece from GM screen (medium)
+charcoal exit.goto -> Focus view or check line of sight (medium)
+charcoal exit.tint.sand -> Move piece / draw yellow directional arrow (low)
+charcoal exit.tint.rose -> Move piece / draw red directional arrow (low)
+charcoal exit.tint.steel -> Move piece / draw grey-blue directional arrow (low)
+charcoal exit.tint.sage -> Move piece / draw green directional arrow (low)
+charcoal exit.tint.lilac -> Move piece / draw purple directional arrow (low)

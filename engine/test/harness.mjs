@@ -150,7 +150,8 @@ await Promise.all(workers);
 
 // ---- convergence ----
 const rt = () => relay.campaigns.get(C.campaign);
-const same = (c, t) => { const v = c.view(t), R = rt().state.areas[t]; return v && stableStringify([v.seq, v.entities]) === stableStringify([R.seq, R.entities]); };
+const noEntrance = (E) => Object.fromEntries(Object.entries(E || {}).filter(([, e]) => e.place !== 'arrival')); // (the area's entrance is the GM's alone: players are never sent it, core/travel.js)
+const same = (c, t) => { const v = c.view(t), R = rt().state.areas[t]; return v && stableStringify([v.seq, noEntrance(v.entities)]) === stableStringify([R.seq, noEntrance(R.entities)]); };
 const settleMs = await until(() => clients.every(c => c.status === 'live' && c.pendingCount() === 0 && same(c, T1)) && same(gm, T2), 15000, 'convergence');
 console.log('results:');
 ok(settleMs >= 0, `all ${clients.length} clients converged to the relay state ${settleMs} ms after the storm stopped`);

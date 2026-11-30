@@ -480,6 +480,12 @@ def main():
             head = html.split('<div id="twl">')[0]
             check('<script type="module"' not in head and 'rel="stylesheet"' not in head and ' src=' not in head, 'I2 nothing before the loading screen in the page waits on another request')
             check('rel="icon"' in html and 'mark.svg' in html.split('rel="icon"')[1][:80], 'I3 the mark is the page icon')
+            # I4 (2026-11-29) the phone arrival's sheet is in the page itself, so its first moment (index.html, before client/phone.js
+            # has arrived) already shows the first beat: three beats in big type, the first up; no ticks or small print among
+            # them; the invite line and the footer only in the tail (the strip and the reopened sheet)
+            sheet = html.split('<section id="arrive"')[1].split('</section>')[0]; beats = sheet.split('class="sh-beats"')[1].split('class="sh-tail"')[0]; tail = sheet.split('class="sh-tail"')[1]
+            check(beats.count('class="sh-beat') == 3 and 'class="sh-beat on" data-beat="1"' in beats and 'sh-ticks' not in sheet and 'sh-foot"' not in beats and 'sh-join' not in beats and 'sh-foot"' in tail and 'sh-join' in tail and 'easier with a mouse' not in sheet,
+                  'I4 the phone sheet: three beats in the page, the first up before any script; ticks and small print gone; the invite line and the footer in the tail only')
 
         browser.close()
     bad = [r for r in results if not r[0]]

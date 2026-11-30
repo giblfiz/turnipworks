@@ -10,6 +10,8 @@ import { seesLabels, stripEntity } from '../core/labels.js';
 import { piecesOf, polyFeet } from '../core/footprint.js';
 import * as H from '../core/height.js';
 import { stairsOf, stairInfo, stairEnds, stairTop, stairBase, isConnector } from '../core/stairs.js';
+import { isExit, destOf, exitUse, exitsInto } from '../core/exits.js';
+import { isArrivalMark, isLanding, entranceOf } from '../core/travel.js';
 import { FIGURES, findFigures, figureArgs, brief as figBrief } from './figures.js';
 import { parseSize, sizeStep, squaresOf, sizeWord, SIZE_MAX } from '../core/size.js';
 import { forPlayers as turnsForPlayers, turnRows, keyOfPawn, keyPawns, bonusOf, isTurnKey, turnKeyOf } from '../core/turns.js';
@@ -117,9 +119,13 @@ export function areaForLlm(rt, seat, area) {
     })),
     // stairs and ladders: what each joins and where its two ends are (a pawn crosses with token.move&stair=ID)
     stairs: stairsOf(seen).map(s => stairFor(rt, seen, s)),
+    // area exits (core/exits.js): where each leads as this seat may know it, and how a pawn goes (travel&via=ID)
+    exits: exitsForLlm(rt, seat, area, es),
     // each thing's catalog piece ("cat"), and when it applies: light (its kind), lit, radius (feet, in the dark), open (a
     // door, chest, shutter), locked, pinned, faction (2026-10-20)
-    objects: es.filter(e => e.kind === 'object').map(e => ({ id: e.id, name: e.name, x: round(e.x), z: round(e.z), y: round(e.y || 0), ...(isConnector(e) && { stair: true }), ...(quatOfEntity(e) && { quat: quatOfEntity(e) }), ...(e.room && { room: e.room }), ...(e.hidden && { hidden: true }), ...thingFor(rt, e) })),
+    // the area's ENTRANCE and the one-way exits' LANDINGS (core/travel.js): the GM side only (players are never sent them)
+    ...arrivalsForLlm(rt, seat, area, es),
+    objects: es.filter(e => e.kind === 'object' && !isArrivalMark(e)).map(e => ({ id: e.id, name: e.name, x: round(e.x), z: round(e.z), y: round(e.y || 0), ...(isConnector(e) && { stair: true }), ...(quatOfEntity(e) && { quat: quatOfEntity(e) }), ...(e.room && { room: e.room }), ...(e.hidden && { hidden: true }), ...thingFor(rt, e) })),
     // measuring templates kept on the table (docs/RULERS.md), water, and the walls someone edited (a gap, a door swapped)
     templates: es.filter(e => e.kind === 'template').map(e => templateFor(rt, e)),
     water: es.filter(e => e.kind === 'water').map(e => ({ id: e.id, kind: e.body?.kind, points: e.body?.pts?.length || 0, ...(e.hidden && { hidden: true }) })),
@@ -139,6 +145,36 @@ const templateFor = (rt, e) => ({ id: e.id, shape: e.shape, x: round(e.x), z: ro
 // a room's faction: its own, its building's, or its type's default (core/factions.js effectiveFaction); own: true when set on it
 function factionField(rt, seen, e) { let f = null; try { f = rt.roomgen?.factionOf?.(seen, e) || null; } catch { } return f ? { faction: f, ...(e.recipe?.flavor && { factionOwn: true }) } : {}; }
 const typeLabel = (rt, type) => { const m = rt._typeLabels || (rt._typeLabels = new Map((rt.roomgen?.typeList || []).map(t => [t.key, t.label]))); return m.get(type) || type; };
+// AREA EXITS AS AN AI SEAT READS THEM (2026-11-27, core/exits.js): each exit it can see, where it lies, where it leads as
+// far as this seat may know (the GM side: the far exit or spot too; a player-side seat: the area's id and name, only when
+// it may see that area, else "leadsTo": null), who may use it, and the exact command that takes a pawn standing on it
+// there. A hidden exit is not listed for the player side (it is a hidden thing).
+function exitsForLlm(rt, seat, area, es) {
+  const gm = isGmSide(rt.state, seat), sees = (t) => canSee(rt.state, seat, t), name = (t) => rt.state.areas[t]?.name || t;
+  return es.filter(isExit).map(e => {
+    const D = destOf(rt.state, area, e.id), known = D && (gm || sees(D.area)), use = exitUse(e);
+    const into = gm ? exitsInto(rt.state, area, e.id).filter(p => !(D?.exit && p.exit.id === D.exit.id)) : [];
+    return {
+      id: e.id, x: round(e.x), z: round(e.z), y: round(e.y || 0), ...(e.room && { room: e.room }), ...(e.hidden && { hidden: true }),
+      leadsTo: known ? { area: D.area, areaName: name(D.area), ...(D.area === area && { sameArea: true }), ...(gm && (D.exit ? { exit: D.exit.id, twoWay: D.twoWay } : { arrives: D.by === 'arrival' ? 'entrance' : D.by, ...(D.landing && { landing: D.landing }) })) } : null,
+      ...(gm && into.length && { wayBackFrom: into.map(p => ({ area: p.area, exit: p.exit.id })) }),
+      who: use === 'all' ? 'everyone' : use === 'gm' ? 'the GM only' : 'nobody (locked)', ...(e.exit.ask && { asks: true }),
+      ...(known && use !== 'locked' && (gm || use === 'all') && { go: `travel&id=PAWN_ID&from=${area}&to=${D.area}&via=${e.id}` }),
+    };
+  });
+}
+// THE ENTRANCE AND THE LANDINGS AS AN AI GM READS THEM (2026-11-29, core/travel.js): where pawns sent to this area with no
+// spot of their own arrive (travel without x, z; a one-way exit with no landing; Send to area), the way they then face, and
+// each one-way exit's own landing. Hidden things, so a player-side seat is never sent them: `es` is what this seat sees.
+const deg = (r) => Math.round(((r || 0) * 180 / Math.PI) * 10) / 10;
+function arrivalsForLlm(rt, seat, area, es) {
+  if (!isGmSide(rt.state, seat)) return {};
+  const seen = Object.fromEntries(es.map(e => [e.id, e])), ent = entranceOf(seen), lands = es.filter(isLanding), name = (t) => rt.state.areas[t]?.name || t;
+  return {
+    ...(ent && { entrance: { id: ent.id, x: round(ent.x), z: round(ent.z), y: round(ent.y || 0), rot: round(ent.rot || 0), facingDeg: deg(ent.rot), says: 'The area entrance (GM only): a pawn sent here with no spot of its own arrives on the nearest free square to it, facing its way. Move it with object.move (it cannot be deleted).' } }),
+    ...(lands.length && { landings: lands.map(L => ({ id: L.id, x: round(L.x), z: round(L.z), y: round(L.y || 0), rot: round(L.rot || 0), forExit: L.landing?.exit || null, fromArea: L.landing?.area || null, fromAreaName: L.landing ? name(L.landing.area) : null, used: rt.state.areas[L.landing?.area]?.entities?.[L.landing?.exit]?.exit?.to?.landing === L.id })) }),
+  };
+}
 // what a seat may see of an area, labels and GM notes already taken out for those who may not have them
 function seenOf(rt, seat, area) {
   const T = rt.state.areas[area], labels = seesLabels(rt.state, seat, area);
@@ -198,6 +234,8 @@ export function sceneForLlm(rt, seat, area) {
     lights: things.map(o => [o, lightOf(rt, o)]).filter(([, L]) => L).map(([o, L]) => ({ ...named(o), lit: L.lit, kind: L.kind, radius: L.radius, ...(o.locked && { locked: true }), ...(o.hidden && { hidden: true }) })),
     doors: [...things.filter(o => opens(rt, o)).map(o => ({ ...named(o), open: !!o.open, ...(o.locked && { locked: true }), ...(o.hidden && { hidden: true }) })), ...generatedDoorsFor(rt, seat, area)],
     stairs: stairsOf(seen).map(s => { const i = stairFor(rt, seen, s); return { id: i.id, kind: i.kind, from: i.from, to: i.to, ends: i.ends, says: i.says, works: i.works, ...(!i.works && { problem: i.problem, why: i.why, ...(i.note && { note: i.note }) }) }; }),
+    ...(es.some(isExit) && { exits: exitsForLlm(rt, seat, area, es) }),
+    ...arrivalsForLlm(rt, seat, area, es),
     ...(es.some(e => e.kind === 'template') && { templates: es.filter(e => e.kind === 'template').map(e => templateFor(rt, e)) }),
     ...turnsForLlm(rt, seat, T, seen, actAs),
     chat: (T.chat || []).slice(-5).map(c => ({ by: seats[c.by]?.name || c.by, text: c.text, ...(c.roll && { roll: withTally(c.roll) }) })),

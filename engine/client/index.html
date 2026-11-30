@@ -49,7 +49,7 @@ html { background: #2c2823; }
 .twl-words > span.on { opacity: 1; }
 .twl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .twl-fail { display: none; gap: 14px; justify-items: center; text-wrap: balance; }
-.twl-detail { max-width: min(36em, 92vw); font-size: 11px; opacity: 0.6; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.twl-detail { max-width: min(36em, 92vw); white-space: pre-line; font-size: 11px; opacity: 0.6; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .twl-fail button { font: inherit; font-weight: 600; color: #2c2823; background: #f6ead2; border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
 #twl.failed { pointer-events: auto; } #twl.failed .twl-fail { display: grid; } #twl.failed .twl-bar, #twl.failed .twl-words { display: none; } #twl.failed .twl-mark { animation: none; }
 /* the small version (the table is reconnecting): a pill low in the middle, clear of the bar, the area's buttons and the chat; never in the way */
@@ -81,55 +81,111 @@ html { background: #2c2823; }
   background: #a23a6c; color: #f6ead2; font: 800 11px/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .24em; text-indent: .24em; text-align: center;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
 #tw-dev[hidden] { display: none; }
-/* THE PHONE FRONT DOOR (2026-11-24; client/phone.js; docs/UI.md "The phone front door"). Here, not in style.css, so it
-   paints with the first bytes. The ad's end card's colours (the loading screen's): dark, warm ink, gold ticks. */
-#front { display: none; }
-html.tw-front, html.tw-front body { height: auto; min-height: 100%; overflow: auto; overflow-x: hidden; background: #1d1a16; touch-action: manipulation; position: static; }
-html.tw-front body > :not(#front):not(script):not(#tw-dev) { display: none !important; }
-html.tw-front #front { display: block; box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
-  color: #f6ead2; font: 16px/1.45 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
-#front *, #front *::before { box-sizing: border-box; }
-#front .fd-top { display: flex; align-items: center; gap: 9px; font: 700 19px/1 Georgia, 'Iowan Old Style', serif; letter-spacing: .02em; }
-#front .fd-top .fd-mark { width: 30px; height: 30px; flex: none; overflow: visible; }
-#front .fd-hero { display: grid; grid-template-columns: minmax(104px, 36%) 1fr; gap: 14px; align-items: center; margin: 14px 0 16px; }
-#front .fd-film { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: #2c2620 center / cover no-repeat; box-shadow: 0 0 0 1px rgba(246, 234, 210, .14); }
-#front .fd-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
-#front .fd-play { position: absolute; inset: auto 6px 6px auto; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(20, 16, 12, .7); color: #f6ead2; display: grid; place-items: center; }
-#front .fd-play[hidden] { display: none; }
-#front h1 { margin: 0 0 10px; font-size: clamp(19px, 5.4vw, 24px); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
-#front .fd-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 15px; font-weight: 600; }
-#front .fd-ticks li { display: flex; align-items: baseline; gap: 7px; }
-#front .fd-ticks li::before { content: '✓'; color: #e0b04a; font-weight: 800; }
-#front .fd-ask { padding: 14px; border-radius: 14px; background: #2a2520; box-shadow: 0 0 0 1px rgba(246, 234, 210, .12); }
-#front h2 { margin: 0 0 10px; font-size: 16px; line-height: 1.3; font-weight: 650; text-wrap: balance; }
-#front button, #front .fd-here { font: inherit; -webkit-tap-highlight-color: transparent; cursor: pointer; }
-#front button svg, #front a svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#front .fd-primary { display: flex; width: 100%; min-height: 54px; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 11px; background: #e0b04a; color: #1d1a16; font-size: 17px; font-weight: 700; }
-#front .fd-primary:active { background: #c99a37; }
-#front .fd-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-#front .fd-row button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; padding: 6px 4px; border: 0; border-radius: 10px; background: #3a332b; color: #f6ead2; font-size: 14px; font-weight: 600; line-height: 1.15; text-align: center; }
-#front .fd-row button:active, #front .fd-row button[aria-expanded=true] { background: #4a4136; }
-#front.no-share .fd-primary { display: none; }
-#front.no-share .fd-row { margin-top: 0; }
-#front form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
-#front form[hidden] { display: none; }
-#front input[type=email] { min-width: 0; height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(246, 234, 210, .28); background: #1d1a16; color: #f6ead2; font: inherit; font-size: 16px; }
-#front form button { height: 48px; padding: 0 16px; border: 0; border-radius: 10px; background: #e0b04a; color: #1d1a16; font-weight: 700; }
-#front .fd-foot2 { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-size: 13px; color: #cbbd9f; }
-#front .fd-foot2 label { display: flex; align-items: center; gap: 6px; }
-#front .fd-foot2 input { width: 18px; height: 18px; }
-#front a { color: #e0b04a; }
-#front .fd-msg { margin: 10px 0 0; min-height: 0; font-size: 14px; color: #e9dcc0; }
-#front .fd-msg:empty { display: none; }
-#front .fd-msg.bad { color: #f0a08a; }
-#front .fd-msg.ok { color: #b8e0a0; }
-#front .fd-here { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; min-height: 40px; color: #e9dcc0; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
-#front .fd-phone { margin: 22px 2px 0; font-size: 15px; color: #e9dcc0; }
-#front .fd-phone p { margin: 0 0 10px; }
-#front .fd-phone b { color: #f6ead2; }
-#front .fd-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 22px 2px 0; font-size: 14px; }
-#front .fd-foot a { color: #cbbd9f; }
-@media (max-width: 350px) { #front .fd-hero { grid-template-columns: 96px 1fr; } #front .fd-row button { font-size: 13px; } }
+/* THE PHONE ARRIVAL'S SHEET AND PILL (2026-11-25; client/phone.js; docs/UI.md "The phone arrival"). Here, not in style.css,
+   so they paint with the page. A new phone goes straight into a table of its own; the sheet sits over the game while it
+   loads (2026-11-29: three beats in big type scrolling up like credits, a thin line of real progress), then a strip once the
+   beats have played out and the game is ready, or at once at a touch on the game (data-stage). Its ✕ makes it the pill, which opens it again. After the visitor's first real action the strip (or the
+   pill) asks "Nice. Want this on your computer?". The ad's end card's colours: dark, warm ink, gold. */
+#arrive, #pill { display: none; }
+html.tw-sheet-on #arrive { display: block; }
+html.tw-pill-on #pill { display: flex; }
+#arrive { --sh-y: 100%; position: fixed; z-index: 1002; left: 0; right: 0; bottom: 0; height: 100dvh; box-sizing: border-box; max-width: 640px; margin: 0 auto;
+  transform: translateY(var(--sh-y)); transition: transform .48s cubic-bezier(.2, .8, .2, 1); will-change: transform;
+  background: #1d1a16; color: #f6ead2; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 28px rgba(0, 0, 0, .45);
+  font: 15px/1.4 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-text-size-adjust: 100%; overflow: hidden; touch-action: manipulation; }
+#arrive[data-stage=full] { --sh-y: 0px; border-radius: 0; }
+#arrive[data-stage=half] { --sh-y: 50%; }
+#arrive[data-stage=strip], #arrive[data-stage=ask] { --sh-y: calc(100% - var(--sh-peek, 112px)); }
+#arrive[data-stage=gone] { --sh-y: 100%; }
+@media (prefers-reduced-motion: reduce) { #arrive { transition: none; } }
+.reduce-motion #arrive { transition: none; }
+#arrive *, #arrive *::before { box-sizing: border-box; }
+#arrive .sh-in { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+#arrive[data-stage=strip] .sh-in, #arrive[data-stage=ask] .sh-in { overflow: hidden; }
+#arrive[data-stage=full] .sh-in { padding-top: env(safe-area-inset-top); }
+/* real progress: the bytes and pieces of the game arriving (client/phone.js), never a timer */
+#arrive .sh-prog { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(246, 234, 210, .12); }
+#arrive .sh-prog i { display: block; height: 100%; width: 100%; background: #e0b04a; transform-origin: 0 50%; transform: scaleX(var(--sh-p, 0)); transition: transform .3s linear; }
+#arrive.ready .sh-prog { opacity: 0; transition: opacity .4s; }
+#arrive .sh-grab { width: 38px; height: 4px; margin: 8px auto 4px; border-radius: 2px; background: rgba(246, 234, 210, .28); }
+#arrive[data-stage=full] .sh-grab { visibility: hidden; }
+#arrive .sh-head { position: relative; display: grid; grid-template-columns: 34px 1fr 40px; gap: 10px; align-items: start; padding: 4px 0 10px; }
+#arrive .sh-mark { width: 34px; height: 34px; overflow: visible; }
+#arrive h1 { margin: 1px 0 4px; font-size: 17px; line-height: 1.22; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+#arrive .sh-x { width: 40px; height: 40px; margin: -4px -6px 0 0; border: 0; border-radius: 50%; background: transparent; color: #cbbd9f; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#arrive .sh-x:active { background: rgba(246, 234, 210, .1); }
+#arrive svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* the status words are for a screen reader only: on screen, the thin line at the top says how far the load has got */
+#arrive .sh-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* THE BEATS (Harry 2026-11-29): while it loads, three beats in big type scroll up like credits: each comes in from below,
+   holds, and goes up and out of the top as the next comes in (client/phone.js beats(): the pace; reduced motion: a
+   crossfade). 1 the mark and the line, 2 the film, 3 the second line. Only in the full sheet; the reopened sheet shows
+   the film, still looping, over the invite line and the footer. */
+#arrive .sh-beats { display: none; }
+#arrive[data-stage=full] .sh-beats { display: block; position: absolute; inset: 0; overflow: hidden; }
+#arrive[data-stage=full] .sh-head > :not(.sh-x) { visibility: hidden; }
+#arrive[data-stage=full] .sh-head { z-index: 2; }
+#arrive .sh-beat { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 56px 22px calc(40px + env(safe-area-inset-bottom)); text-align: center;
+  transform: translateY(100%); transition: transform 1.1s cubic-bezier(.45, 0, .25, 1); will-change: transform; }
+#arrive .sh-beat.on { transform: translateY(0); }
+#arrive .sh-beat[data-beat="2"] { padding-left: 8px; padding-right: 8px; }
+#arrive .sh-beat.up { transform: translateY(-100%); }
+#arrive .sh-bigmark { width: clamp(72px, 22vw, 112px); height: auto; overflow: visible; }
+#arrive .sh-big { margin: 0; max-width: 15ch; font-size: clamp(32px, 9.2vw, 46px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; color: #f6ead2; }
+@media (orientation: landscape) and (max-height: 540px) { #arrive .sh-big { max-width: 22ch; font-size: clamp(28px, 7.5dvh, 40px); } #arrive .sh-bigmark { width: 16dvh; } #arrive .sh-beat { gap: 12px; padding-top: 40px; } }
+@media (prefers-reduced-motion: reduce) { #arrive .sh-beat, #arrive .sh-beat.on, #arrive .sh-beat.up { transform: none; opacity: 0; transition: opacity .7s ease; } #arrive .sh-beat.on { opacity: 1; } }
+.reduce-motion #arrive .sh-beat, .reduce-motion #arrive .sh-beat.on, .reduce-motion #arrive .sh-beat.up { transform: none; opacity: 0; transition: opacity .7s ease; } .reduce-motion #arrive .sh-beat.on { opacity: 1; }
+#arrive .sh-film { position: relative; width: min(94%, calc((100dvh - 120px) * 4 / 5)); aspect-ratio: 4 / 5; margin: 0 auto; border-radius: 14px; overflow: hidden; background: #2c2620 center / cover no-repeat; box-shadow: 0 0 0 1px rgba(246, 234, 210, .14); }
+#arrive .sh-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the reopened sheet: the film, a little smaller, in the flow */
+#arrive[data-stage=half] .sh-beats { display: block; }
+#arrive[data-stage=half] .sh-beat { display: none; }
+#arrive[data-stage=half] .sh-beat[data-beat="2"] { display: block; position: static; transform: none; padding: 0; transition: none; }
+#arrive[data-stage=half] .sh-film { width: min(56%, 30dvh); }
+/* the tail: the invite line and the footer, in the strip and the reopened sheet only */
+#arrive .sh-tail { display: none; padding: 0 2px 4px; }
+#arrive[data-stage=strip] .sh-tail, #arrive[data-stage=half] .sh-tail { display: block; }
+#arrive[data-stage=half] .sh-tail { margin-top: 16px; }
+#arrive .sh-join { display: inline-block; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(224, 176, 74, .55); }
+#arrive .sh-foot { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; font-size: 13px; }
+#arrive a { color: #e0b04a; }
+#arrive .sh-foot a { color: #cbbd9f; }
+/* the ask (after the first real action only) */
+#arrive .sh-ask { display: none; padding: 2px 0 12px; }
+#arrive[data-stage=ask] .sh-ask { display: block; }
+#arrive[data-stage=ask] .sh-head { display: none; }
+#arrive .sh-ask { position: relative; } #arrive .sh-ask .sh-x { position: absolute; top: -2px; right: 0; }
+#arrive .sh-ask h2 { padding-right: 40px; }
+#arrive .sh-ask h2 { margin: 0 0 10px; font-size: 17px; line-height: 1.25; font-weight: 700; }
+#arrive .sh-ask h2 small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: #cbbd9f; }
+#arrive .sh-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#arrive .sh-btns button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; padding: 6px 4px; border: 0; border-radius: 11px; background: #3a332b; color: #f6ead2; font: 600 14px/1.15 inherit; font-family: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#arrive .sh-btns button.primary { background: #e0b04a; color: #1d1a16; font-weight: 700; }
+#arrive .sh-btns button:active, #arrive .sh-btns button[aria-expanded=true] { filter: brightness(1.15); }
+#arrive.no-share .sh-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#arrive.no-share #shShare { display: none; }
+#arrive form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+#arrive form[hidden] { display: none; }
+#arrive input[type=email] { min-width: 0; height: 46px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(246, 234, 210, .28); background: #2a2520; color: #f6ead2; font: inherit; font-size: 16px; }
+#arrive form button { height: 46px; padding: 0 16px; border: 0; border-radius: 10px; background: #e0b04a; color: #1d1a16; font: 700 15px inherit; font-family: inherit; }
+#arrive .sh-foot2 { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-size: 13px; color: #cbbd9f; }
+#arrive .sh-foot2 label { display: flex; align-items: center; gap: 6px; }
+#arrive .sh-foot2 input { width: 18px; height: 18px; }
+#arrive .sh-msg { margin: 8px 0 0; font-size: 14px; color: #e9dcc0; }
+#arrive .sh-msg:empty { display: none; }
+#arrive .sh-msg.bad { color: #f0a08a; } #arrive .sh-msg.ok { color: #b8e0a0; }
+/* half: the loading screen's own words and bar move up into the half the sheet leaves */
+html.tw-sheet-half #twl .twl-in { transform: translateY(-24dvh); transition: transform .48s cubic-bezier(.2, .8, .2, 1); }
+/* the pill: small, top right, just under the game's own buttons (the bottom is the game's: the chat, a tool's chip; the row
+   of buttons beside it is too short for "Nice! On your computer?"); the sheet again when tapped; out of the way while the
+   bar is open */
+html:has(#bar.open) #pill { display: none; }
+#pill { position: fixed; z-index: 1001; right: 10px; top: calc(134px + env(safe-area-inset-top)); align-items: center; gap: 7px; height: 40px; padding: 0 14px 0 8px; border: 0; border-radius: 20px;
+  background: rgba(29, 26, 22, .92); color: #f6ead2; box-shadow: 0 2px 10px rgba(0, 0, 0, .4), 0 0 0 1px rgba(246, 234, 210, .16); font: 650 14px/1 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#pill svg { width: 26px; height: 26px; overflow: visible; }
+#pill.ask { background: #e0b04a; color: #1d1a16; }
+#pill.ask .pl-mark { display: none; }
+#pill .pl-up { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 <script>window.TW_V = 'dev';</script>
 <!-- BEYOND20 (2026-10-29; docs/BEYOND20.md): the browser extension, when a player has added this site to its custom
@@ -139,13 +195,15 @@ html.tw-front #front { display: block; box-sizing: border-box; max-width: 560px;
 <!-- A PHONE (2026-10-24; docs/UI.md "On a phone", "The phone front door"). A phone is a small screen (the short side at most
      540 px) with a touch pointer only. In the game it is laid out for a phone: html.tw-hand (style.css "on a phone";
      client/handheld.js), and ?hand=1 / ?hand=0 force that (tests, a look on a computer).
-     THE FRONT DOOR (2026-11-24, v2): a NEW phone at the front door (window.TW_PHONE) gets #front below instead of the
-     game: what this is, three ticks, and ways to send itself the link for a computer (client/phone.js), with "Or try it
-     on this phone" one tap away. It paints from this file alone (no script, no game download: 0 of ~40 ad-click phones
-     used the old 8 s banner over the start form, and 38% never got past the game's ~9 s load to see it). Not for a seat
-     link (#s=…: someone's table), not once this browser remembers a game (tw.games: a returning GM), not after "try it on
-     this phone" (tw.phone.ok, 30 days); ?phone=1 / ?phone=0 force it. 2026-10-24 to 11-24 it was a banner over the game;
-     before that, a page that said "Built for your computer". -->
+     THE PHONE ARRIVAL (2026-11-25; docs/UI.md "The phone arrival"; Harry, on the v2 front door: "It looks like we just
+     threw an extra barrier up in front of our users"). A NEW phone at the front door (window.TW_PHONE) goes straight into
+     a table of its own: this script asks the relay for it at once (POST /campaigns {starter: 'phone'}: a starter table, its
+     GM seat and the visitor's arm, relay/starter.js and relay/bandit.js), the game loads behind from the first second, and
+     client/phone.js lays the sheet (or, by the arm, only a pill) over it. Never the start form, never "which table", and
+     nothing asked before the visitor has done something real. Not for a seat link (#s=…: someone's table), not once this
+     browser remembers a game (tw.games: a returning visitor goes back to it, as before); ?phone=1 / ?phone=0 force it,
+     ?arm=A|B forces an arm (tests; marked forced, out of the bandit's count). 2026-11-24 to 11-25 a page that offered to
+     send the link to a computer; 2026-10-24 to 11-24 a banner over the start form; before that "Built for your computer". -->
 <script>
 (function () {
   var q = new URLSearchParams(location.search), h = location.hash || '', hand = false;
@@ -157,22 +215,51 @@ html.tw-front #front { display: block; box-sizing: border-box; max-width: 560px;
   window.TW_TOUCH = q.get('hand') === '0' ? false : touch;
   window.TW_PHONE = (function () {
     try {
-      if (q.get('phone') === '1') return true;
-      if (q.get('phone') === '0' || q.get('hand') || /(^#|&)s=/.test(h)) return false; // (a forced ?hand= wants the game's phone layout)
-      if (h === '#tw-phone-ok') { history.replaceState(history.state, '', location.pathname + location.search); return false; }
-      try { var ok = Number(localStorage.getItem('tw.phone.ok')); if (ok && Date.now() - ok < 30 * 86400e3) return false; } catch (e) { }
-      try { if (hand && (JSON.parse(localStorage.getItem('tw.games') || '[]') || []).length) return false; } catch (e) { }
-      return hand;
+      // ?phone=1 makes this browser count as a NEW phone, never a second one: a seat link or a remembered game still wins
+      // (2026-11-29, Harry's repeat loads of ?phone=1: the page made a fresh starter table and a fresh sheet while main.js
+      // opened the remembered table, so the browser forgot it had been asked and the funnel got an arrival nobody played)
+      var force = q.get('phone') === '1';
+      if (/(^#|&)s=/.test(h) || q.get('ringlab') === '1' || q.get('labellab') === '1') return false; // (the two design labs make their own tables)
+      if (!force && (q.get('phone') === '0' || q.get('hand'))) return false; // (a forced ?hand= wants the game's phone layout)
+      try { if ((hand || force) && (JSON.parse(localStorage.getItem('tw.games') || '[]') || []).length) return false; } catch (e) { }
+      return hand || force;
     } catch (e) { return false; }
   })();
   if (hand) document.documentElement.classList.add('tw-hand');
-  if (window.TW_PHONE) document.documentElement.classList.add('tw-front');
+  if (!window.TW_PHONE) return;
+  // THE TABLE, asked for now (the page is still arriving): what the visit came with (client/landing.js's keys: it notes
+  // and cleans them a moment later; the relay keeps only what it may, relay/funnel.js cleanLanding), the page's own id,
+  // and the arm this browser already has (sticky)
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'rdt_cid', 'msclkid', 'ttclid', 'twclid'];
+  var L = {}, n = 0, arm = null, pg = 'pg_';
+  for (var i = 0; i < KEYS.length; i++) { var v = q.get(KEYS[i]); if (v) { L[KEYS[i]] = v.slice(0, 200); n++; } }
+  try { var r = document.referrer && new URL(document.referrer); if (r && r.host !== location.host && !/(^|\.)turnipworks\.net$/.test(r.hostname)) L.referrer = r.hostname; } catch (e) { }
+  if (n) L.landed = Date.now(); else { try { var old = JSON.parse(localStorage.getItem('tw.landing') || 'null'); if (old && Date.now() - (old.landed || 0) < 30 * 86400e3) L = old; } catch (e) { } }
+  try { arm = localStorage.getItem('tw.phone.arm'); } catch (e) { }
+  var b = crypto.getRandomValues(new Uint8Array(10)); for (var j = 0; j < 10; j++) pg += (b[j] % 36).toString(36);
+  var relay = (q.get('relay') || new URL('/api/tw-relay', location.href).href).replace(/\/$/, '');
+  var body = JSON.stringify({ starter: 'phone', pg: pg, landing: L, arm: arm, armForce: q.get('arm') || null });
+  var ask = function () { return fetch(relay + '/campaigns', { method: 'POST', body: body }).then(function (x) { return x.json(); }).catch(function () { return null; }); }; // (no content-type: a simple request, no preflight)
+  window.twArrival = { pg: pg, at: performance.now(), arm: null, promise: ask().then(function (x) { return x && x.ok ? x : ask(); }) }; // (one retry)
+  document.documentElement.classList.add('tw-arrive');
 })();
 </script>
-<!-- the tuner's FX and settle code import these by bare name; they live in the deployed tuner (../../tuner/) -->
+<!-- the tuner's FX and settle code import these by bare name; they live in the deployed tuner (../../tuner/)
+     THREE.JS IS SERVED FROM HERE (2026-11-29): three@0.170.0 and the addons the game imports live in
+     client/vendor/three-0.170.0/ (byte for byte the npm package jsdelivr served). Some in-app browsers (the Claude Android
+     app's; ad clicks from YouTube) showed "did not finish downloading": one module of the game that cannot be fetched
+     stops all of it, and three.js was the only one from another site. The two prefixes below stay on the CDN only as a
+     fallback for an addon nobody vendored yet; engine/test/threemap.test.mjs fails when the game imports one. -->
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three": "./vendor/three-0.170.0/build/three.module.js",
+  "three/addons/loaders/GLTFLoader.js": "./vendor/three-0.170.0/examples/jsm/loaders/GLTFLoader.js",
+  "three/addons/lines/LineMaterial.js": "./vendor/three-0.170.0/examples/jsm/lines/LineMaterial.js",
+  "three/addons/lines/LineSegments2.js": "./vendor/three-0.170.0/examples/jsm/lines/LineSegments2.js",
+  "three/addons/lines/LineSegmentsGeometry.js": "./vendor/three-0.170.0/examples/jsm/lines/LineSegmentsGeometry.js",
+  "three/addons/math/ConvexHull.js": "./vendor/three-0.170.0/examples/jsm/math/ConvexHull.js",
+  "three/addons/controls/OrbitControls.js": "./vendor/three-0.170.0/examples/jsm/controls/OrbitControls.js",
+  "three/examples/jsm/postprocessing/Pass.js": "./vendor/three-0.170.0/examples/jsm/postprocessing/Pass.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
   "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
   "three-mesh-bvh": "../../tuner/js/vendor/three-mesh-bvh-0.8.3.js",
@@ -187,7 +274,7 @@ html.tw-front #front { display: block; box-sizing: border-box; max-width: 560px;
 <!-- main.js is fetched at once, as the static tag was. AFTER the import map: Firefox refuses an import map once a module
      load or preload has started ("Import maps are not allowed after a module load or preload has started"), and then
      every bare 'three' import fails (2026-10-24, dev broken in Firefox by the phone gate's preload in the head). -->
-<script>if (!window.TW_PHONE) { var mp = document.createElement('link'); mp.rel = 'modulepreload'; mp.href = 'main.js?v=dev'; document.head.append(mp); } /* (the front door loads no game) */</script>
+<script>(function () { var pre = function (href, hi) { var mp = document.createElement('link'); mp.rel = 'modulepreload'; mp.href = href; if (hi) mp.fetchPriority = 'high'; document.head.append(mp); }; if (window.TW_PHONE) pre('phone.js?v=dev', true); pre('main.js?v=dev'); })(); /* (a phone's arrival loads the game at once too; its sheet's code first: on a slow line the game's own files would hold it back) */</script>
 </head>
 <body>
 <div id="tw-dev" hidden aria-hidden="true">DEV</div>
@@ -210,45 +297,76 @@ html.tw-front #front { display: block; box-sizing: border-box; max-width: 560px;
   </div>
   <div class="twl-ver" id="twl-ver"></div>
 </div>
-<!-- THE PHONE FRONT DOOR (2026-11-24; client/phone.js wires it; style in the head; docs/UI.md "The phone front door"). After the
-     loading screen, so nothing before that screen asks for anything (browser_loading I2); the mark is drawn inline. -->
-<main id="front" aria-labelledby="fdWhat">
-  <header class="fd-top"><svg class="fd-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+<!-- THE PHONE ARRIVAL'S SHEET AND PILL (2026-11-25; client/phone.js wires them; style in the head; docs/UI.md "The phone
+     arrival"). After the loading screen, so nothing before that screen asks for anything (browser_loading I2): the sheet
+     only ever asks after the visitor's first real action. The mark is drawn inline (its own gradient ids). -->
+<section id="arrive" data-stage="gone" aria-label="Turnip Works">
+  <div class="sh-prog" aria-hidden="true"><i></i></div>
+  <div class="sh-in">
+    <div class="sh-grab" aria-hidden="true"></div>
+    <header class="sh-head"><svg class="sh-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
 <defs><linearGradient id="twm-f" x1="0" y1="0" x2="0" y2="1"><stop offset=".38" stop-color="#a23a6c"/><stop offset=".66" stop-color="#f6ead2"/></linearGradient></defs>
 <g fill="#e0b04a" stroke="#201a15" stroke-width="2.2" stroke-linejoin="round"><g transform="rotate(-45 32 34)"><path fill-rule="evenodd" d="M28.5-5V5h7V-5L41-2a9.500 9.500 0 0 1-5.800 15v44.300a6.500 6.500 0 1 1-6.400 0V13A9.500 9.500 0 0 1 23-2zM32 60.300a2.700 2.700 0 1 0 .01 0z"/></g><g transform="rotate(45 32 34)"><path fill-rule="evenodd" d="M28.5-5V5h7V-5L41-2a9.500 9.500 0 0 1-5.800 15v44.300a6.500 6.500 0 1 1-6.400 0V13A9.500 9.500 0 0 1 23-2zM32 60.300a2.700 2.700 0 1 0 .01 0z"/></g></g>
 <g stroke="#201a15" stroke-width="2.2" stroke-linejoin="round">
 <g fill="#5c9a4c"><path d="M31.500 27C25 25 20 19.500 20.500 12c6 1 10.500 6 11 13z"/><path d="M32.500 27C39 25 44 19.500 43.500 12c-6 1-10.500 6-11 13z"/><path d="M32 27c-4-6-4-16 0-22.500 4 6.500 4 16.500 0 22.500z"/></g>
 <path fill="url(#twm-f)" d="M32 59c-1.200-5.500-13.500-8-13.500-20.500C18.500 30.500 24.500 26 32 26s13.500 4.500 13.500 12.500C45.500 51 33.200 53.500 32 59z"/></g>
-<g fill="#2a1420"><ellipse cx="27.4" cy="38" rx="2.5" ry="3.1"/><ellipse cx="36.6" cy="38" rx="2.5" ry="3.1"/></g></svg><span>Turnip Works</span></header>
-  <section class="fd-hero">
-    <div class="fd-film" style="background-image: url('phone/front-poster.jpg?v=dev')"><video id="fdFilm" muted playsinline loop preload="none" poster="phone/front-poster.jpg?v=dev" width="360" height="450" aria-label="Turnip Works in play: an inn is built, a table is moved, a friend joins by link"></video><button class="fd-play" type="button" hidden aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button></div>
-    <div>
-      <h1 id="fdWhat">A free 3D virtual tabletop in your browser.</h1>
-      <ul class="fd-ticks"><li>Free, not freemium</li><li>No account</li><li>Players join by link</li></ul>
+<g fill="#2a1420"><ellipse cx="27.4" cy="38" rx="2.5" ry="3.1"/><ellipse cx="36.6" cy="38" rx="2.5" ry="3.1"/></g></svg>
+      <div><h1 id="shWhat">Your table is ready. Tap anything.</h1></div>
+      <button class="sh-x" id="shX" type="button" aria-label="Hide this"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </header>
+    <div class="sh-ask" id="shAsk" role="region" aria-label="Open your table on a computer">
+      <button class="sh-x" id="shX2" type="button" aria-label="Hide this"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <h2 id="shAskWhat">Nice. Want this on your computer?<small>Your table, as you left it: a link that opens it there.</small></h2>
+      <div class="sh-btns">
+        <button id="shShare" class="primary" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg><span>Share</span></button>
+        <button id="shCopy" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy link</span></button>
+        <button id="shEmail" type="button" aria-expanded="false" aria-controls="shMail"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email</span></button>
+      </div>
+      <form id="shMail" hidden novalidate aria-label="Email yourself the link to your table">
+        <input id="shAddr" type="email" name="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="Email address" aria-label="Your email address" maxlength="254">
+        <button type="submit">Send</button>
+        <div class="sh-foot2"><label><input type="checkbox" name="news"> Occasional Turnip Works news</label><a class="sh-privacy" href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></div>
+      </form>
+      <p id="shMsg" class="sh-msg" aria-live="polite"></p>
     </div>
-  </section>
-  <section class="fd-ask" aria-labelledby="fdAsk">
-    <h2 id="fdAsk">Best on a computer. Send yourself the link.</h2>
-    <button id="fdShare" class="fd-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg><span>Send myself the link</span></button>
-    <div class="fd-row">
-      <button id="fdEmail" type="button" aria-expanded="false" aria-controls="fdMail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email it</span></button>
-      <button id="fdCopy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy link</span></button>
-      <button id="fdIcs" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg><span>Reminder</span></button>
+    <p class="sh-status" id="shStatus" role="status" aria-live="polite">Setting up your table</p>
+    <div class="sh-beats">
+      <div class="sh-beat on" data-beat="1"><svg class="sh-bigmark" viewBox="0 0 64 64" width="96" height="96" aria-hidden="true">
+<defs><linearGradient id="twm-b" x1="0" y1="0" x2="0" y2="1"><stop offset=".38" stop-color="#a23a6c"/><stop offset=".66" stop-color="#f6ead2"/></linearGradient></defs>
+<g fill="#e0b04a" stroke="#201a15" stroke-width="2.2" stroke-linejoin="round"><g transform="rotate(-45 32 34)"><path fill-rule="evenodd" d="M28.5-5V5h7V-5L41-2a9.500 9.500 0 0 1-5.800 15v44.300a6.500 6.500 0 1 1-6.400 0V13A9.500 9.500 0 0 1 23-2zM32 60.300a2.700 2.700 0 1 0 .01 0z"/></g><g transform="rotate(45 32 34)"><path fill-rule="evenodd" d="M28.5-5V5h7V-5L41-2a9.500 9.500 0 0 1-5.800 15v44.300a6.500 6.500 0 1 1-6.400 0V13A9.500 9.500 0 0 1 23-2zM32 60.300a2.700 2.700 0 1 0 .01 0z"/></g></g>
+<g stroke="#201a15" stroke-width="2.2" stroke-linejoin="round">
+<g fill="#5c9a4c"><path d="M31.500 27C25 25 20 19.500 20.500 12c6 1 10.500 6 11 13z"/><path d="M32.500 27C39 25 44 19.500 43.500 12c-6 1-10.500 6-11 13z"/><path d="M32 27c-4-6-4-16 0-22.500 4 6.500 4 16.500 0 22.500z"/></g>
+<path fill="url(#twm-b)" d="M32 59c-1.200-5.500-13.500-8-13.500-20.500C18.500 30.500 24.500 26 32 26s13.500 4.500 13.500 12.500C45.500 51 33.200 53.500 32 59z"/></g>
+<g fill="#2a1420"><ellipse cx="27.4" cy="38" rx="2.5" ry="3.1"/><ellipse cx="36.6" cy="38" rx="2.5" ry="3.1"/></g></svg><p class="sh-big">A free 3D tabletop. Right in your browser.</p></div>
+      <div class="sh-beat" data-beat="2"><div class="sh-film" style="background-image: url('phone/front-poster.jpg?v=dev')"><video id="shFilm" muted playsinline loop preload="none" poster="phone/front-poster.jpg?v=dev" width="360" height="450" aria-label="Turnip Works in play: an inn is built, a table is moved, a friend joins by link"></video></div></div>
+      <div class="sh-beat" data-beat="3"><p class="sh-big">No account. Your players join by link.</p></div>
     </div>
-    <form id="fdMail" hidden novalidate aria-label="Email yourself the link">
-      <input id="fdAddr" type="email" name="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="Email address" aria-label="Your email address" maxlength="254">
-      <button type="submit">Send</button>
-      <div class="fd-foot2"><label><input type="checkbox" name="news"> Occasional Turnip Works news</label><a class="fd-privacy" href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></div>
-    </form>
-    <p id="fdMsg" class="fd-msg" aria-live="polite"></p>
-    <a id="fdHere" class="fd-here" href="#tw-phone-ok">Or try it on this phone <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-  </section>
-  <section class="fd-phone" aria-label="On a phone">
-    <p><b>Joining a game?</b> Open the invite link your GM sent you. Players can play from a phone.</p>
-    <p><b>Running one?</b> You can <a class="fd-here2" href="#tw-phone-ok">start a table on this phone</a> too. Building maps is easier with a mouse.</p>
-  </section>
-  <footer class="fd-foot"><a href="/about">About</a><a href="/features">Features</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
-</main>
+    <div class="sh-tail">
+      <a class="sh-join" href="/manual#invite">Joining a game? Open your invite link</a>
+      <footer class="sh-foot"><a href="/about">About</a><a href="/features">Features</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+    </div>
+  </div>
+</section>
+<button id="pill" type="button" aria-label="Turnip Works: more"><svg class="pl-mark" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+<defs><linearGradient id="twm-p" x1="0" y1="0" x2="0" y2="1"><stop offset=".38" stop-color="#a23a6c"/><stop offset=".66" stop-color="#f6ead2"/></linearGradient></defs>
+<g fill="#e0b04a" stroke="#201a15" stroke-width="2.2" stroke-linejoin="round"><g transform="rotate(-45 32 34)"><path fill-rule="evenodd" d="M28.5-5V5h7V-5L41-2a9.500 9.500 0 0 1-5.800 15v44.300a6.500 6.500 0 1 1-6.400 0V13A9.500 9.500 0 0 1 23-2zM32 60.300a2.700 2.700 0 1 0 .01 0z"/></g><g transform="rotate(45 32 34)"><path fill-rule="evenodd" d="M28.5-5V5h7V-5L41-2a9.500 9.500 0 0 1-5.800 15v44.300a6.500 6.500 0 1 1-6.400 0V13A9.500 9.500 0 0 1 23-2zM32 60.300a2.700 2.700 0 1 0 .01 0z"/></g></g>
+<g stroke="#201a15" stroke-width="2.2" stroke-linejoin="round">
+<g fill="#5c9a4c"><path d="M31.500 27C25 25 20 19.500 20.500 12c6 1 10.500 6 11 13z"/><path d="M32.500 27C39 25 44 19.500 43.500 12c-6 1-10.500 6-11 13z"/><path d="M32 27c-4-6-4-16 0-22.500 4 6.500 4 16.500 0 22.500z"/></g>
+<path fill="url(#twm-p)" d="M32 59c-1.200-5.500-13.500-8-13.500-20.500C18.500 30.500 24.500 26 32 26s13.500 4.500 13.500 12.500C45.500 51 33.200 53.500 32 59z"/></g>
+<g fill="#2a1420"><ellipse cx="27.4" cy="38" rx="2.5" ry="3.1"/><ellipse cx="36.6" cy="38" rx="2.5" ry="3.1"/></g></svg><span id="pillText">Turnip Works</span><svg class="pl-up" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+<script>
+// THE SHEET'S FIRST MOMENT (client/phone.js takes over when it has loaded): the relay's answer says the arm's look, and the
+// sheet (or the pill) comes up at once, its ✕ and the pill working, without waiting for any script file on a slow line.
+window.twArrival && window.twArrival.promise.then(function (r) {
+  if (!r || !r.ok || (window.twPhone && window.twPhone.installed)) return;
+  var d = document.documentElement, S = document.getElementById('arrive'), P = document.getElementById('pill');
+  var stage = function (st) { d.classList.toggle('tw-pill-on', st === 'pill'); d.classList.toggle('tw-sheet-on', st !== 'pill'); S.dataset.stage = st === 'pill' ? 'gone' : st; };
+  window.twArrival.arm = r.starter && r.starter.arm; window.twArrival.early = performance.now();
+  stage(r.starter && r.starter.look && r.starter.look.sheet === false ? 'pill' : 'full');
+  document.getElementById('shX').onclick = function () { if (!(window.twPhone && window.twPhone.installed)) stage('pill'); };
+  P.onclick = function () { if (!(window.twPhone && window.twPhone.installed)) stage('full'); };
+});
+</script>
 <script>
 // THE VERSION NUMBER (Harry 2026-11-02; docs/NETCODE.md "Version numbers"). A number exists only once a release has gone
 // live, so a build carries none: tools/release.sh writes it into the live release's release.json, which /release.json
@@ -379,10 +497,105 @@ html.tw-front #front { display: block; box-sizing: border-box; max-width: 560px;
     // a start-up error shows its detail small under the button (to read out or screenshot) and is reported once to the
     // server's access log as a plain GET (no campaign, no seat: only the kind, the detail and the browser)
     const dt = root.querySelector('.twl-detail'); if (dt) dt.textContent = kind === 'code' && detail ? String(detail).slice(0, 400) : '';
-    if (detail && kind === 'code' && !L.reported) { L.reported = true; try { new Image().src = '/engine/client/__boot-error?k=' + kind + '&m=' + encodeURIComponent(String(detail).slice(0, 600)); } catch { } }
+    // (2026-11-29) a start that never ran the game's code (the code failed, or 'slow' before it ran) also says WHY: the
+    // first report goes at once (it survives a quick Try again), the second (k=why) when the diagnosis below has answered
+    const noCode = kind === 'code' || (kind === 'slow' && T.code == null);
+    if (noCode && !L.reported) { L.reported = true; const k = kind === 'code' ? 'code' : 'slow-code'; report({ k, m: detail || '(none)', e: errLine(), f: flags() }); diagnose(k, detail); }
     if (detail) console.warn('tw load:', kind, detail);
   }
   L.fail = fail;
+  // WHY THE GAME'S CODE DID NOT RUN (2026-11-29; docs/UI.md "The loading screen"). Harry's phone, the Claude Android
+  // app's browser: "did not finish downloading", while Chrome on the same phone played; the report said only "main.js",
+  // because a module script's error event names the page's own tag whichever of its ~200 modules failed. So, on a failure
+  // only (nothing here runs on a good start): the errors the page saw before the game ran (a SyntaxError names its file,
+  // line and column), the game's modules walked again by hand from main.js through the import map (the first that cannot
+  // be fetched, answers an HTTP error, or comes with a non-script type), main.js imported again (the browser's own
+  // message), whether cdn.jsdelivr.net answers, and what this browser can do (no identity: yes/no flags, the connection
+  // type). Sent as GETs to the access log (/engine/client/__boot-error, a 404 there; engine/tools/boot_errors.py reads
+  // them) and the cause shown small under the button, to read off a phone. ?bootprobe=1 runs it on a good start too.
+  const ERRS = L.errs = [];
+  const short = (u) => String(u || '').replace(location.origin, '').replace(/^\/engine\/client\//, '').replace(/[?&]v=[0-9a-z]+/, '').replace(/^https:\/\/cdn\.jsdelivr\.net\/npm\//, 'jsdelivr:');
+  const errLine = () => ERRS.map((x) => `${x.m}${x.f ? ' @ ' + short(x.f) + ':' + x.l + ':' + x.c : ''}`).join(' | ').slice(0, 500);
+  addEventListener('error', (ev) => { if (T.code == null && ev instanceof ErrorEvent && ERRS.length < 4) ERRS.push({ m: String((ev.error && ev.error.name ? ev.error.name + ': ' : '') + (ev.error?.message || ev.message || '?')).slice(0, 200), f: ev.filename, l: ev.lineno, c: ev.colno }); });
+  addEventListener('unhandledrejection', (ev) => { if (T.code == null && ERRS.length < 4) ERRS.push({ m: 'rejection: ' + String(ev.reason?.name ? ev.reason.name + ': ' + ev.reason.message : ev.reason).slice(0, 200) }); });
+  addEventListener('securitypolicyviolation', (ev) => { if (ERRS.length < 4) ERRS.push({ m: `CSP ${ev.violatedDirective} blocked ${short(ev.blockedURI)}` }); });
+  function report(o) { try { const q = Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => k + '=' + encodeURIComponent(String(v).slice(0, 600))).join('&'); new Image().src = '/engine/client/__boot-error?' + q.slice(0, 1900); } catch { } }
+  const yes = (fn) => { try { return fn() ? 1 : 0; } catch (e) { return 'x'; } };
+  const store = (name) => { try { const s = window[name]; if (!s) return 'null'; s.setItem('tw.probe', '1'); s.removeItem('tw.probe'); return 1; } catch (e) { return e?.name || 'x'; } };
+  function flags() {
+    const f = {
+      gl2: yes(() => { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return c; }),
+      gpu: yes(() => navigator.gpu), mw: (() => { let m = 0; try { new Worker('data:,', { get type() { m = 1; return 'classic'; } }).terminate(); } catch { return 'x'; } return m; })(),
+      oc: yes(() => typeof OffscreenCanvas === 'function'), im: yes(() => HTMLScriptElement.supports?.('importmap')),
+      sc: yes(() => typeof structuredClone === 'function'), bc: yes(() => typeof BroadcastChannel === 'function'),
+      idb: yes(() => window.indexedDB), ls: store('localStorage'), ss: store('sessionStorage'), ck: yes(() => navigator.cookieEnabled),
+      sab: yes(() => typeof SharedArrayBuffer === 'function'), coi: yes(() => window.crossOriginIsolated), wasm: yes(() => typeof WebAssembly === 'object'),
+      sw: yes(() => 'serviceWorker' in navigator), net: (() => { try { return navigator.connection?.effectiveType || '-'; } catch { return 'x'; } })(),
+    };
+    return Object.entries(f).map(([k, v]) => k + ':' + v).join(',');
+  }
+  // import() from a Function: a browser that cannot even parse it fails the probe, not this whole script
+  const dynImport = (u, opts) => { try { return new Function('u', 'o', 'return o ? import(u, o) : import(u)')(u, opts); } catch (e) { return Promise.reject(e); } };
+  const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(what + ' did not answer in ' + ms + ' ms')), ms))]);
+  const errText = (e) => String(e?.name ? e.name + ': ' + e.message : e).slice(0, 240);
+  async function asyncFlags() {
+    const ija = await within(dynImport('data:application/json,{}', { with: { type: 'json' } }), 3000, 'json').then(() => 1, () => 0);
+    const tla = await within(dynImport('data:text/javascript,await 0'), 3000, 'tla').then(() => 1, () => 0);
+    return `ija:${ija},tla:${tla}`;
+  }
+  async function walk(start) {
+    let map = {}; try { map = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports || {}; } catch { }
+    const resolve = (spec, base) => {
+      if (/^(\.{0,2}\/|[a-z][a-z0-9+.-]*:)/i.test(spec)) return new URL(spec, base).href;
+      if (map[spec]) return new URL(map[spec], document.baseURI).href;
+      const pre = Object.keys(map).filter((k) => k.endsWith('/') && spec.startsWith(k)).sort((a, b) => b.length - a.length)[0];
+      return pre ? new URL(map[pre] + spec.slice(pre.length), document.baseURI).href : null;
+    };
+    const RX = /^\s*(?:import\s*['"]([^'"\n]+)['"]|(?:import|export)\b[^'";]*?\bfrom\s*['"]([^'"\n]+)['"])/gm;
+    const seen = new Set([start]), queue = [start], bad = []; let n = 0;
+    const one = async (u) => {
+      n++; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
+      try {
+        const r = await fetch(u, { mode: 'cors', credentials: 'same-origin', signal: stop.signal });
+        if (!r.ok) return bad.push(`${short(u)}: HTTP ${r.status}`);
+        const ct = r.headers.get('content-type') || ''; if (!/javascript|ecmascript/i.test(ct)) bad.push(`${short(u)}: type ${ct || 'none'}`);
+        const text = await r.text();
+        for (const m of text.matchAll(RX)) { const spec = m[1] || m[2], to = resolve(spec, u); if (!to) { bad.push(`${short(u)}: cannot resolve '${spec}'`); continue; } if (!seen.has(to) && seen.size < 600) { seen.add(to); queue.push(to); } }
+      } catch (e) { bad.push(`${short(u)}: ${stop.signal.aborted ? 'no answer in 8 s' : errText(e)}`); } finally { clearTimeout(t); }
+    };
+    const worker = async () => { while (queue.length && bad.length < 3) await one(queue.shift()); };
+    // (a pool of six: a module found by one worker is picked up by whichever is free; repeat until the queue stays empty)
+    while (queue.length && bad.length < 3) await Promise.all([0, 1, 2, 3, 4, 5].map(worker));
+    return { bad, n };
+  }
+  const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+  async function diagnose(k, detail) {
+    const t0 = Math.round(now()), main = [...document.scripts].find((s) => /\/main\.js(\?|$)/.test(s.src))?.src || new URL('main.js', document.baseURI).href;
+    const [w, imp, cdn, af] = await Promise.all([
+      within(walk(main), 15000, 'the walk').catch((e) => ({ bad: [errText(e)], n: 0 })),
+      within(dynImport(main), 6000, 'import()').then(() => 'ok', errText).catch(errText),
+      within(fetch(CDN, { method: 'HEAD', mode: 'cors', cache: 'no-store' }).then((r) => r.ok ? 'ok' : 'HTTP ' + r.status), 6000, 'jsdelivr').catch(errText),
+      asyncFlags().catch(() => ''),
+    ]);
+    const eLine = errLine();
+    const cause = w.bad[0] || (eLine ? eLine.split(' | ')[0] : '') || (imp !== 'ok' ? 'import(): ' + imp : '') || (detail ? String(detail) : 'no module failed on a second fetch');
+    L.why = { cause, bad: w.bad, n: w.n, imp, cdn, errs: eLine };
+    if (k !== 'probe') {
+      const dt = root.querySelector('.twl-detail');
+      if (dt && L.failed) dt.textContent = `Cause: ${cause.slice(0, 220)}\n${w.n} files checked · jsdelivr ${cdn === 'ok' ? 'ok' : 'failed: ' + cdn.slice(0, 80)}`;
+      if (imp === 'ok' && !w.bad.length && L.failed === 'code' && T.code != null) L.mend('code'); // (it arrived on the second try and is running: let the start carry on)
+    }
+    report({ k: 'why', of: k, m: cause, bad: w.bad.slice(1).join(' | '), imp, cdn, e: eLine, n: w.n, t: Math.round(now()) - t0, at: t0, f: flags() + ',' + af });
+    return L.why;
+  }
+  L.diagnose = diagnose;
+  // ?bootprobe=1: the same diagnosis a few seconds after a start that worked, its answer in a box over the page (tap to close)
+  if (new URLSearchParams(location.search).get('bootprobe') === '1') setTimeout(async () => {
+    const r = await diagnose('probe'); const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;z-index:99999;left:8px;right:8px;top:8px;margin:0;padding:10px;font:11px/1.4 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#1d1a16;color:#f6ead2;border-radius:8px;opacity:.95';
+    box.textContent = `boot probe (tap to close)\ngame code ran: ${T.code != null ? 'yes' : 'no'}${L.failed ? ' · failed: ' + L.failed : ''}\ncause: ${r.bad.length ? r.cause : 'none found'}\n${r.n} files checked · import(): ${r.imp} · jsdelivr: ${r.cdn}\nerrors: ${r.errs || 'none'}\n${flags()}`;
+    box.onclick = () => box.remove(); document.body.append(box);
+  }, 6000);
   L.mend = (kind) => { if (L.failed === kind) { L.failed = null; root.classList.remove('failed'); tell(''); } }; // it answered after all
   // THE OTHER WAITS. travel: the same screen, only if the area is not there within a moment. net: a pill, and gone.
   L.wait = (mode, text, { delay = 0 } = {}) => {
@@ -398,6 +611,18 @@ html.tw-front #front { display: block; box-sizing: border-box; max-width: 560px;
   // a script of the page did not arrive. Only OUR scripts: a third party's (Cloudflare's analytics beacon, which the edge
   // adds to the page and Safari's tracker blocking or a content blocker refuses) is not the game (Harry's iPhone, 2026-10-26)
   addEventListener('error', (ev) => { const t = ev.target; if (t && t.tagName === 'SCRIPT' && !gone && t.src && new URL(t.src, location.href).origin === location.origin) fail('code', t.src); }, true);
+  // (2026-11-29) one of the game's modules THREW (a SyntaxError, or a feature this browser lacks used at the top of a
+  // module): main.js never runs, and before this the screen waited 25 s for 'slow' and reported nothing. Chrome fires
+  // neither load nor error on the tag then (tested), only the window's error event (kept in ERRS, above). So an error
+  // from one of our files, or the CDN's, before the game ran, then 4 s with no file arriving and still no game code,
+  // fails at once with that error. (The load event: where a browser does fire it after a graph that threw.)
+  let armed = false;
+  addEventListener('error', (ev) => {
+    if (armed || T.code != null || !(ev instanceof ErrorEvent) || !/^https?:/.test(ev.filename || '')) return;
+    const o = new URL(ev.filename).origin; if (o !== location.origin && o !== 'https://cdn.jsdelivr.net') return;
+    armed = true; let last = -1; const tick = setInterval(() => { if (T.code != null || gone || L.failed) return clearInterval(tick); if (seen === last) { clearInterval(tick); fail('code', errLine()); } last = seen; }, 4000);
+  });
+  addEventListener('load', (ev) => { const t = ev.target; if (t && t.tagName === 'SCRIPT' && /\/main\.js(\?|$)/.test(t.src || '') && T.code == null && !gone) fail('code', errLine() || 'main.js arrived but its code never ran'); }, true);
 })();
 </script>
 <script>
@@ -566,6 +791,6 @@ html.tw-front #front { display: block; box-sizing: border-box; max-width: 560px;
   <div id="toast" role="status"></div>
   <canvas id="pv"></canvas>
 </div>
-<script>(function () { var s = document.createElement('script'); s.type = 'module'; s.src = window.TW_PHONE ? 'phone.js?v=dev' : 'main.js?v=dev'; document.body.append(s); })(); /* the front door (phone.js) or the game */</script>
+<script>(function () { var add = function (src) { var s = document.createElement('script'); s.type = 'module'; s.src = src; document.body.append(s); }; if (window.TW_PHONE) add('phone.js?v=dev'); add('main.js?v=dev'); })(); /* the game; for a phone's arrival its sheet first (client/phone.js) */</script>
 </body>
 </html>

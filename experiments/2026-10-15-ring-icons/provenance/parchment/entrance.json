@@ -1,0 +1,76 @@
+{
+  "id": "entrance",
+  "set": "parchment",
+  "alt": 0,
+  "provider": "OpenAI built-in image_gen",
+  "model": "built-in image generation (tool-managed)",
+  "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker), with FOUR thick ivory chevrons around it, left, right, top and bottom, ALL pointing INWARD at its centre: where arrivals come in. The opposite of an arrow pointing out. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+  "references": [
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+      "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+      "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+      "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "experiments/2026-11-29-entrance-icons/sources/charcoal--entrance.png",
+      "sha256": "428ee3c49b7ec53a0611c7aecbb97223660fc2448b0ab00174a89f81c517ea36",
+      "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+    }
+  ],
+  "source": "experiments/2026-11-29-entrance-icons/sources/parchment--entrance.png",
+  "source_sha256": "b9b3db6b239f0d55950b969dcf661cd545c231c40a034ecbc41cce15743d01ee",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "processing": "Native alpha preserved; transparent square padding when needed; Lanczos resize; lossless WebP.",
+  "files": {
+    "18": "parchment/sizes/18/entrance.webp",
+    "19": "parchment/sizes/19/entrance.webp",
+    "22": "parchment/sizes/22/entrance.webp",
+    "26": "parchment/sizes/26/entrance.webp",
+    "31": "parchment/sizes/31/entrance.webp",
+    "36": "parchment/sizes/36/entrance.webp",
+    "38": "parchment/sizes/38/entrance.webp",
+    "42": "parchment/sizes/42/entrance.webp",
+    "44": "parchment/sizes/44/entrance.webp",
+    "50": "parchment/sizes/50/entrance.webp",
+    "52": "parchment/sizes/52/entrance.webp",
+    "62": "parchment/sizes/62/entrance.webp",
+    "84": "parchment/sizes/84/entrance.webp",
+    "100": "parchment/sizes/100/entrance.webp",
+    "128": "parchment/entrance.webp"
+  },
+  "sha256": {
+    "18": "decb16e3acd79b880401206497aac146f1591c9d6f2c27333e019ebdd39b4cb5",
+    "19": "9eb98dd905701b7bbf7fbabec6c838302f8059069e237f1341111da3979c1df2",
+    "22": "4cbc26d67c77d5391843ec59a0d23b19cd2948146be2ea3f27e257d3cde7393c",
+    "26": "715bfaeea46435238f7bb362cda72726457f81254336a2845661d98382b912d6",
+    "31": "7c8e327d76a8c34cce23379ed6debd24c91635a535206fac3cc16c84844ec37c",
+    "36": "370c89992a7d7eb5dffdb92bf112c43e72172efe3933cf1eb2d7c01fb8ef6881",
+    "38": "60697a17956790dd463788b50cb6e23b5c83137ce9002bff958b26a5688492be",
+    "42": "dc0ac4ba5859a65343052a762204fe1c34c8f0c096fa5e7a050c4a8d2ab4c503",
+    "44": "bb31d5625b54a4ebaad13775abf7808a56762c61b0184e85f2dd4279a630adcb",
+    "50": "e6d3a7ddbd6d65d95b4f293546c18bbb48a79a0fb2ff5c44ad0947a69075b351",
+    "52": "021327fda1997f03790c9e127d3d25c2e8be685fe7ffa9a5f1056076f33cf706",
+    "62": "6c3e240d64e59318a3ead20492a2a5485f938caf55fde3828531ea987ba1f93f",
+    "84": "7ce78d4a32b355d7cc49670bfe767fba77e2bf9dc4f627bbb363285b10f8cdc8",
+    "100": "53a1232d3fd5fac8e3393e4fb3b13b29f9f93eb03011af501696d524308bade8",
+    "128": "5348a6e9e1d721ca55046634b99e0a79763d0442f3a002c6d304f73b02c85c1b"
+  },
+  "blind_model": "gemini-4-argon-high via agy-run (subscription)",
+  "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)",
+  "candidate_sha256": "5c1c29993133eed7b13445a938375973e0c252eb77f776dca778eb75ee37bf05",
+  "blind_prompt_sha256": "2ed1ac590f0de2eac58648bc7c8416bd17a317f0b7fb28dc75052c3994254b0b",
+  "read_directory": "reads/parchment/entrance/b9b3db6b239f0d55-2ed1ac590f"
+}

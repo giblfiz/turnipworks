@@ -35,6 +35,9 @@ import * as CV from '../core/caves.js';
 import { markCanvas } from './marks.js';
 import { createStatusFx } from './statusfx.js';
 import { createAuraFx } from './aurafx.js';
+import { exitVisual, tuneExit, EXIT_CLOCK, markVisual, tuneMark } from './exitfx.js';
+import { isExit } from '../core/exits.js';
+import { isArrivalMark } from '../core/travel.js';
 import { GM_CURSOR_THROUGH_FOG } from '../core/fog.js';
 import { geoBox } from './geobox.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1019,14 +1022,14 @@ export class AreaWorld {
       if (e.parent) this.settler.enqueue(r.it);
     }).catch((err) => { console.warn('visual failed', e.id, e.cat, e.sku, String(err?.stack || err).slice(0, 300)); }) // (it stays the catalog box; say why)
       .then(() => { r.settled = true; }); // (settled: its mesh is in, or never will be; the loading screen waits for these, unsettled())
-    if (this.gmSide && e.hidden) { ghostify(r.visual); if (this.view?.entities[e.room]?.hidden) return; const pill = labelSprite('Hidden', { pill: null, accent: HIDDEN_COLOR, small: true }); pill.position.y = (e.dims?.[1] || 2) + 0.8; pill.userData.hiddenPill = true; group.add(pill); }
+    if (this.gmSide && e.hidden && !isArrivalMark(e)) { ghostify(r.visual); if (this.view?.entities[e.room]?.hidden) return; const pill = labelSprite('Hidden', { pill: null, accent: HIDDEN_COLOR, small: true }); pill.position.y = (e.dims?.[1] || 2) + 0.8; pill.userData.hiddenPill = true; group.add(pill); }
   }
 
   // the entity with its height counted from its room's floor (the tuner's visual code hangs a ceiling thing's chain from
   // 9 ft above the floor it knows, which is the room's own)
   // an entity's visual: the tuner's own, except a stair (client/stairs.js: fitted to its rise and run, climbing its +z)
   // (a bracket, post or railing section that became an object keeps the look it had: the same measured fit to its box)
-  visualOf(e) { return HO.isHole(e) ? Promise.resolve(holeVisual(e)) : ST.isStair(e) || (ST.stairRole(e) && !e.url) ? stairVisual(this.assets, e) : e.fromEdge && e.url && e.dims && GEN_FIT[e.fromEdge[0]] ? supportVisual(this.assets, { url: e.url, sku: e.sku, fit: GEN_FIT[e.fromEdge[0]] }, e.dims) : this.assets.visualFor(this.inRoomFrame(e)); }
+  visualOf(e) { return isArrivalMark(e) ? Promise.resolve(markVisual(e)) : isExit(e) ? Promise.resolve(exitVisual(e, this.gmSide)) : HO.isHole(e) ? Promise.resolve(holeVisual(e)) : ST.isStair(e) || (ST.stairRole(e) && !e.url) ? stairVisual(this.assets, e) : e.fromEdge && e.url && e.dims && GEN_FIT[e.fromEdge[0]] ? supportVisual(this.assets, { url: e.url, sku: e.sku, fit: GEN_FIT[e.fromEdge[0]] }, e.dims) : this.assets.visualFor(this.inRoomFrame(e)); }
   inRoomFrame(e) { const ry = e.room ? HT.roomY(this.view?.entities[e.room]?.recipe) : 0; return ry ? { ...e, y: (e.y || 0) - ry } : e; }
   roomYOf(id) { return HT.roomY(this.view?.entities[id]?.recipe); }
 
@@ -1038,6 +1041,8 @@ export class AreaWorld {
     if (e.kind === 'object') this.seatTilt(r); // tipped over (its `quat`, core/orient.js): inside the group, below
     if (e.libK || r.libK) { r.libK = e.libK; r.group.scale.setScalar(e.libK || 1); } // a library thing's drawing scale (library.js, "the same size for all"), set here too: a thing out of the camera's reach is not posed each frame
     if (e.kind === 'token') { this.refreshTokenLabel(r); this.refreshTokenMark(r); this.statusFx?.apply(r); this.auraFx?.apply(r); } // conditions on the table (client/statusfx.js), the aura (client/aurafx.js)
+    if (e.kind === 'object' && isExit(e)) tuneExit(r.visual, e, this.gmSide); // an area exit's tint, hidden look (client/exitfx.js)
+    if (isArrivalMark(e)) tuneMark(r.visual, e); // the entrance, a landing: the circle (client/exitfx.js)
     if (e.kind === 'object') { const u = this.unitOf(e); if (u !== r.unit) { r.unit = u; const z = this.unitAsleep(u) || !!r.nap; if (z && !r.asleep) this.sleepRec(r); else if (!z && r.asleep) this.wakeRec(r); } } // moved to another building, or out of its own: it sleeps or wakes with where it is now
     if (r.it) { r.it.rest = restOf(e); r.it.spec.parent = e.parent || undefined; if (e.parent) this.settler.enqueue(r.it); }
     this.dropHalos(e.id, true);
@@ -1867,6 +1872,7 @@ void main() {
     this.framePings(now);
     this.frameSignals(deco, now, camera);
     this.statusFx?.frame(now, camera); // conditions: the orbiters, the text labels, the floor rings (three instanced draws)
+    EXIT_CLOCK.value = now / 1000; // area exits: the arrows' slow chevrons (client/exitfx.js)
     this.auraFx?.frame(now, camera); // auras: the light columns, the floor, the sparks and emblems (three instanced draws)
     // Every visible figure uses its grounded base's sight, including tall figures and flyers.
     // The fog pass exempts only its depth-tested silhouette, never nearby geometry.
@@ -1992,7 +1998,7 @@ void main() {
       for (const [id, o] of deco.remote || []) if (!deco.selected?.has(id) && (this.recs.has(id) ? !this.cutHides(this.recs.get(id).entity) : id.startsWith('wall:') && (this.shell.get(id.slice(5))?.roomId ? !this.cutHides({ kind: 'room', id: this.shell.get(id.slice(5)).roomId }) : HT.visibleAt(FP.keyLevel(id.slice(5)) || 0, this.cut ?? null)))) want.set(id + '|rem', { id, kind: 'rem', color: o.color || '#ffffff', seat: o.seat });
     }
     if (this.gmSide) { // (which things are hidden is worked out once per state)
-      if (this.hiddenOfE !== this.view?.entities) { this.hiddenOfE = this.view?.entities; this.hiddenIds = []; for (const [id, r] of this.recs) if (r.entity.hidden && (r.entity.kind === 'object' || r.entity.kind === 'token')) this.hiddenIds.push(id); }
+      if (this.hiddenOfE !== this.view?.entities) { this.hiddenOfE = this.view?.entities; this.hiddenIds = []; for (const [id, r] of this.recs) if (r.entity.hidden && (r.entity.kind === 'object' || r.entity.kind === 'token') && !isArrivalMark(r.entity)) this.hiddenIds.push(id); } // (the entrance and a landing are the GM's alone, always: their circle is their look, no hidden glow)
       for (const id of this.hiddenIds) { const r = this.recs.get(id); if (r && r.entity.hidden && !r.asleep) want.set(id + '|hid', { id, kind: 'hid' }); }
     }
     // a hidden room's own floor and walls: the same hidden treatment as a hidden thing (the house look's tint wash)
@@ -2585,7 +2591,8 @@ export function roofPiece(lib, p, roof, heightAt = () => null) {
   const long = /^(parapet-straight|wall-crenellated|railing-wood)$/.test(cat) ? { long: 'x' } : {}; // (a stand-in run piece is still laid along the edge)
   return { cat, sku: sku.sku, url: sku.url, dims: KF.statedBox(lib, cat, sku.sku) || p.dims, fit: long, dy: simple[1] };
 }
-function ghostify(v) { v.traverse(o => { if (!o.isMesh) return; o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.42; o.material.depthWrite = false; }); }
+function ghostify(v) { v.traverse(o => { if (!o.isMesh || o.userData.noGhost) return; // (noGhost: draws its own hidden look, an area exit: client/exitfx.js)
+    o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.42; o.material.depthWrite = false; }); }
 
 // ---- the halo: an inflated back-face shell (world-space normal push), depth-tested, so only the rim beyond the
 // silhouette shows and nothing in front of it (or the thing itself) lets it through

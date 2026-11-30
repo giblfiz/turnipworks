@@ -1,0 +1,25 @@
+Look at the image file /tmp/b3-qh_h9us2/sheet.png. Do NOT create, crop or write any files.
+
+These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)
+
+=====
+**Letters under the icons:** A, B, C
+
+* **A**
+  * **Visible objects and marks:** A circular tan medallion containing a flat teal oval base disc marked with four small cardinal triangles (top, bottom, left, right), wrapped on the right by a thick dark-grey counter-clockwise circular arrow pointing left at the top.
+  * **Best interpretation:** Rotate piece (high)
+  * **Plausible alternative:** Reset size / undo transform (interpreting the circular arrow as an undo/reset symbol around a scaled base disc).
+
+* **B**
+  * **Visible objects and marks:** A circular tan medallion showing a teal pawn piece hovering slightly above a flat circular grey-blue shadow/base on the ground, with two short vertical dark motion lines above the top of the pawn.
+  * **Best interpretation:** Drop to ground / snap to surface (high)
+  * **Plausible alternative:** Lower elevation / move piece down vertically.
+
+* **C**
+  * **Visible objects and marks:** A circular tan medallion containing a flat teal oval disc in the center with four dark-grey chevron arrowheads positioned at the top, bottom, left, and right, all pointing inward toward the disc's center.
+  * **Best interpretation:** Shrink / scale down (high)
+  * **Plausible alternative:** Center / focus camera on piece.
+
+A: Rotate piece (high)
+B: Drop to ground / snap to surface (high)
+C: Shrink / scale down (high)

@@ -1,0 +1,76 @@
+{
+  "id": "exit.tint.steel",
+  "set": "parchment",
+  "alt": 0,
+  "provider": "OpenAI built-in image_gen",
+  "model": "built-in image generation (tool-managed)",
+  "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat floor arrow pointing right, painted entirely in cool steel grey, crisp pale outline, nothing else: an exit marker of this tint. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+  "references": [
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+      "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+      "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+      "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.tint.steel.png",
+      "sha256": "d2324dca9671adc227b3dab6fb60c82ef0ec7e95b4c39b7671b52cfb4ae1fc5b",
+      "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+    }
+  ],
+  "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.tint.steel.png",
+  "source_sha256": "f422cb88f7e8b1eed66b4a5792781dcb69b3ddf5522eda095b40f2ba52a95eed",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "processing": "Native alpha preserved; transparent square padding when needed; Lanczos resize; lossless WebP.",
+  "files": {
+    "18": "parchment/sizes/18/exit.tint.steel.webp",
+    "19": "parchment/sizes/19/exit.tint.steel.webp",
+    "22": "parchment/sizes/22/exit.tint.steel.webp",
+    "26": "parchment/sizes/26/exit.tint.steel.webp",
+    "31": "parchment/sizes/31/exit.tint.steel.webp",
+    "36": "parchment/sizes/36/exit.tint.steel.webp",
+    "38": "parchment/sizes/38/exit.tint.steel.webp",
+    "42": "parchment/sizes/42/exit.tint.steel.webp",
+    "44": "parchment/sizes/44/exit.tint.steel.webp",
+    "50": "parchment/sizes/50/exit.tint.steel.webp",
+    "52": "parchment/sizes/52/exit.tint.steel.webp",
+    "62": "parchment/sizes/62/exit.tint.steel.webp",
+    "84": "parchment/sizes/84/exit.tint.steel.webp",
+    "100": "parchment/sizes/100/exit.tint.steel.webp",
+    "128": "parchment/exit.tint.steel.webp"
+  },
+  "sha256": {
+    "18": "e9cb62b134484987328357af53312017952454cb28f8412ee8fa6e20c4f38691",
+    "19": "2b0b007538672a415db9cb287b21144ae81d5c8ac5678904ff69acd0d71c61cf",
+    "22": "5367b19cfe0c63a5d767e5505512ff11725ea0676f75fc066b065028ed182039",
+    "26": "ba29c7252729a7821b6b91c1ed69e90b7480fc21ea361b1a216e29936a914fc3",
+    "31": "f81894a009629e86cf087c3b40c2f83f26de2657465c6fd026577be280d5cdad",
+    "36": "6f395ae12e4b9e06270f202696b3c1293a84584521c634cd4a7d4885348ca010",
+    "38": "f6c1e68b4d154f5ac9ced816d1a36360bcf3d9b52a347e89e77dcf5f748b63c9",
+    "42": "0a741879f7c61f283b1c71f646b719196ad7336c6640c987b992073d28d6d6a9",
+    "44": "b490e97647cc5e4a15177eb2c72fd2075f3e697e97ae8157510d137c85729a7f",
+    "50": "0487b84f26dc1e1d537664f2cb854a812ed217bff1493e4d313e7560dd472cab",
+    "52": "238b6ef0d257fd090fcfed19a915e709dc2a63e7154dc2e99293620e42924abc",
+    "62": "9ac163df4f11a5eb36eb7229139ca2bc764bf21092dfa09679050687b1d06494",
+    "84": "7d5615282a6c58062ed8b0504dc14fc1a240533f747c07c7b0d2744aa98cae0e",
+    "100": "6235ec4fc7becddda5d432e9a85283b818420e8dd4600f6a6ccfc6b6406a7595",
+    "128": "1cdcf882521275477420b871d4e2770c3dc0394b628d355443fa022f0ce550cc"
+  },
+  "blind_model": "gemini-4-argon-high via agy-run (subscription)",
+  "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)",
+  "candidate_sha256": "429333b3ad1c0e5affe918520b9d731745a7c66e27353ed54667e49d379baba5",
+  "blind_prompt_sha256": "2ed1ac590f0de2eac58648bc7c8416bd17a317f0b7fb28dc75052c3994254b0b",
+  "read_directory": "reads/parchment/exit.tint.steel/f422cb88f7e8b1ee-2ed1ac590f"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "entrance.reset",
+  "set": "charcoal",
+  "alt": 0,
+  "provider": "OpenAI built-in image_gen",
+  "model": "built-in image generation (tool-managed)",
+  "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: ONE broad flat translucent slate-blue circle lying on the floor, seen from slightly above as a wide oval (the table's area-entrance marker) with small inward-pointing ivory chevrons on it, and ONE thick ivory counter-clockwise curved arrow wrapping three quarters around it: put the entrance back on its home spot. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a dark charcoal circular ground, quiet thin slate rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+  "references": [
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/charcoal/pawn.travel.webp",
+      "sha256": "61e3b1c18103aca7de07c232c642179d3587700baa317328de85ce5f755cb3c9",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/charcoal/thing.replace.webp",
+      "sha256": "26ffc217b485a201538bf26627fc791fa32890aee44bd3834f311335c8162815",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/charcoal/edit.resize.webp",
+      "sha256": "0e2723be93712cc2db0a5a443bac6e3eef584c888fb16ed93bfd80522ab74c9d",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    }
+  ],
+  "source": "experiments/2026-11-29-entrance-icons/sources/charcoal--entrance.reset.png",
+  "source_sha256": "3903361dc6df610dbe2605beb3567f21be3a7a8c823b042efda750b7fba1e386",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "processing": "Native alpha preserved; transparent square padding when needed; Lanczos resize; lossless WebP.",
+  "files": {
+    "18": "charcoal/sizes/18/entrance.reset.webp",
+    "19": "charcoal/sizes/19/entrance.reset.webp",
+    "22": "charcoal/sizes/22/entrance.reset.webp",
+    "26": "charcoal/sizes/26/entrance.reset.webp",
+    "31": "charcoal/sizes/31/entrance.reset.webp",
+    "36": "charcoal/sizes/36/entrance.reset.webp",
+    "38": "charcoal/sizes/38/entrance.reset.webp",
+    "42": "charcoal/sizes/42/entrance.reset.webp",
+    "44": "charcoal/sizes/44/entrance.reset.webp",
+    "50": "charcoal/sizes/50/entrance.reset.webp",
+    "52": "charcoal/sizes/52/entrance.reset.webp",
+    "62": "charcoal/sizes/62/entrance.reset.webp",
+    "84": "charcoal/sizes/84/entrance.reset.webp",
+    "100": "charcoal/sizes/100/entrance.reset.webp",
+    "128": "charcoal/entrance.reset.webp"
+  },
+  "sha256": {
+    "18": "04e4f7c3e77884e4965476e816cd71baffdd3f0cd2ae2876f986f6c312c9ea68",
+    "19": "9de9f23b91e9c47dccd1743140cace6b9c23ed23d41eacae25439ca0a826040e",
+    "22": "26ad1ee31f6709e38f07de8a60b80608077c03fae3ffaca2c40425284a96ea90",
+    "26": "89def5c9d11ae9cc240ca502c4e29d1dabaa166bfced89c56ca034d911a20963",
+    "31": "be571f45b620eff4b49fe5e2efbf55299ded46d09e5d0ad58b1ef85494d849eb",
+    "36": "f9fc46e16c6042e504874dcec3d9b2edf086db5ed183feb259a02645a072ded6",
+    "38": "681825e4b9afd4127abda4edc50776509c19e566bd54db9a3968fea2400912a1",
+    "42": "20552f3fbcad08bb6e9f012de1747c5a93166c0dd07bc3bda52e854dbc3da1aa",
+    "44": "e4a7c92ef8a1638ce678cbec048a7e1516e913e6fd02743fe2700274e0ad394e",
+    "50": "742057b4479a0bceca62dc1e875e4b0501d512db766fcd8cc5af1c9009d8578f",
+    "52": "049c1ac081c4b2ad95141d10e1d2a79a762968d79b6b0fbf725d18380ba54403",
+    "62": "872320e9bd8b4772abbfca1e72a09799ec6260774d25b1715e1dafb20aee2f8b",
+    "84": "4532a0048802b883efee6f524a01ac896f7e91b58cdf0b4996f411d2c09df86e",
+    "100": "cfaa06910ecf82768a3a004607ffcdef8381ca84b115488f2b3f909cc9489d73",
+    "128": "61e0b12804407974bfa4e0cb6dea83bf2b6fbdc2ae558478770369c4e98ee4b0"
+  },
+  "blind_model": "gemini-4-argon-high via agy-run (subscription)",
+  "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)",
+  "candidate_sha256": "3fe8b5b4371ceb70af8c1788a4b768e34ad4c1499b6020c85d4fd5cd928935b7",
+  "blind_prompt_sha256": "2ed1ac590f0de2eac58648bc7c8416bd17a317f0b7fb28dc75052c3994254b0b",
+  "read_directory": "reads/charcoal/entrance.reset/3903361dc6df610d-2ed1ac590f"
+}

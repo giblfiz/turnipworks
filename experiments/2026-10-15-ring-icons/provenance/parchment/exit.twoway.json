@@ -1,0 +1,76 @@
+{
+  "id": "exit.twoway",
+  "set": "parchment",
+  "alt": 0,
+  "provider": "OpenAI built-in image_gen",
+  "model": "built-in image generation (tool-managed)",
+  "prompt": "Use case: stylized-concept. Paint exactly ONE original Turnip Works fantasy tabletop UI pictogram: TWO thick parallel arrows pointing in opposite directions, the ivory one on top pointing right and the ochre one below pointing left, a small teal doorway arch at each end: there and back. Heroic hand-painted style D: chunky miniature-safe forms, broad soft bevels, matte painted gradients, restrained brushwork, no glossy plastic. Centered on a pale warm parchment circular ground, thin antique brass rim. Straight-on circular badge, subject fills 80 percent of the disc, outer disc fills 94 percent of square canvas. Light from upper left. Palette: warm ochre wood, muted teal, ivory, slate, red only for danger or pin. Must read at 31 pixels: extremely simple silhouette, thick features, generous negative space, no tiny detail. Transparent outside the circle, preserve actual alpha. No text, lettering, numbers, watermark, decorative flourishes, extra symbols, or scene. Style reference: the attached images are our own earlier Turnip Works ring icons from this same set; match their circular ground, rim, painted brushwork, bevels, lighting and palette exactly, as if painted by the same artist in the same sitting. Do not copy their subjects. No third-party references.",
+  "references": [
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/pawn.travel.webp",
+      "sha256": "af5608846c50e1c6f3dc6617f4a00507ef5654b3b85178966f65d73464fffa11",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/thing.replace.webp",
+      "sha256": "77a8af9a25c9efd8597806a46b7dcbcfd926b40eaaa5cfa65bcb3cb720595455",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "tools/spawn-tuner/assets/ui-icons/parchment/edit.resize.webp",
+      "sha256": "2294ee3e6269f5743a26b4d7ebfcf2c1d3424a00ac061e2f6649a7f5c96b1460",
+      "role": "Style reference: our own earlier TW icon of this set (built-in image_gen input image)."
+    },
+    {
+      "path": "experiments/2026-11-29-exit-icons/sources/charcoal--exit.twoway.png",
+      "sha256": "e2499fc98984bc6d12969aeda3c2624b989e0eac3d2228318de7bcc8e6ca44eb",
+      "role": "Edit source: our own accepted charcoal painting of this picture, turned into the parchment treatment."
+    }
+  ],
+  "source": "experiments/2026-11-29-exit-icons/sources/parchment--exit.twoway.png",
+  "source_sha256": "fd4f69eaef53b08524ba6540685305d9e67087d08e16836b807791d050106642",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "processing": "Native alpha preserved; transparent square padding when needed; Lanczos resize; lossless WebP.",
+  "files": {
+    "18": "parchment/sizes/18/exit.twoway.webp",
+    "19": "parchment/sizes/19/exit.twoway.webp",
+    "22": "parchment/sizes/22/exit.twoway.webp",
+    "26": "parchment/sizes/26/exit.twoway.webp",
+    "31": "parchment/sizes/31/exit.twoway.webp",
+    "36": "parchment/sizes/36/exit.twoway.webp",
+    "38": "parchment/sizes/38/exit.twoway.webp",
+    "42": "parchment/sizes/42/exit.twoway.webp",
+    "44": "parchment/sizes/44/exit.twoway.webp",
+    "50": "parchment/sizes/50/exit.twoway.webp",
+    "52": "parchment/sizes/52/exit.twoway.webp",
+    "62": "parchment/sizes/62/exit.twoway.webp",
+    "84": "parchment/sizes/84/exit.twoway.webp",
+    "100": "parchment/sizes/100/exit.twoway.webp",
+    "128": "parchment/exit.twoway.webp"
+  },
+  "sha256": {
+    "18": "f1dd4d3f799609f20d2e7e592a0b2dbef4558c17174c642e7f3a14595f18f395",
+    "19": "a5e874ea6295fd4ce9fdcf046fb890409660740f3507898deed52c7342984532",
+    "22": "4c3f9ea0ade3499bcac745adb77d00ec866d01f0b3459c5778b2cef5c2caa0f2",
+    "26": "05c84687e049732d7027c0c6736b2f75263cd6facf4139c6ad027512ff50e4e4",
+    "31": "2cd87deae550870e7bc1f261e0397730ff74a124d32a8833f14be7b56d720b64",
+    "36": "c02be4ae7ec57a842d128ab655d60ce86b441afd832f9aa152edaa42a49d6074",
+    "38": "a4edf4a4ae281e869b4fb2d8802a36a4102092726155952c9d478390954fa0d4",
+    "42": "60c837df20824ecff842831803aabe3ecead53644dbe0490e8bc63b0fd5557d0",
+    "44": "068ed5d9ba05d097f2124857d321af0628024b51038b809204d3758dfe6e2750",
+    "50": "06a8ca00ee5445dda6fbb42a16016d0475504475a19237ecf3df39d020861820",
+    "52": "bdaa056935972aaf5315dcaa703f8b1b5b31b29a3d5b2a09a43d348b7c61a177",
+    "62": "ef58d650f5f1319706d9938f09ea4ca3a441aafb80f7fe7ecffbdaf4be2dc1cc",
+    "84": "6a62046866bc4e9785856f1148794afdc6f9bf6380843270bfa7bb35bb74da3a",
+    "100": "9eb00340a3d0dc564ad2db325629a2228260a077b53cd62db75a269c0216a59f",
+    "128": "dae0d44b81ffb7af893f55e0efe5de1c8b303956bf3360e08fb2f30728266359"
+  },
+  "blind_model": "gemini-4-argon-high via agy-run (subscription)",
+  "blind_prompt": "These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)",
+  "candidate_sha256": "7ee64c867cf3ed6b99acebad1d730260a9d74a0b85b74bd0c9022c5f98dc478f",
+  "blind_prompt_sha256": "2ed1ac590f0de2eac58648bc7c8416bd17a317f0b7fb28dc75052c3994254b0b",
+  "read_directory": "reads/parchment/exit.twoway/fd4f69eaef53b085-2ed1ac590f"
+}

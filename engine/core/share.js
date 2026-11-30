@@ -36,6 +36,8 @@
 //   planImport(doc, target)                   -> { ok, why?, ops, report, shift, rooms, ids }; report.pieces { landed, total }, report.left
 //   leftGroups(left), leftText(report)        what was left out, in words a GM can read
 //   summaryOf(doc)                            counts for a preview: rooms, buildings, things, pawns, levels
+import { cleanExit } from './exits.js';
+import { isArrivalMark } from './travel.js';
 import { REGISTRY, parseArgs, EDGE_KEY_RE, ownsKey } from './commands.js';
 import * as HT from './height.js';
 import { newId as mintId, isId } from './ids.js';
@@ -73,7 +75,7 @@ function collect(entities, { kind, ids = [] }) {
   const addPawn = (e) => { if (playerish(e)) players++; else pawns.add(e.id); };
   if (kind === 'area') {
     for (const e of all) {
-      if (e.kind === 'room') rooms.add(e.id); else if (e.kind === 'building') buildings.add(e.id); else if (e.kind === 'object') objects.add(e.id);
+      if (e.kind === 'room') rooms.add(e.id); else if (e.kind === 'building') buildings.add(e.id); else if (e.kind === 'object') { if (!isArrivalMark(e)) objects.add(e.id); } // (the entrance and the landings are the table's, never a build's: core/travel.js)
       else if (e.kind === 'edge') edges.add(e.id); else if (e.kind === 'water') water.add(e.id); else if (e.kind === 'token') addPawn(e);
     }
     return { rooms, objects, edges, pawns, water, buildings, players };
@@ -82,12 +84,12 @@ function collect(entities, { kind, ids = [] }) {
     const e = E[id]; if (!e) continue;
     if (e.kind === 'building') { buildings.add(id); for (const r of all) if (r.kind === 'room' && r.building === id) rooms.add(r.id); }
     else if (e.kind === 'room') rooms.add(id);
-    else if (e.kind === 'object') objects.add(id);
+    else if (e.kind === 'object') { if (!isArrivalMark(e)) objects.add(id); }
     else if (e.kind === 'token') addPawn(e);
     else if (e.kind === 'water') water.add(id);
   }
   // a room takes its things, its wall edits and the pawns standing in it; a thing takes what rests on it
-  for (const o of all) if (o.kind === 'object' && rooms.has(o.room)) objects.add(o.id);
+  for (const o of all) if (o.kind === 'object' && rooms.has(o.room) && !isArrivalMark(o)) objects.add(o.id);
   const roomList = [...rooms].map(id => E[id]);
   for (const e of all) if (e.kind === 'edge' && roomList.some(r => ownsKey({ entities: E }, r, e.key))) edges.add(e.id);
   if (rooms.size) for (const t of all) if (t.kind === 'token' && !pawns.has(t.id) && rooms.has(HT.tokenFloor(E, t).room)) { if (playerish(t)) players++; else pawns.add(t.id); }
@@ -109,6 +111,9 @@ export function secretsIn(entities, sel) {
 const pick = (src, keys) => { const out = {}; for (const k of keys) if (src[k] !== undefined && src[k] !== null && src[k] !== '' && src[k] !== false) out[k] = src[k]; return out; };
 const ROOM_RECIPE_KEYS = ['type', 'x', 'z', 'w', 'd', 'y', 'tall', 'seed', 'wallSeed', 'wallFamily', 'floor', 'turn', 'outline', 'flavor', 'stalagObjects'];
 const OBJ_KEYS = ['name', 'cat', 'sku', 'flat', 'place', 'layer', 'x', 'y', 'z', 'rot', 'yaw', 'quat', 's', 'dims', 'color', 'hidden', 'pinned', 'open', 'rule', 'orient', 'rise', 'stair', 'down', 'fromEdge', 'fromCave', 'flavor', 'factionMissing', 'factionWasHidden', 'lightRadius'];
+// AN AREA EXIT in a shared build (core/exits.js): its settings, and its link only when the exit it leads to is in the
+// same file (by ref); a link to anything else (another area, a spot, an exit left behind) does not travel
+const exitOut = (p, ref) => { const { to, ...rest } = cleanExit(p); return { ...rest, ...(to?.id && ref.has(to.id) && { to: { ref: ref.get(to.id) } }) }; };
 const PAWN_KEYS = ['name', 'x', 'z', 'y', 'rot', 'color', 'fig', 'size', 'hidden', 'notes', 'gmNotes', 'mark', 'conditions', 'initBonus', 'visionRadius', 'darkvision', 'lightCarried'];
 const EDGE_KEYS = ['key', 'as', 'piece', 'family', 'pick', 'doorType', 'hidden'];
 
@@ -156,7 +161,7 @@ export function exportShare(entities, { kind = 'group', ids = [], name = '', str
   const objIds = [...c.objects];
   for (const id of objIds) refOf(OBJ_REF, id);
   const R = (v, k) => Math.round(v * k) / k, vec = (a, k) => Array.isArray(a) ? a.map(v => typeof v === 'number' ? R(v, k) : v) : a;
-  const objects = objIds.map(id => { const o0 = E[id], o = { ...o0, x: R(o0.x, 100), z: R(o0.z, 100), ...(o0.y != null && { y: R(o0.y, 1000) }), ...(o0.rot != null && { rot: R(o0.rot, 1e4) }), ...(o0.s && { s: vec(o0.s, 1e4) }), ...(o0.dims && { dims: vec(o0.dims, 1000) }), ...(o0.quat && { quat: vec(o0.quat, 1e6) }) }; return { ref: ref.get(id), ...(o.room && ref.has(o.room) && { room: ref.get(o.room) }), ...(o.parent && ref.has(o.parent) && { parent: ref.get(o.parent) }), ...pick(o, OBJ_KEYS), ...(keepNotes && o.noteOff && { noteOff: o.noteOff }), ...(o.lit === false && { lit: false }), ...(o.y === 0 && { y: undefined }) }; }).map(o => JSON.parse(JSON.stringify(o)));
+  const objects = objIds.map(id => { const o0 = E[id], o = { ...o0, x: R(o0.x, 100), z: R(o0.z, 100), ...(o0.y != null && { y: R(o0.y, 1000) }), ...(o0.rot != null && { rot: R(o0.rot, 1e4) }), ...(o0.s && { s: vec(o0.s, 1e4) }), ...(o0.dims && { dims: vec(o0.dims, 1000) }), ...(o0.quat && { quat: vec(o0.quat, 1e6) }) }; return { ref: ref.get(id), ...(o.room && ref.has(o.room) && { room: ref.get(o.room) }), ...(o.parent && ref.has(o.parent) && { parent: ref.get(o.parent) }), ...pick(o, OBJ_KEYS), ...(keepNotes && o.noteOff && { noteOff: o.noteOff }), ...(o.lit === false && { lit: false }), ...(o.y === 0 && { y: undefined }), ...(o.exit && { exit: exitOut(o.exit, ref) }) }; }).map(o => JSON.parse(JSON.stringify(o)));
   const edges = [...c.edges].map(id => pick(E[id], EDGE_KEYS));
   const pawns = [...c.pawns].map(id => { const t = E[id]; return { ref: refOf(PAWN_REF, id), ...pick(t, PAWN_KEYS), ...(Array.isArray(t.conditions) && !t.conditions.length && { conditions: undefined }) }; }).map(t => JSON.parse(JSON.stringify(t)));
   const water = [...c.water].map(id => ({ ref: refOf(WATER_REF, id), body: E[id].body, ...(E[id].hidden && { hidden: true }) }));
@@ -256,6 +261,7 @@ const T = {
   stairCode: (v, w) => STAIR_CODES.includes(v) ? v : no(`${w}: not a stair warning`),
   vec3: (v, w) => Array.isArray(v) && v.length === 3 && v.every(x => finite(x)) ? [v[0], v[1], v[2]] : no(`${w}: not [x, y, z]`),
   quat: (v, w) => Array.isArray(v) && v.length === 4 && v.every(x => finite(x, 2)) ? [v[0], v[1], v[2], v[3]] : no(`${w}: not a quaternion`),
+  exit: (v, w) => { if (!isObj(v)) no(`${w}: not an exit`); for (const k of Object.keys(v)) if (!['to', 'ask', 'use', 'color'].includes(k)) no(`${w}.${k.slice(0, 20)}: unknown field`); const out = {}; if (v.ask === true) out.ask = true; if (v.use !== undefined) { if (!['all', 'gm', 'locked'].includes(v.use)) no(`${w}.use: all, gm or locked`); out.use = v.use; } if (v.color !== undefined) { if (!(typeof v.color === 'string' && RE.color.test(v.color))) no(`${w}.color: not a #rrggbb colour`); out.color = v.color; } if (v.to !== undefined) { if (!isObj(v.to) || Object.keys(v.to).join() !== 'ref' || !RE.ref.test(v.to.ref)) no(`${w}.to: { ref }`); out.to = { ref: v.to.ref }; } return out; },
   outline: (v, w) => Array.isArray(v) && v.length >= 3 && v.length <= SHARE_LIMITS.outline && v.every(p => Array.isArray(p) && p.length === 2 && p.every(x => Number.isInteger(x) && Math.abs(x) <= 64)) ? v.map(([a, b]) => [a, b]) : no(`${w}: not an outline`),
   // (the game's own rule, so the file is never stricter than the game: "exhaustion 2" is a condition, 2026-11-01)
   conditions: (v, w) => { const why = conditionsProblem(v); if (why) no(`${w}: ${why}`); return v.slice(); },
@@ -305,7 +311,7 @@ const T = {
 const SPEC = {
   building: { ref: 'ref!', name: 'str?', roof: 'word?', roofShape: 'word?', gen: 'gen?' },
   room: { ref: 'ref!', building: 'ref?', name: 'name?', hidden: 'bool', fog: 'num?', roof: 'roof?', cliff: 'bool?', type: 'cat!', x: 'int!', z: 'int!', w: 'int!', d: 'int!', y: 'int', tall: 'int', seed: 'int!', wallSeed: 'int?', wallFamily: 'word?', floor: 'word?', turn: 'int', outline: 'outline', flavor: 'str?', stalagObjects: 'bool?', plan: 'plan?' },
-  object: { ref: 'ref!', room: 'ref', parent: 'ref', name: 'str?', cat: 'cat', sku: 'sku', flat: 'bool', place: 'word', layer: 'word', x: 'num!', y: 'num', z: 'num!', rot: 'num', yaw: 'num', quat: 'quat', s: 'vec3', dims: 'vec3', color: 'color?', hidden: 'bool', pinned: 'bool?', open: 'bool?', lit: 'bool?', rule: 'str', orient: 'str', rise: 'int', stair: 'str', down: 'bool', noteOff: 'stairCode?', fromEdge: 'key', fromCave: 'bool', flavor: 'str?', factionMissing: 'bool?', factionWasHidden: 'bool?', lightRadius: 'num?' },
+  object: { ref: 'ref!', room: 'ref', parent: 'ref', name: 'str?', cat: 'cat', sku: 'sku', flat: 'bool', place: 'word', layer: 'word', x: 'num!', y: 'num', z: 'num!', rot: 'num', yaw: 'num', quat: 'quat', s: 'vec3', dims: 'vec3', color: 'color?', hidden: 'bool', pinned: 'bool?', open: 'bool?', lit: 'bool?', rule: 'str', orient: 'str', rise: 'int', stair: 'str', down: 'bool', noteOff: 'stairCode?', fromEdge: 'key', fromCave: 'bool', flavor: 'str?', factionMissing: 'bool?', factionWasHidden: 'bool?', lightRadius: 'num?', exit: 'exit?' },
   edge: { key: 'key!', as: 'word', piece: 'sku', family: 'word', pick: 'int', doorType: 'word', hidden: 'bool' },
   pawn: { ref: 'ref!', name: 'str!', x: 'num!', z: 'num!', y: 'num', rot: 'num?', color: 'color?', fig: 'fig?', size: 'num?', hidden: 'bool', notes: 'note?', gmNotes: 'note?', mark: 'word?', conditions: 'conditions?', initBonus: 'int?', visionRadius: 'num?', darkvision: 'num?', lightCarried: 'num?' },
   water: { ref: 'ref!', body: 'body!', hidden: 'bool' },
@@ -492,7 +498,9 @@ export function shiftKey(key, dxc, dzc, dy) {
 //   gm             the importer is the GM side (GM notes travel)      newId     id minting
 //   engineVersion  the room engine's version (recorded on each room)
 //   left           what reading the file already left out (parseShare's `left`): the plan's report carries it on
-export function planImport(doc, target = {}) {
+export function planImport(doc0, target = {}) {
+  // an old file's entrance (an "arrival mark") or landing belonged to another world (2026-11-29): this area has its own
+  const doc = (doc0?.objects || []).some(o => o.place === 'arrival' || o.place === 'landing') ? { ...doc0, objects: doc0.objects.filter(o => o.place !== 'arrival' && o.place !== 'landing') } : doc0;
   const { area: area0 = { id: 'area_import', entities: {}, order: 0, settings: {} }, resolve = null, roomTypes = null, families = null, floors = null, figs = null, fallbackType = null, gm = true, newId = mintId, engineVersion = '', keepPlace = false, left: readLeft = null } = target;
   const E0 = area0.entities || {};
   const P = placeFor(doc, { ...target, entities: E0 });
@@ -615,6 +623,7 @@ export function planImport(doc, target = {}) {
     const id = idOf.get(o.ref); if (goneIds.has(id)) continue;
     if (o.open) { const why = run({ type: 'object.open', args: { id, open: true } }); if (why) leftOut(L, `${labelOf('objects', o, 0)}: it was open`, why, false); }
     if (o.lightRadius != null) { const why = run({ type: 'object.set', args: { id, lightRadius: o.lightRadius } }); if (why) leftOut(L, `${labelOf('objects', o, 0)}: its light radius`, why, false); }
+    if (o.exit) { const to = o.exit.to?.ref && idOf.get(o.exit.to.ref), { to: _t, ...rest } = o.exit; const why = run({ type: 'object.set', args: { id, exit: { ...rest, ...(to && !goneIds.has(to) && { to: { area: area0.id, id: to } }) } } }); if (why) leftOut(L, `${labelOf('objects', o, 0)}: it was an area exit`, why, false); }
   }
   for (const t of doc.pawns) {
     let fig = t.fig; if (fig && figs && !figs.has(fig)) { report.figs.push(t.name); fig = undefined; }

@@ -4,7 +4,7 @@
 // dispatch() is the relay's one door. Socket commands and GET commands both come through it, so an LLM seat and
 // a browser are checked by exactly the same code (core/commands.js checkCommand) and land in the same log.
 import { emptyFog, fogFor } from '../core/fog.js';
-import { REGISTRY, checkCommand, applyArea, inverseOf, parseArgs, prepareRoomHiding, pawnIntoRoom, HIDE_ROOM_HIDES_PLAYER_PAWNS } from '../core/commands.js';
+import { REGISTRY, checkCommand, applyArea, inverseOf, parseArgs, prepareRoomHiding, pawnIntoRoom, HIDE_ROOM_HIDES_PLAYER_PAWNS, newEntranceAt } from '../core/commands.js';
 import { newCampaign, projectCampaign, areaForClient, entityPoint, areaCentroid } from '../core/state.js';
 import { canSee, liveSeat, principalOf, isGmSide, entityVisible } from '../core/perms.js';
 import { newId } from '../core/ids.js';
@@ -16,8 +16,10 @@ import { seesDamageUndo } from '../core/pawn.js';
 import { forPlayers as turnsForPlayers } from '../core/turns.js';
 import { cleanRuler } from '../core/measure.js';
 import { partySignature } from '../core/party.js';
-import { DATA_FORMAT, migrateSnapshot, migrateRecord, migrateCommand, migratePawns, migrateStairs, migrateTilts, migrateCaves, stairFloats } from '../core/migrate.js';
+import { entranceOf, defaultEntrance } from '../core/travel.js';
+import { DATA_FORMAT, migrateSnapshot, migrateRecord, migrateCommand, migratePawns, migrateStairs, migrateTilts, migrateCaves, stairFloats, entranceFixes } from '../core/migrate.js';
 import { migrateStair } from '../core/stairs.js';
+import { seenExit, seenExits, seenExitEntry, isExit } from '../core/exits.js';
 
 const TAIL = 2000;        // log entries kept per area for reconnect catch-up
 const SNAP_EVERY = 100;   // records between snapshots
@@ -82,7 +84,21 @@ export class CampaignRuntime {
     // a pawn left in the air off a stair by the old rule (2026-11-24, core/migrate.js stairFloats): settled onto the ground
     // under it, one journaled move each, by nobody (no chat line: it did not fall), so every seat sees it land
     const settled = this.settleStairFloats();
-    return { replayed: records.length, fromSnapshot: !!snap, pawns, stairs: st.stairs, tilts: tl.things, caves: cv.caves, settled };
+    // every area gets its entrance (2026-11-29, core/migrate.js entranceFixes): where an arriving pawn would have stood
+    const entrances = this.giveEntrances();
+    return { replayed: records.length, fromSnapshot: !!snap, pawns, stairs: st.stairs, tilts: tl.things, caves: cv.caves, settled, entrances };
+  }
+  // one journaled step by nobody per area that needs it, with no undo (nobody's action to take back), seen by every seat
+  // that may see it (an entrance is hidden: the GM side). -> { placed, kept, extras }
+  giveEntrances() {
+    const n = { placed: 0, kept: 0, extras: 0 };
+    for (const f of entranceFixes(this.state)) {
+      const T = this.state.areas[f.area];
+      this.commit({ by: null, fx: [{ area: f.area, seq: T.seq + 1, type: f.type, args: f.args, inv: null }] });
+      if (f.type === 'object.place') n.placed++; else { n.kept++; n.extras += f.extras || 0; }
+      this.log(`${this.id}: ${T.name || f.area}: ${f.why}`);
+    }
+    return n;
   }
   settleStairFloats() {
     let n = 0;
@@ -103,7 +119,7 @@ export class CampaignRuntime {
     rt.journal.load();
     const gm = newId('seat'), t1 = newId('area');
     rt.commit({ by: null, genesis: { id, name, defaults: { fogOfWar: true, sharedPartyVision: false } } });
-    rt.commit({ by: null, camp: { type: 'area.create', args: { id: t1, name: 'Area 1', visibility: 'open' } } });
+    rt.commit({ by: null, camp: { type: 'area.create', args: { id: t1, name: 'Area 1', visibility: 'open', entrance: newEntranceAt() } } }); // (with its entrance: core/commands.js area.create)
     rt.commit({ by: null, camp: { type: 'seat.create', args: { id: gm, kind: 'human', role: 'gm', name: gmName || 'GM', color: '#e0b04a', location: t1 } } });
     return { rt, gmSeat: gm, token: tokens.mint(id, rt.state.seats[gm]) };
   }
@@ -304,11 +320,16 @@ export class CampaignRuntime {
       rec = this.commit({ by, cid, fx: [{ area: c.area, seq: T.seq + 1, type: c.type, args: c.args, inv: inverseOf(T, c.type, c.args) }] });
     } else if (c.type === 'transfer') {
       rec = this.commit({ by, cid, camp: { type: 'transfer', args: c.args }, fx: this.transferFx(c.args) });
+    } else if (c.type === 'travel' && c.args.from === c.args.to) {
+      // AN EXIT TO ANOTHER SPOT IN THE SAME AREA (core/exits.js; only `via` gets here): the area's own token.move, one
+      // undo step in that area, as any move is. The answer says where it came out, as a travel's does.
+      const T = this.state.areas[c.args.from], a = prepareRoomHiding(this.state, 'token.move', { id: c.args.id, x: c.args.x, z: c.args.z, y: c.args.y, ...(Number.isFinite(c.args.rot) && { rot: c.args.rot }) }); // (rot: a landing's or the entrance's way)
+      rec = this.commit({ by, cid, fx: [{ area: T.id, seq: T.seq + 1, type: 'token.move', args: a, inv: inverseOf(T, 'token.move', a) }], result: { to: T.id, x: c.args.x, z: c.args.z, y: c.args.y, opened: false, placed: true, same: true, via: c.args.via, seq: T.seq + 1 } });
     } else if (c.type === 'travel') {
       // a pawn to another area: the two halves of a transfer, in one record with the travel itself (which opens the area
       // when the GM sends a player's pawn into a hidden one). The answer says where it arrived and what was opened.
       const fx = this.transferFx(c.args, { hide: !!c.args.opens });
-      rec = this.commit({ by, cid, camp: { type: 'travel', args: c.args }, fx, result: { to: c.args.to, x: c.args.x, z: c.args.z, y: c.args.y, opened: !!c.args.opens, seq: fx[0].seq } });
+      rec = this.commit({ by, cid, camp: { type: 'travel', args: c.args }, fx, result: { to: c.args.to, x: c.args.x, z: c.args.z, y: c.args.y, opened: !!c.args.opens, ...(c.args.placed && { placed: true }), ...(c.args.via && { via: c.args.via }), seq: fx[0].seq } });
     } else {
       const result = c.type === 'seat.create' ? { seat: c.args.id } : undefined;
       rec = this.commit({ by, cid, camp: { type: c.type, args: c.args }, result });
@@ -360,7 +381,7 @@ export class CampaignRuntime {
     const F = this.state.areas[a.from], T = this.state.areas[a.to];
     const e = F.entities[a.id];
     // room and parent ids belong to the old area: a thing arriving elsewhere stands on its own
-    let moved = { ...e, ...(a.x != null && { x: a.x }), ...(a.z != null && { z: a.z }), ...(a.y != null && { y: a.y }), ...(e.kind === 'object' && { room: null, parent: null }) };
+    let moved = { ...e, ...(a.x != null && { x: a.x }), ...(a.z != null && { z: a.z }), ...(a.y != null && { y: a.y }), ...(a.rot != null && { rot: a.rot }), ...(e.kind === 'object' && { room: null, parent: null }) }; // (rot: a pawn dragged across areas and turned in the hand)
     if (e.kind === 'token') {
       if (!inv && a._restorePawnHide) {
         moved = { ...moved, hidden: a._restorePawnHide.hidden };
@@ -369,7 +390,7 @@ export class CampaignRuntime {
       } else moved = pawnIntoRoom(T, moved, prepareRoomHiding(this.state, 'token.move', {}));
     }
     const xid = newId('x');
-    const back = inv ? { type: 'transfer', args: { id: a.id, from: a.to, to: a.from, ...(e.x != null && { x: e.x, z: e.z }), ...(a.y != null && { y: e.y || 0 }), ...(hide && { hide: true }), ...(e.kind === 'token' && { _restorePawnHide: { hidden: !!e.hidden, hiddenByRoom: e.hiddenByRoom || null } }) } } : undefined;
+    const back = inv ? { type: 'transfer', args: { id: a.id, from: a.to, to: a.from, ...(e.x != null && { x: e.x, z: e.z }), ...(a.y != null && { y: e.y || 0 }), ...(a.rot != null && { rot: e.rot || 0 }), ...(hide && { hide: true }), ...(e.kind === 'token' && { _restorePawnHide: { hidden: !!e.hidden, hiddenByRoom: e.hiddenByRoom || null } }) } } : undefined;
     return [
       { area: a.from, seq: F.seq + 1, type: 'transfer.out', args: { id: a.id, to: a.to }, xid, inv: back },
       { area: a.to, seq: T.seq + 1, type: 'transfer.in', args: { entity: moved, from: a.from }, xid, inv: back },
@@ -399,7 +420,7 @@ export class CampaignRuntime {
       const err = REGISTRY.transfer.check({ state: this.state }, a) || this.travelBackProblem(by, a);
       if (err) return { ok: false, code: 'invalid', why: `cannot undo that transfer: ${err}` };
       const e = this.state.areas[a.from].entities[a.id];
-      const redo = { type: 'transfer', args: { id: a.id, from: a.to, to: a.from, x: e.x, z: e.z, ...(a.y != null && { y: e.y || 0 }), ...(a.hide && { open: true }), ...(e.kind === 'token' && { _restorePawnHide: { hidden: !!e.hidden, hiddenByRoom: e.hiddenByRoom || null } }) } };
+      const redo = { type: 'transfer', args: { id: a.id, from: a.to, to: a.from, x: e.x, z: e.z, ...(a.y != null && { y: e.y || 0 }), ...(a.rot != null && { rot: e.rot || 0 }), ...(a.hide && { open: true }), ...(e.kind === 'token' && { _restorePawnHide: { hidden: !!e.hidden, hiddenByRoom: e.hiddenByRoom || null } }) } };
       rec = this.commit({ by, as: who, cid, camp: { type: 'transfer', args: a }, fx: this.transferFx(a, { inv: false }), undo: { area: c.area, seq: it.seq, xid: it.xid, who, redo } });
     } else {
       if (it.inv.type === 'entities.set') for (const [id, v] of Object.entries(it.inv.args.set)) { // never resurrect something that moved areas
@@ -473,16 +494,31 @@ export class CampaignRuntime {
       if (e.type === 'turn.view') return wire(e); // (complete as it is: nothing else of the entry is this seat's)
     }
     // (and the player side gets every entry without a pawn's GM notes: core/labels.js unnote*)
-    if (!e.priv || gm) return wire(gm ? (labels ? e : stripEntry(e, T)) : unnoteEntry(labels ? e : stripEntry(e, T)));
+    // (and without where an exit leads beyond the area, and that only when this seat can see it: core/exits.js seenExit)
+    const sees = (t) => canSee(this.state, seat, t);
+    if (!e.priv || gm) return wire(gm ? (labels ? e : stripEntry(e, T)) : seenExitEntry(unnoteEntry(labels ? e : stripEntry(e, T)), sees));
     const set = {};
     for (const id of e.ids) {
-      if (entityVisible(this.state, seat, T.entities[id])) set[id] = unnoteEntity(labels ? T.entities[id] : stripEntity(T.entities[id]));
+      if (entityVisible(this.state, seat, T.entities[id])) set[id] = seenExit(unnoteEntity(labels ? T.entities[id] : stripEntity(T.entities[id])), sees);
       else if (!e.pre || e.pre.includes(id)) set[id] = null; // it was theirs to see: now it is gone. (Never theirs: not a word; a hidden room worked on by the GM sends players an empty step)
     }
     return { area: e.area, seq: e.seq, type: 'entities.set', args: { set }, by: e.by, cid: e.cid };
   }
 
   // ---------------- fan-out ----------------
+  // A NEW AREA'S ENTRANCE FOLLOWS ITS DEFAULT SPOT (core/travel.js `auto`) until the GM puts it somewhere: after a seat's
+  // change to an area, an entrance still `auto` that is no longer on the default spot (the south side of what is built)
+  // is moved there, one journaled step by nobody, with no undo of its own (undoing the build moves it back the same way)
+  followEntrance(areaId) {
+    const T = this.state.areas[areaId], en = entranceOf(T?.entities);
+    if (!en?.auto) return null;
+    const d = defaultEntrance(T.entities);
+    if (Math.abs(d.x - en.x) < 0.01 && Math.abs(d.z - en.z) < 0.01 && Math.abs((d.y || 0) - (en.y || 0)) < 0.01) return null;
+    const args = { id: en.id, x: d.x, z: d.z, y: d.y || 0, rot: en.rot || 0, auto: true };
+    const rec = this.commit({ by: null, fx: [{ area: areaId, seq: T.seq + 1, type: 'object.move', args, inv: null }] });
+    this.afterCommit(rec, null);
+    return rec;
+  }
   afterCommit(rec, by, originConn) {
     // log entries, filtered per connection by subscription AND visibility (visibility is re-checked on every send)
     const entries = rec.fx.map(fx => this.tails.get(fx.area).find(e => e.seq === fx.seq));
@@ -498,6 +534,10 @@ export class CampaignRuntime {
     if (this.hooks?.commit) { try { this.hooks.commit(rec, by); } catch (e) { this.log(`${this.id}: hook: ${e.message}`); } } // (relay/funnel.js: the GM's first real action, "engaged")
     if (rec.camp) {
       this.campaignChanged();
+      // AN AREA OPENED OR HID: an exit that leads there now shows its players where it leads, or no longer does
+      // (core/exits.js seenExit): the player side is sent the areas that hold such exits again
+      const ca = rec.camp.args || {};
+      if (rec.camp.type === 'area.visibility' || ca.opens || ca.hide || ca.open) this.resendExitAreas();
       if (this.hooks?.camp) { try { this.hooks.camp(rec.camp, by); } catch (e) { this.log(`${this.id}: hook: ${e.message}`); } } // (relay/funnel.js: invites)
       if(rec.camp.type==='campaign.set' && Object.hasOwn(rec.camp.args.defaults||{},'sharedPartyVision')) {
         for(const conn of this.conns) for(const id of conn.subs) this.subscribe(conn,id);
@@ -518,6 +558,13 @@ export class CampaignRuntime {
         this.ghostTo(by, fx.area, entityPoint(e) || areaCentroid(this.state.areas[fx.area]), false, !!e?.hidden);
       } else if (this.cursorsHidden.has(by)) this.showCursor(by); // a campaign-wide command (music, an area's rules) touches no spot, but it is still an act
     }
+    if (by) for (const a of new Set(rec.fx.map(f => f.area))) if (this.state.areas[a]) this.followEntrance(a); // (an entrance following its default spot: after this commit's own fan-out)
+  }
+
+  resendExitAreas() {
+    const holds = new Set(Object.values(this.state.areas).filter(T => Object.values(T.entities).some(e => isExit(e) && e.exit.to)).map(T => T.id));
+    if (!holds.size) return;
+    for (const conn of [...this.conns]) if (!isGmSide(this.state, conn.seat)) for (const id of [...conn.subs]) if (holds.has(id)) this.subscribe(conn, id);
   }
 
   sendPlayerTurns(area, only = null) {
@@ -573,7 +620,7 @@ export class CampaignRuntime {
       const cids = tail.filter(e => e.by === conn.seat && e.cid).map(e => e.cid);
       const st = areaForClient(T, gm, principalOf(this.state,conn.seat)?.id, !!this.state.defaults?.sharedPartyVision);
       const ents = seesLabels(this.state, conn.seat, area) ? st.entities : stripEntities(st.entities);
-      conn.send({ t: 'snap', area, state: { ...st, entities: gm ? ents : unnoteEntities(ents) }, cids });
+      conn.send({ t: 'snap', area, state: { ...st, entities: gm ? ents : seenExits(unnoteEntities(ents), (t) => canSee(this.state, conn.seat, t)) }, cids });
     }
     // current ghosts in this area
     for (const [seat, g] of this.ghosts) if (g.area === area && !this.state.seats[seat]?.invisible && !this.cursorsHidden.has(seat) && (!g.secret || gm)) conn.send(this.ghostMsg(seat, g));

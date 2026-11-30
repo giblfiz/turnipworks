@@ -42,10 +42,23 @@
 // (handoffLink's form, with a handoff id of its own making, so a share sheet opens inside the tap) and then registers it:
 //   POST /linkmail/handoff/link {h, pg, landing, via}  -> {ok, url}   via share | copy | ics: the funnel's 'handoff' line
 //                                                       (via), once per h; the link kept in memory a day for the .ics
-//   POST /linkmail/handoff/step {pg, what}             -> {ok}       the funnel's 'phone_step' line (funnel.js PHONE_STEPS)
+//   POST /linkmail/handoff/step {pg, what, ms?, how?}  -> {ok}       the funnel's 'phone_step' line (funnel.js PHONE_STEPS)
+// THE PHONE ARRIVAL (2026-11-25; client/phone.js "the ask"): the link is the visitor's own starter table's GM link, so
+//   /link takes {…, seat: TOKEN} (the funnel ties the handoff to that table; the token is not kept), and POST
+//   /c/<cid>/linkmail?seat=TOKEN {email, news, gpc, h, pg, landing} mails the GM link carrying the visit's tags and h
 //   GET  /linkmail/handoff/ics?h=&t=                   -> text/calendar: "Try Turnip Works on my computer" at t (ms; the
 //                                                       page picks the next 7 pm at least two hours off), 30 min, the link
 // The same per-network cap as the other funnel lines. Nothing here touches the address book.
+//
+// THE MAIL CHECK (2026-11-25; tools/mailcheck/tw_mail_check.py, Fauna's daily synthetic send): the send token was revoked
+// from about 11-10 to 11-25 and nobody saw. POST /admin/linkmail/check {token, tag?} (box-only: x-tw-admin, server.js)
+// sends one plain mail through the REAL transport to this relay's OWN address only (its Reply-To, plus-tagged:
+// hello+mailcheck@<your-domain>), the token in the subject, so the job can read it back from the mailbox. It is marked
+// by its route, server-side: no address-book record, no funnel line, none of the per-address / seat / network limits
+// (its own cap, CHECK_PER_DAY), and the allow list does not hold it back (it is no stranger). X-TW-Test cannot make one
+// (the test sandbox only ever reaches the outbox, which checks nothing), and no client header makes an ordinary mail skip
+// anything. It counts in the mailer's health (relay/mailer.js HEALTH) like any send: a check that goes out clears a
+// failure streak.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -53,6 +66,14 @@ import { newId } from '../core/ids.js';
 import { countryOf, adEligibleCountry, cleanLanding, LANDING_KEYS, CLICK_KEYS, HANDOFF_VIA } from './funnel.js';
 
 export const LINKMAIL_LIMITS = { perAddressDay: 5, perSeatHour: 4, perIpHour: 12, globalDay: 300 };
+export const CHECK_PER_DAY = 24;
+const CHECK_TOKEN = /^[A-Za-z0-9_-]{8,64}$/, CHECK_TAG = /^[a-z0-9-]{1,24}$/;
+// this relay's own address, plus-tagged (THE MAIL CHECK, top): the only place a check ever goes
+export function checkAddress(replyTo, tag = 'mailcheck') {
+  const a = (String(replyTo || '').match(/<([^>]+)>/)?.[1] || String(replyTo || '')).trim().toLowerCase(), [u, d] = a.split('@');
+  if (!u || !d) return null;
+  return `${u.split('+')[0]}+${tag}@${d}`;
+}
 const SID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)+$/;
 export const normEmail = (s) => String(s || '').trim().toLowerCase();
@@ -183,12 +204,17 @@ export function makeLinkMail({ dataDir, secret, tokens, mailer, channel = 'dev',
     }
     let L = a.links.find(l => l.c === rt.id && l.seat === seat);
     if (!L) { L = { c: rt.id, seat, role, at: t, sent: null, n: 0 }; a.links.push(L); if (a.links.length > 50) a.links.shift(); }
-    const site = siteFor(req, channel), link = `${site}#s=${tokens.mint(rt.id, s)}`, optout = `${site}api/tw-relay/linkmail/optout?a=${a.id}&k=${keyOf(a.id)}`;
+    // THE PHONE ARRIVAL'S ASK (2026-11-25; client/phone.js): the GM's own link, carrying the phone visit's campaign tags and
+    // click id and a handoff id of the page's making (body.h), so the computer opens straight into the table made on the
+    // phone and the funnel can say "phone → desktop" (the 'handoff' line, via email, with the table)
+    const h = HANDOFF_ID.test(String(body?.h || '')) ? String(body.h) : null;
+    const site = siteFor(req, channel), seatLink = `#s=${tokens.mint(rt.id, s)}`, link = h ? handoffLink(site, body?.landing, h) + seatLink : `${site}${seatLink}`, optout = `${site}api/tw-relay/linkmail/optout?a=${a.id}&k=${keyOf(a.id)}`;
     const mail = linkMail({ role, campaignName: rt.state.name, seatName: s.name, link, site, optout, news: a.news });
     const sent = await mailer.send({ to: email, ...mail }, { outboxDir: path.join(b.dir, 'outbox'), test: b.test });
     if (!sent.ok) { save(b); return [502, { ok: false, code: 'not_sent', why: sent.why || 'the mail could not be sent' }]; }
     L.sent = t; L.n++;
     save(b);
+    if (h) { try { funnel?.handoffSent({ req, h, pg: body?.pg, landing: body?.landing, via: 'email', c: rt.id }); } catch (e) { log(`funnel: ${e.message}`); } }
     log(`linkmail: ${rt.id} ${role} seat -> ${maskEmail(email)} (${country}${a.ad_matching_eligible ? '' : ', not for ads'}${sid ? ', test ' + sid : ''}) via ${sent.transport}`);
     return [200, { ok: true, to: maskEmail(email), transport: sent.transport, news: a.news }];
   }
@@ -263,7 +289,22 @@ export function makeLinkMail({ dataDir, secret, tokens, mailer, channel = 'dev',
     log(`linkmail: opt-out "${what}" for ${id}${b.test ? ' (test)' : ''}`);
     return [200, optoutPage({ a, k, done: what, site })];
   }
-  const summary = () => { const A = Object.values(bookOf(null).addrs); return { addresses: A.length, eligible: A.filter(a => a.ad_matching_eligible).length, news: A.filter(a => a.news).length, gm: A.filter(a => a.links.some(l => l.role === 'gm')).length, player: A.filter(a => a.links.some(l => l.role === 'player')).length, handoff: A.filter(a => a.links.some(l => l.role === 'handoff')).length, suppressed: bookOf(null).suppress.size, transport: mailer.describe() }; };
+  const summary = () => { const A = Object.values(bookOf(null).addrs); return { addresses: A.length, eligible: A.filter(a => a.ad_matching_eligible).length, news: A.filter(a => a.news).length, gm: A.filter(a => a.links.some(l => l.role === 'gm')).length, player: A.filter(a => a.links.some(l => l.role === 'player')).length, handoff: A.filter(a => a.links.some(l => l.role === 'handoff')).length, suppressed: bookOf(null).suppress.size, transport: mailer.describe(), health: mailer.health?.() || null }; };
+
+  // THE MAIL CHECK (top). Called only by server.js's box-only route; nothing here reads a client header.
+  async function check({ token, tag = 'mailcheck' } = {}) {
+    token = String(token || ''); tag = String(tag || 'mailcheck');
+    if (!CHECK_TOKEN.test(token) || !CHECK_TAG.test(tag)) return [400, { ok: false, why: 'send {token: 8-64 of A-Z a-z 0-9 _ -, tag?: a-z 0-9 -}' }];
+    const to = checkAddress(mailer.replyTo || mailer.from, tag);
+    if (!to) return [500, { ok: false, why: 'this relay has no address of its own to send a check to' }];
+    if (!allow('check', CHECK_PER_DAY, 86400e3)) return [429, { ok: false, code: 'too_many', why: `at most ${CHECK_PER_DAY} checks a day` }];
+    const at = now(), subject = `Turnip Works mail check ${token}`;
+    const text = [`Turnip Works checking that its link emails go out. Sent to its own address; there is nothing to do.`, '', `Check: ${token}`, `Sent: ${new Date(at).toISOString()}`, `Relay: ${channel}`].join('\n');
+    const sent = await mailer.send({ to, subject, text, html: `<!doctype html><html><body><p>${esc(text).replace(/\n/g, '<br>')}</p></body></html>` }, { outboxDir: path.join(root, 'outbox'), synthetic: true });
+    log(`linkmail: mail check ${token} -> ${maskEmail(to)} via ${sent.transport}${sent.ok ? '' : ' FAILED'}`);
+    if (!sent.ok) return [502, { ok: false, code: 'not_sent', transport: sent.transport, at, health: mailer.health?.() || null }];
+    return [200, { ok: true, to, subject, transport: sent.transport, id: sent.id || null, at }];
+  }
 
   // the front door's links that went out with no address (THE FRONT DOOR v2, top): h -> { link, at }, a day, in memory
   const made = new Map();
@@ -273,7 +314,10 @@ export function makeLinkMail({ dataDir, secret, tokens, mailer, channel = 'dev',
     const link = handoffLink(siteFor(req, channel), body?.landing, h);
     for (const [k, v] of made) if (now() - v.at > 86400e3) made.delete(k); else break;
     if (!made.has(h)) { made.set(h, { link, at: now() }); if (made.size > 5000) made.delete(made.keys().next().value); }
-    try { funnel?.handoffSent({ req, h, pg: body?.pg, landing: body?.landing, via }); } catch (e) { log(`funnel: ${e.message}`); }
+    // (the phone arrival: the link opens the visitor's starter table, and the page proves it with that seat's token; the
+    // funnel then ties the handoff to the table. The token itself is not kept.)
+    const claims = typeof body?.seat === 'string' ? tokens?.verify?.(body.seat) : null;
+    try { funnel?.handoffSent({ req, h, pg: body?.pg, landing: body?.landing, via, c: claims?.c || null }); } catch (e) { log(`funnel: ${e.message}`); }
     return [200, { ok: true, url: made.get(h).link }];
   }
   // the routes; true when this module answered
@@ -295,7 +339,7 @@ export function makeLinkMail({ dataDir, secret, tokens, mailer, channel = 'dev',
       const pre = sidOf(req) ? `t:${sidOf(req)}|` : '';
       if (!allow(`${pre}f|${ipOf(req)}`, 120, 3600e3)) { send(429, { ok: false, code: 'too_many' }); return true; }
       if (parts[2] === 'link') { send(...madeLink({ req, body })); return true; }
-      try { funnel?.phoneStep({ req, pg: String(body?.pg || ''), what: String(body?.what || '') }); } catch (e) { log(`funnel: ${e.message}`); }
+      try { funnel?.phoneStep({ req, pg: String(body?.pg || ''), what: String(body?.what || ''), ms: body?.ms, how: typeof body?.how === 'string' ? body.how : null }); } catch (e) { log(`funnel: ${e.message}`); }
       send(200, { ok: true }); return true;
     }
     if (parts[0] === 'linkmail' && parts[1] === 'handoff' && (!parts[2] || ((parts[2] === 'shown' || parts[2] === 'opened') && !parts[3]))) {
@@ -331,5 +375,5 @@ export function makeLinkMail({ dataDir, secret, tokens, mailer, channel = 'dev',
     }
     return false;
   }
-  return { handle, summary, book: (sid) => bookOf(sid), keyOf };
+  return { handle, summary, check, health: () => mailer.health?.() || null, book: (sid) => bookOf(sid), keyOf };
 }

@@ -1,0 +1,43 @@
+Look at the image file /tmp/b3-w37n9f4f/sheet.png. Do NOT create, crop or write any files.
+
+These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)
+
+=====
+**Letters under the icons:** A, B, C, D, E, F
+
+* **A**
+  * **Visible objects and marks:** Two horizontal chain links (teal and beige) separated in the center with a small red cross/break mark between them.
+  * **Best interpretation:** Unlink piece (break a link or attachment between this piece and another object/group). (**Confidence:** high)
+  * **Alternative:** Ungroup pieces.
+
+* **B**
+  * **Visible objects and marks:** A teal pawn standing on top of a flat blue-grey right-pointing arrow on the ground plane, with a small white motion streak/tether trailing from its left side.
+  * **Best interpretation:** Move piece along the board (or set movement path). (**Confidence:** medium)
+  * **Alternative:** Follow / link movement to another piece.
+
+* **C**
+  * **Visible objects and marks:** A large beveled blue-grey block arrow with a light outline pointing right.
+  * **Best interpretation:** Move / nudge piece in a direction (or step forward). (**Confidence:** medium)
+  * **Alternative:** Set facing direction / advance to next state or submenu.
+
+* **D**
+  * **Visible objects and marks:** A closed grey padlock with a gold keyhole plate sitting on top of a flat blue-grey right-pointing ground arrow.
+  * **Best interpretation:** Lock movement / lock position (prevent the piece from being moved). (**Confidence:** high)
+  * **Alternative:** Lock piece completely against selection or editing.
+
+* **E**
+  * **Visible objects and marks:** An orange three-panel folding screen (GM/DM screen) above a broad blue-grey arrow pointing downward/forward out from beneath the screen.
+  * **Best interpretation:** Reveal piece from behind the GM screen to players (unhide/deploy to tabletop). (**Confidence:** medium)
+  * **Alternative:** Hide piece behind the GM screen (make GM-only).
+
+* **F**
+  * **Visible objects and marks:** A brass spyglass/telescope with a blue lens at the bottom-left aimed along a blue-grey beam/path toward a small teal piece or silhouette at the top-right.
+  * **Best interpretation:** Focus view / look at piece (or check line of sight). (**Confidence:** medium)
+  * **Alternative:** Inspect piece / measure sightline from this piece to a target.
+
+A: Unlink piece (high)
+B: Move piece (medium)
+C: Nudge or move piece in direction (medium)
+D: Lock piece movement (high)
+E: Reveal piece from GM screen (medium)
+F: Focus view or check line of sight (medium)

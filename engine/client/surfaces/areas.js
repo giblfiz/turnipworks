@@ -23,11 +23,13 @@
 //        players · Undo"; that undo sends the pawn back AND hides the area again
 //      - a pawn of yours that someone else sent away offers "Follow" (it never moves your view by itself: the rule the
 //        cut button follows)
-// 3. THE ARRIVAL MARK: where travellers arrive (core/travel.js). An ordinary thing with place 'arrival', hidden from
-//    players; "Travellers arrive here" in the command bar places it (or moves the one there is).
+// 3. THE AREA ENTRANCE (core/travel.js; 2026-11-29 the arrival mark, promoted): where travellers arrive. Every area has
+//    exactly one, made with it, the GM's alone. "Move the area entrance" in the command bar puts it on the pointer
+//    (surfaces/exits.js, its other controls); app.placeArrival(at) moves it straight to a spot (the tests, an AI's helper).
 import { icon } from '../icons.js';
 import { newId } from '../../core/ids.js';
-import { ARRIVAL_PLACE, arrivalMarks, TRAVEL_CELL } from '../../core/travel.js';
+import { ARRIVAL_PLACE, arrivalMarks, TRAVEL_CELL, defaultEntrance } from '../../core/travel.js';
+import { levelFloor } from '../../core/height.js';
 
 const OFFER_MS = 12000;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -95,24 +97,43 @@ export function areasSurface(R, app) {
   app.travelTargets = (from = app.area()) => (C()?.areas || []).filter(a => a.id !== from);
   // follow: the mover's view goes with the pawn (travel). The older "Send selection to <area>" in the command bar sends
   // pawns the same way (same arrival, same open-on-send) but leaves the sender's view where it is.
-  app.travel = async (toks, to, from = app.area(), { follow = true } = {}) => {
+  // at: { x, z, y, rot? } puts ONE pawn down at that spot in `to` instead of the arrival point (a pawn dragged out of the
+  // Pawns menu into the area in view: client/pawns.js pawnTool `travel`); it arrives selected
+  // via: by that area exit (surfaces/exits.js): the relay works out where it lands; it may be this same area
+  app.travel = async (toks, to, from = app.area(), { follow = true, at: spot = null, via = null } = {}) => {
     toks = [].concat(toks).filter(e => e?.kind === 'token');
     if (!toks.length) return null;
-    if (app.travelLocked()) { app.toast('The GM has locked travel between areas', true); return null; }
+    if (app.travelLocked() && to !== from) { app.toast('The GM has locked travel between areas', true); return null; }
     const name = app.areaName(to), wasHidden = app.areaHidden(to);
-    const acks = await Promise.all(toks.map(e => app.await(app.sync.submit('travel', { id: e.id, from, to }))));
+    const acks = await Promise.all(toks.map((e, i) => app.await(app.sync.submit('travel', { id: e.id, from, to, ...(spot && i === 0 && spot), ...(via && { via }) }))));
     const good = acks.filter(Boolean);
     if (!good.length) return null; // refused: the relay's reason is already on screen
     app.clearSelection?.();
+    if (spot && app.area() === to) { const ids = toks.map(e => e.id), pick = (n) => { if (app.area() !== to) return; if (ids.every(id => app.entities()[id]) || n <= 0) app.select?.(ids.filter(id => app.entities()[id])); else setTimeout(() => pick(n - 1), 50); }; pick(60); }
     // the mover's view goes with the pawn, and lands on it
     const at = good[0].result || {};
     if (follow) app.setMain(to);
-    if (follow && Number.isFinite(at.x)) { const p = { x: at.x, y: at.y || 0, z: at.z }; whenLoaded(to, () => { try { app.centreOn(p, app.main, { ms: 0 }); if (at.y) app.goLevel?.(at.y, 'travel'); app.select?.(toks.map(e => e.id).filter(id => app.entities()[id])); } catch { } }); }
+    // ON ITS LEVEL, whatever level the view was on (2026-11-29, Harry: "if you exit from a different level than you should
+    // arrive on we get some issues"): the level you act on (paste, placing, building) and the cut become the pawn's,
+    // the ground included (before, only a height other than 0 moved the level, so a pawn that left lv 2 for the ground
+    // was looked at, and pasted beside, on lv 2), and it waits for the area's own remembered cut to be put back first
+    // (surfaces/cut.js cutReady), which would otherwise land on top of it. Then centred (for where the level lands).
+    if (follow && Number.isFinite(at.x)) { const p = { x: at.x, y: at.y || 0, z: at.z }; whenLoaded(to, () => { try { landOn(toks[0], p); app.centreOn(p, app.main, { ms: 0 }); app.select?.(toks.map(e => e.id).filter(id => app.entities()[id])); } catch { } }); }
     const opened = good.filter(m => m.result?.opened);
-    if (opened.length && wasHidden) offerUnopen({ from, to, at: follow ? to : from, name, seq: opened[0].result.seq, pawn: toks[0].name, n: good.length });
+    if (opened.length && wasHidden) offerUnopen({ from, to, at: follow || spot ? to : from, name, seq: opened[0].result.seq, pawn: toks[0].name, n: good.length });
     return good;
   };
-  function whenLoaded(area, fn, tries = 60) { if (app.sync.view(area) && app.area() === area) return fn(); if (tries > 0) setTimeout(() => whenLoaded(area, fn, tries - 1), 50); }
+  function whenLoaded(area, fn, tries = 240) { // (12 s: an area still loading on a slow machine or phone; 3 s gave up and the view never landed)
+    if (app.sync.view(area) && app.area() === area && (app.cutReady?.(area) ?? true)) return fn(); if (tries > 0) setTimeout(() => whenLoaded(area, fn, tries - 1), 50); }
+  // the view to the level a pawn arrived on: the room it stands in (its ceiling), else the level of its floor (a roof,
+  // a terrace, the ground); my roofs on when it stands on one; the "Cut to lv N" offer its move may have raised says
+  // nothing now
+  function landOn(tok, p) {
+    const e = app.entities()[tok.id], t = { ...(e || tok), x: p.x, y: p.y, z: p.z };
+    if (app.cutToPawn) app.cutToPawn(t, 'travel'); else app.goLevel?.(levelFloor(p.y), 'travel');
+    app.roofsFor?.(t, 'travel'); // (on a roof or a terrace: my roofs on, or it is not drawn)
+    app.condButtons?.hide('cut-offer');
+  }
 
   // THE ONE BUTTON for "the GM sent a player's pawn into a hidden area": "Opened <area> for players · Undo".
   const unopened = new Set();
@@ -147,10 +168,16 @@ export function areasSurface(R, app) {
     };
   };
   // A PAWN OF MINE THAT SOMEONE ELSE SENT AWAY: offer to follow it (my view never moves by itself).
+  // Following it goes to the pawn: its area, its level (the ground too), centred on it (2026-11-29: a pawn sent from lv 2
+  // to the ground was followed into the area's remembered lv 2; a line from before has no pawn: the area only)
+  const followTo = (d) => {
+    app.setMain(d.to);
+    if (d.pawn) whenLoaded(d.to, () => { const t = app.entities()[d.pawn]; if (!t) return; const p = { x: t.x, y: t.y || 0, z: t.z }; try { landOn(t, p); app.centreOn(p, app.main, { ms: 0 }); } catch { } });
+  };
   app.actionLines?.kind('follow', {
     restorable: true,
     valid: (d) => areaOf(d.to) ? (app.area() === d.to ? 'you are there' : null) : 'not open to you',
-    run: (d) => { app.setMain(d.to); },
+    run: (d) => { followTo(d); },
   });
   // (the entry can arrive a moment before the campaign view that lists a just-opened area: wait for that view)
   function onEntry(e, tries = 20) {
@@ -158,11 +185,11 @@ export function areasSurface(R, app) {
     const was = owners.get(e.args.id);
     if (!was || was.owner !== app.me() || e.area !== app.area()) return;
     if (!areaOf(e.args.to)) { if (tries > 0) setTimeout(() => onEntry(e, tries - 1), 100); return; }
-    const name = areaOf(e.args.to).name, data = { to: e.args.to };
+    const name = areaOf(e.args.to).name, data = { to: e.args.to, pawn: e.args.id };
     app.condButtons?.show('travel-follow', {
       cls: 'afollow', icon: 'footprints', text: `Follow ${was.name} to ${name}`, dock: 'bottom2', life: OFFER_MS, area: e.area, doneText: `In ${name}`, data,
       line: { kind: 'follow', text: `${was.name} went to ${name}`, button: 'Follow', group: `follow|${e.args.to}`, data },
-      run: () => { app.setMain(e.args.to); },
+      run: () => { followTo(data); },
     });
   }
 
@@ -187,10 +214,11 @@ export function areasSurface(R, app) {
     const one = app.selected().find(e => (e.kind === 'token' || e.kind === 'object') && e.place !== ARRIVAL_PLACE);
     const f = app.main?.grab.focus, p = at || (one ? [one.x, one.z, one.y || 0] : app.cursor ? [app.cursor[0], app.cursor[1], app.cursor.y || app.cursor[2] || 0] : f ? [f.x, f.z, app.level || 0] : [0, 0, 0]);
     const x = sq(p[0]), z = sq(p[1]), y = p[2] || 0, m = app.arrivalMark();
-    if (m) { app.dispatch('object.move', { id: m.id, x, z, y }); app.toast('Arrival mark moved: travellers arrive here'); return m.id; }
-    const id = newId('obj');
-    app.dispatch('object.place', { id, name: 'Arrival point', place: ARRIVAL_PLACE, layer: 'default', x, z, y, dims: [5, 0.25, 5], color: '#a78bfa', hidden: true, pinned: true });
-    app.toast('Arrival mark placed: travellers arrive here (players never see it)');
+    if (m) { app.dispatch('object.move', { id: m.id, x, z, y }); app.toast('The area entrance is here: travellers arrive on it'); return m.id; }
+    // (an area with no entrance yet: only an old campaign before the relay gave it one, core/migrate.js; the relay refuses a second)
+    const id = newId('obj'), d = defaultEntrance(app.entities());
+    app.dispatch('object.place', { id, name: 'Entrance', place: ARRIVAL_PLACE, layer: 'floor', flat: true, x, z, y, rot: d.rot, dims: [10, 0.1, 10], hidden: true, pinned: true });
+    app.toast('The area entrance is here: travellers arrive on it (players never see it)');
     return id;
   };
 
@@ -206,7 +234,7 @@ export function areasSurface(R, app) {
   R.add({ id: 'area.open', title: 'Open this area to players', synonyms: ['unhide area', 'reveal area', 'show area', 'unlock area', 'visibility', 'open area'], icon: 'eye', group: 'Areas', cls: 'area.admin', when: () => app.areaHidden(), run: () => app.setAreaOpen(app.area(), true) });
   R.add({ id: 'area.hide', title: 'Hide this area from players', synonyms: ['hide area', 'close area', 'secret area', 'visibility', 'gm only'], icon: 'eye-off', group: 'Areas', cls: 'area.admin', when: () => !!areaOf(app.area()) && !app.areaHidden(), run: () => app.setAreaOpen(app.area(), false) });
   R.add({ id: 'area.travelLock', title: () => C()?.defaults?.travelLocked ? 'Unlock travel between areas (players)' : 'Lock travel between areas (players)', synonyms: ['lock travel', 'unlock travel', 'travel lock', 'stop players leaving'], icon: 'lock', group: 'Areas', cls: 'campaign.admin', run: () => { const on = !C()?.defaults?.travelLocked; app.sync.submit('campaign.set', { defaults: { travelLocked: on } }); app.toast(on ? 'Travel is locked: players cannot send their pawns to another area' : 'Travel is unlocked'); } });
-  R.add({ id: 'area.arrival', title: () => app.arrivalMark() ? 'Travellers arrive here (move the arrival mark)' : 'Travellers arrive here (place the arrival mark)', synonyms: ['arrival', 'arrival mark', 'arrival point', 'entrance', 'spawn point', 'where pawns arrive'], icon: 'footprints', group: 'Areas', cls: 'object', when: (ctx) => ctx.gm, run: () => app.placeArrival() });
+  R.add({ id: 'area.arrival', title: 'Move the area entrance (where travellers arrive)', short: 'Move the area entrance', synonyms: ['travellers arrive here', 'arrival', 'arrival mark', 'arrival point', 'move entrance', 'spawn point', 'where pawns arrive'], icon: 'log-in', group: 'Areas', cls: 'object', when: (ctx) => ctx.gm, run: () => app.arrivalMark() && app.entranceMove ? app.entranceMove() : app.placeArrival() });
 
   app.on((what, e) => {
     if (what === 'refresh' || what === 'change') { if (what === 'change') remember(e); render(); }

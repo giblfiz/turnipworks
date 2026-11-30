@@ -128,15 +128,36 @@ Built and live. What Harry decided, then how it is built, then where the code an
     pawn that is nobody's, or the GM's own, goes in quietly and the area stays hidden.
   - **Invoked from** the pawn's ☰, "Send to area ▸" (a sub-menu at its button), and the command bar ("travel to
     <area>"). The Pawns menu will hold it later; it calls `app.travel(pawns, area)`.
-- **Arrival** is one function, `arrivalPoint` in `engine/core/travel.js`, and never the sender's choice:
-  1. the GM's **arrival mark**, if the area has one: an ordinary thing with place `arrival`, hidden from players,
-     placed or moved by "Travellers arrive here" in the command bar (it shows as a flat slab in the hidden look);
-  2. else **beside the party pawn** nearest the middle of the party pawns already there (a party pawn: owned by a
-     player's seat);
-  3. else **out to the side**: open ground to the SOUTH of everything built (the edge nearest the camera in the home
-     view, so the pawn stands in front of the buildings), level with the middle of what is built, two squares out,
-     at ground level;
-  - always the centre of a free square (no pawn, no furniture), so arrivals never stack.
+- **Dragged across areas (Harry 2026-11-25):** a pawn dragged out of the Pawns menu into the area in view is put down
+  where it was let go: `travel { id, from, to, x, z, y, rot? }` (the spot is the sender's when x and z are both sent;
+  the relay marks it `placed`). Same command, same rules of who may, same undo; only where it lands differs. "That
+  should pretty much always work and trump any kind of border or boundary, including between areas": the GM side from
+  any area, hidden or not, a hidden pawn staying hidden; a player her own, between open areas, while travel is not
+  locked. The GM putting a player's pawn down in a hidden area opens it, as any GM travel does. The AI seats and the GET
+  API have it too (`cmd=travel&…&x=&z=&y=`; the rules card says so). docs/UI.md "Dragging a pawn in from another area".
+- **Arrival** is one function, `arrivalPoint` in `engine/core/travel.js`, and never the sender's choice (unless it was dragged there, above):
+  **THE AREA'S ENTRANCE** (2026-11-29, Harry: "Every area always has exactly one entrance. It's the existing 'arrival'
+  mark promoted."): an object with place `arrival`, made with every area, moved, turned and raised or lowered like an
+  area exit, never deleted ("Reset to default spot" instead), and always hidden from players (the core keeps it hidden;
+  docs/UI.md "The area entrance"). The pawn lands on the free square nearest it, on its floor, facing its way. Every
+  arrival with no spot of its own: travel without x, z; Send to area (the pawn's ☰, the Pawns and areas menus); an AI
+  seat's travel; a one-way exit with no landing of its own (a one-way exit MAY have its own landing circle: docs/UI.md);
+  a pawn dragged in from another area and let go off the map; a new player's placeholder pawn (below).
+  - Its **default spot** (a new area's entrance, "Reset to default spot"): open ground to the SOUTH of everything built
+    (the edge nearest the camera in the home view, so the pawn stands in front of the buildings), level with the middle
+    of what is built, two squares out, at ground level, facing into the map; an empty area: the middle. A new area's
+    entrance FOLLOWS that spot while the GM has not moved it (`auto`; relay/campaign.js followEntrance).
+  - The old rule 2, **beside the party** pawn already there, is gone (Harry agreed, 2026-11-29); the old rule 3 lives
+    on only as that default spot.
+  - always the centre of a free square (no pawn, no furniture, not an exit's arrow), so arrivals never stack, with the
+    same kind of floor at exactly the spot's height (2026-11-29, core/travel.js `floorKindAt`: a room's floor, the
+    ground or a hill's top, a room's top): before, "its floor" was the highest one at or below the spot, so an arrival
+    on a roof fell to the storey under it and one on the ground over a cave fell into the cave.
+  - **Saved campaigns (2026-11-29, core/migrate.js `entranceFixes`):** on load, an area with no arrival mark gets its
+    entrance EXACTLY where the rules of the moment before put an arriving pawn (the mark, beside the party, the side:
+    `legacyArrivalPoint`), so nothing in a running campaign moves; one with marks keeps the first (by id) as its entrance
+    (hidden from players from now on) and the others become ordinary hidden things ("Old arrival mark (not the
+    entrance)"). One journaled step by nobody per area, no undo, never repeated.
 
 **Saved campaigns.** Nothing on disk was rewritten. Before this there were three rules (`open`, `party`, `gm`) and
 per-seat grants. `party` and `gm` now read as hidden and grants open nothing. On the day of the change the 256 saved
@@ -155,6 +176,16 @@ area), `engine/test/browser_areas.py` (GM tab and player tab).
 pawns sent with "Send selection to" go through travel; the GM's view follows a pawn the GM sends; the open-area tag is
 always shown to the GM; the side is south, two squares out; a player may undo their own travel unless travel is locked
 or the area has since been hidden.
+
+## Area exits (2026-11-27, as built; docs/UI.md "Area exits")
+An exit is a way between areas that the GM puts on the table: a big translucent arrow on the floor, "To <area>". A pawn
+dropped on it goes to that area (or another spot in this one), arriving beside the exit there that is its way back. It is
+an object (`place: 'exit'`, no mesh) with an `exit` field: `to` ({ area, id } the far exit, { area, x, z, y } a spot, or
+{ area, landing } a one-way exit's own landing circle there, or { area } that area's entrance), `ask`, `use` ('gm' | 'locked'), `color`. Going is `travel` with `via` = the exit; the relay
+works out the landing (`core/exits.js destOf`), checks the exit's own rules first (hidden, locked, GM only, a player's
+pawn standing on it), then travel's own. From an area to itself it is committed as that area's `token.move`. Players are
+sent where an exit leads only as far as the area, and only an area they can see (`seenExit`); AI seats read "exits" in
+state and scene, each with the exact command (`go`).
 
 ## The Pawns menu: what the GM sees
 
@@ -225,7 +256,8 @@ relay, a raw socket per seat). The pictures Gemini read are made by `--shots` (n
   "+2"), each with its own damage; action icons under the name, each with a hover name shown at once.
 - **(2026-11-03) The click cuts the view to the pawn's level, up or down; dragging a portrait onto the map seizes that
   pawn** (it moves the pawn itself, onto the floor under the pointer, one undo; only for whoever could drag the token).
-  docs/UI.md "Getting to any pawn: the Pawns menu's portraits".
+  docs/UI.md "Getting to any pawn: the Pawns menu's portraits". **(2026-11-25) From another area too:** the pawn is
+  brought across to where it is let go ("Areas", *Dragged across areas*).
 - **Icons, for everyone:** Sheet (opens the link in a new tab; with no link yet it selects the pawn and opens its
   card), Follow, Whisper. **For the GM:** Bring here, Send to another area ▸, Control ▸ (who moves it). What cannot be
   done is not shown (no whisper to yourself; no Control for a pawn that is not on this table).
@@ -518,7 +550,8 @@ Being built with the figure base (branch `figs`).
 ## Settled since first written
 
 - **Where a travelling pawn arrives** (Harry): "marked location > a party pawn there > NOT area center. Out in the fog
-  sea to the side of the area." Built: "Areas", above.
+  sea to the side of the area." Built: "Areas", above. Replaced 2026-11-29 by the area's entrance (the mark, promoted;
+  "beside the party" dropped).
 - **What "GM lock" on travel looks like:** built (Settings ▸ Global defaults ▸ "Players travel between areas"; the
   player's travel list then says "The GM has locked travel"). "Areas", above.
 
@@ -553,7 +586,7 @@ Harry: "raise & lower a pawn should leave its base on the ground and show an ind
 ## A new player's placeholder pawn (Harry, 2026-10-22)
 Harry: "When a GM creates a new player and sends the invite link, the player arrives in the world with no pawn, no idea where to create one, nothing prompting them to, and when they do create one it lands somewhere arbitrary." And: "if I'm inviting Bobby, it drops a blank pawn so I can position Bobby when he arrives." Offered, never forced: "if people keep using the placeholder, it should never become a nag."
 - **The invite places it.** Every invite goes through `app.createSeat` (main.js): the bar's "invite …" and Settings ▸ Invites and exports ▸ Invites and seats. After the seat is made it defines the seat's MAIN pawn flagged `placeholder` (`pawn.define`, the GM may define anyone's) and brings it onto the table from that definition (`pawn.bring`): two commands through the one door, so undo and every seat get them. Re-copying an existing seat's link is a reissue, never `createSeat`: no second pawn. Existing seats with no pawn are left alone (no retroactive placeholders).
-- **Where** (`app.placeholderSpot`, client/pawns.js): the GM's arrival mark if the area has one, else beside the party (the square a travelling pawn gets, core/travel.js), else the middle of the GM's view, else open ground beside what is built. Always a free 5-ft square (no pawn, no furniture), never in a room hidden from players. **Which area:** the GM's own when it is open to players, else the first open one; the seat starts there (`seat.create location`). The GM moves it like any pawn.
+- **Where** (`app.placeholderSpot`, client/pawns.js): AT THE AREA'S ENTRANCE (2026-11-29: the square a travelling pawn gets, core/travel.js, facing its way), else (an entrance inside a room hidden from players) the middle of the GM's view, else open ground beside what is built. Always a free 5-ft square (no pawn, no furniture), never in a room hidden from players. **Which area:** the GM's own when it is open to players, else the first open one; the seat starts there (`seat.create location`). The GM moves it like any pawn.
 - **The flag** (`placeholder: true` on the pawn and its definition; core/commands.js `withPlaceholder`): ANY figure change clears it (a figure, or "no figure", the plain stand-in, chosen); `placeholder` given explicitly wins (the editor saving a name with no figure keeps it). Undo of the change restores it (the generic inverse). Old campaigns carry no flag and nothing changes. A pawn changed through the bar's "change figure" tells its definition too, so it does not come back from the bench as a placeholder. (The definition's own change is campaign data and is not undone with the pawn: the pawn on the table is what undo restores.)
 - **Its prompt** (`pawn.choose`, client/commands.js): while it is a placeholder its ring LEADS with "Set your pawn" (its player) or "Choose Bobby's pawn" (the GM side), in the person's colour with a slow glow and its name always shown under it (`ring.prompt`, surfaces/ring.js). It opens Settings ▸ Me ▸ My pawns with the editor on this pawn's definition; for the GM, in its own group "Bobby's pawn" above the GM's own. Other players are never offered it. Whoever chooses first makes it an ordinary pawn and the prompt goes for everyone.
 - **Its look** (client/figures.js `PLACEHOLDER_FIG`, `PLACEHOLDER_LOOK`): the plain Human commoner figure, UNPAINTED: grey primer, matte, solid, whatever the seat; whose it is is on its base rim (the seat's colour), and one tag "Bobby · not chosen yet" (no name on the base). Chosen by blind Gemini reads of stills: every see-through variant read as "a ghost, spirit or stealthed enemy" (and the GM's hidden-pawn look is see-through already); the solid pale one as "unpainted grey plastic, a blank slate"; a body tinted in the seat colour read as paint (orange, green) or as a ghost (lavender), so the colour stays on the base. Its portrait is the seat's initial (no figure to bake) until it is chosen.
@@ -794,8 +827,8 @@ Harry, the same day: "we basically don't need to distinguish between cyberpunk a
 Harry: "can we flesh out the set of dinosaur tokens? I notice you've got T-Rex and Triceratops, but let's get our top 8 favorites all done. So Ankylosaurus, Spinosaurus, Stegosaurus, Pterodactyl, Brontosaurus, Quetzalcoatlus." Fauna added the **Velociraptor** (the pack hunter a table reaches for most). Nine dinosaurs in all, made in the default set's style and matched to its tyrannosaur and triceratops (moss-green and ochre hides, cream bellies, scaly, no feathers).
 - **Sizes** (core/size.js: size = squares a side): Velociraptor medium (5 ft); Pterodactyl large (10 ft); Ankylosaurus, Stegosaurus, Spinosaurus and Quetzalcoatlus huge (15 ft); Brontosaurus gargantuan (20 ft). Each figure is MADE at its size (`size` in figures.json is its native size), so it is drawn at its own height on its own base and Resize scales it from there.
 - **The tyrannosaur and triceratops are huge too** (Harry 2026-11-07, as 5e has them; dinohuge lane, `experiments/2026-11-07-dinohuge/`): a 15-ft base, and the whole figure drawn 1.5x (15/10) what it was: 18 ft and 10.5 ft (it was 12 and 7). That is exactly what the game already drew for one a GM had made "huge", and a pawn saved as large (`size: 2` on the pawn) still draws as before (figureK 2/3 of 18 = 12). The resize is in the set's spec (`experiments/2026-10-06-figures/set_more.py` RESIZED, the prompts untouched), re-measured and re-published by the set's own `set_qa.py` / `publish.py` through `experiments/2026-11-07-dinohuge/remeasure.py`.
-- **The pterodactyl stands in its flying pose** (Harry 2026-11-07: "The standing [pterodactyl] needs to be thrown away. For now let's just use the flying one as standing."): its row in the pack's manifest takes the flying mesh and frame (`experiments/2026-11-07-dinos/stand_as_fly.py`, run last by the pack's `publish.py`): same id, size (large), tags and search words; 9.2 ft tall, wings spread, its lowest point (tucked feet and belly) on its disc; raised, it wears the same mesh. The figure review page shows the flying mesh and plate (`build_review.py` reads a row's `plate`).
-- **Flying:** the Pterodactyl and Quetzalcoatlus have a flying pose (wings spread), worn when the pawn is raised 5 ft or more, exactly as the 29 fliers of 2026-11-06 (see "A flying pawn"). Their poses live in the pack's OWN fly manifest (`experiments/2026-11-07-dinos/set/published/fly/manifest.json`): `build_figures.py` now reads a pack's `fly/manifest.json` besides the fly lane's, so a lane adding fliers never edits that lane's manifest.
+- **Anatomy fix (2026-11-25; `experiments/2026-11-25-dino-anatomy/`).** A playtester found wings on the Spinosaurus and "4 legs AND wings" on the standing pterosaurs. Re-made under the SAME ids (pawns already on maps update by themselves): the Spinosaurus (one midline sail, two legs, two arms, no wings), the Velociraptor (it read as a small tyrannosaur: now a long narrow snout, level body, sickle claws), the standing Quetzalcoatlus and Pterodactyl (on all fours the way pterosaurs walk: two hind feet and the knuckles of the FOLDED WINGS, which are the front limbs; no separate front legs, no long tail), and both flying poses (body level, wings spread to the sides, seen well from above; the 11-07 fliers stood upright with the wings raised over them). Plates by a Codex worker (built-in image_gen), each counted by eye and by a blind second reader before the pod; TRELLIS.2 on one RunPod pod. The lane is its own pack; `takeover.py` moved the old rows out of the 11-07 pack into `set/rollback-2026-11-07.json`, and `takeover.py --rollback` puts them back (nothing was deleted). From 11-07 to 11-25 the pterodactyl stood in its flying pose (Harry 2026-11-07: "The standing [pterodactyl] needs to be thrown away. For now let's just use the flying one as standing."); it has its own ground pose again.
+- **Flying:** the Pterodactyl and Quetzalcoatlus have a flying pose (wings spread; since 2026-11-25 in the anatomy lane's own fly manifest, `experiments/2026-11-25-dino-anatomy/set/published/fly/manifest.json`), worn when the pawn is raised 5 ft or more, exactly as the 29 fliers of 2026-11-06 (see "A flying pawn"). Their poses live in the pack's OWN fly manifest (`experiments/2026-11-07-dinos/set/published/fly/manifest.json`): `build_figures.py` now reads a pack's `fly/manifest.json` besides the fly lane's, so a lane adding fliers never edits that lane's manifest.
 - **Pawns menu:** Monsters ▸ **Dinosaurs**, one grid of all nine (the tyrannosaur and triceratops moved there out of Wild beasts; 9 is under GRID_CAP, so no "more…"). The pterosaurs are in it too: a table calls them dinosaurs.
 - **Search:** each by its name; "dino", "dinos", "dinosaur", "dinosaurs", "prehistoric" find all nine; "raptor", "6 raptors"; "brontosaurus", "apatosaurus", "brachiosaurus", "diplodocus", "sauropod", "long neck", "longneck"; "pterodactyl", "pteranodon", "pterosaur"; "t-rex", "trex"; "trike", "stego", "anky", "spino", "quetzal" (tags in the pack's manifest, plus `client/barwords.js` FIGURE_WORDS).
 - **Where they come from:** `experiments/2026-11-07-dinos/` (LAB_NOTES.md): plates painted by an open-weight image model (Qwen-Image-Edit-2511, Apache-2.0) on a RunPod pod, conditioned on the set's own tyrannosaur or triceratops plate; Gemini gate; BiRefNet matte; TRELLIS.2 on the same pod; the set's QA, tiers and thumbnails.

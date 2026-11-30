@@ -1,0 +1,43 @@
+Look at the image file /tmp/b3-r3o4srpa/sheet.png. Do NOT create, crop or write any files.
+
+These are unlabelled buttons in the contextual ring menu around a selected piece (a pawn, a thing, a hill or a hole in the ground) in a browser 3D virtual tabletop. For each lettered icon: what action does it perform on the selected piece? Each icon is shown at its real 31-pixel size on the menu's dark ground (#1c1f24); view it at that size. First read the letters under the icons. Then for each letter: describe the visible objects and marks, give your single best interpretation and confidence (low/medium/high), and one plausible alternative if ambiguous. Do not assume anything from file names. Be concise. End with one line per letter exactly in the form `X: <best interpretation> (<confidence>)`. (Batched blind sheet: up to eight icons of this kind side by side, shuffled, each the 67 px candidate.png.)
+
+=====
+**Letters under the icons:** A, B, C, D, E, F
+
+* **A**
+  * **Visible objects and marks:** A flat blue-grey arrow pointing right into a teal arched doorway/portal, with a dark grey plus (`+`) sign above the arrow on the upper left.
+  * **Best interpretation:** Add a portal / transition to the piece (turn it into an exit or add a destination link) (**high**).
+  * **Alternative:** Move or add the piece into another room/scene.
+
+* **B**
+  * **Visible objects and marks:** Two teal arched doorways/portals on the left and right edges with two arrows between them: a dark grey arrow pointing right on top and an orange arrow pointing left on the bottom.
+  * **Best interpretation:** Link two portals / make transition two-way (bidirectional travel between portals) (**high**).
+  * **Alternative:** Swap positions or switch between two linked portals/scenes.
+
+* **C**
+  * **Visible objects and marks:** A flat blue-grey arrow pointing right at the bottom, with a dark speech bubble containing three white dots (`...`) above it.
+  * **Best interpretation:** Set a transition or movement message / prompt (display or speak text when travelling or using the exit) (**medium**).
+  * **Alternative:** Request confirmation / prompt players before transitioning.
+
+* **D**
+  * **Visible objects and marks:** A dark grey arrow on top pointing right, and a grey arrow below it pointing left with a red diagonal slash through the bottom arrow.
+  * **Best interpretation:** One-way transition / movement (allow forward travel only, disabling return) (**high**).
+  * **Alternative:** Prevent undoing movement / block backtracking.
+
+* **E**
+  * **Visible objects and marks:** Three small teal pawns standing side-by-side on top of a flat blue-grey arrow pointing right.
+  * **Best interpretation:** Move / transition the whole party (transport all pawns or players together) (**high**).
+  * **Alternative:** Group move (move the selected piece along with companions).
+
+* **F**
+  * **Visible objects and marks:** A blue-grey arrow pointing diagonally up-right toward a folded teal map with a red location pin on it.
+  * **Best interpretation:** Travel / send to another map (or set destination map and pin location) (**high**).
+  * **Alternative:** Jump camera / view to the linked map location.
+
+A: Add portal / transition to piece (high)
+B: Two-way portal link / connect two portals (high)
+C: Set transition message / prompt on move (medium)
+D: One-way transition / disable return travel (high)
+E: Move / transition whole party together (high)
+F: Travel / send to another map location (high)
